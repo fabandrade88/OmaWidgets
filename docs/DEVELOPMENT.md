@@ -42,6 +42,8 @@ services/         everything that reads the machine
   PowerService      UPower, and the power profile
   MediaService      MPRIS: player selection and transport
   TodoService       the to-do file, the Pomodoro countdown, and the alarm
+  WidgetServices    the samplers of the cards added since: the `hub` cards read
+  CalendarService   runs scripts/omawidgets-calendar and keeps the agenda
   HardwareProbe     runs scripts/omawidgets-probe once per session
   GuardedFile       a watched file with a size it refuses to keep re-reading
   ServiceIpc        the `omawidgets` IPC target
@@ -58,11 +60,13 @@ surfaces/         where the cards are put, and how they are arranged
 cards/            the full cards, and the parts only they use
   Card, SystemCard, MediaCard, PodsCard, BatteryCard, PowerCard, TodoCard
   CardLoader        one card by id, wired once for the columns and the grid
+  MoreCards         the cards added since, by id: CalendarCard
   CoreBars, HistoryGraph, MetricRow, PomodoroDial, TodoRow, TodoComposer
 
 tiles/            compact mode, and small tiles on the grid
   Tile, SystemTile, MediaTile, PodsTile, TodoTile
   TileLoader        one compact tile by id, shared by compact mode and the grid
+  MoreTiles         the compact tiles of the cards added since
 
 settings/         the contents of the bar popup
   SettingsPanel, CardsSection, LayoutSettings, TodoSettings,
@@ -86,11 +90,14 @@ model/            pure JavaScript, no QML imports — `node` runs it
   Sizes             the small, medium and large size each card offers on the grid
   Arrange           selecting, hiding and reordering
   Settings, Coerce  normalisation and clamping, and the readers it is built from
+  WidgetSettings    the options of the cards added since
+  Ical, Calendar    reading .ics text; expanding repeats into an agenda
   Format, Series    numbers and units; bounded sample history
   Probe             the probe's output, and the path allowlist
 
 scripts/omawidgets-probe      one-shot sensor discovery, no arguments, read-only
 scripts/omawidgets-probe-gpu  the GPU half of it, sourced rather than run
+scripts/omawidgets-calendar   lists and reads .ics files under hard ceilings
 scripts/omawidgets-dev-sync
 ```
 
@@ -121,6 +128,10 @@ stops being: a file that outgrows the limit is doing more than one job.
 - **`sizes.test.js`** — tile sizes: what each card offers, hostile `sizes`
   values, resizing that pushes or moves, and 300 random resizes that must never
   overlap.
+- **`calendar.test.js`** — reading `.ics` text, hostile and truncated input,
+  every repeat rule the card expands, edited and skipped occurrences, a daylight
+  saving change, and a rule from 1900 that must still be quick. `calendar.sh`
+  runs the helper against FIFOs, symlinks, oversized files and bad arguments.
 - **`todo.test.js`** — the to-do file in both directions, deadline urgency, and
   the Pomodoro cycle.
 - **`datetime.test.js`** — parsing and formatting deadlines in every supported

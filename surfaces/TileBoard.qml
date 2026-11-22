@@ -22,6 +22,7 @@ Item {
   required property var media
   required property var todos
   property var settings: null
+  property var hub: null
   property var presence: Layout.defaultState()
   property bool arrangeable: false
   property string selectedId: ""
@@ -167,11 +168,7 @@ Item {
   }
 
   // A write that never comes back — no bar to make it — must not pin the board.
-  Timer {
-    id: heldTimer
-    interval: 3000
-    onTriggered: root.held = null
-  }
+  Timer { id: heldTimer; interval: 3000; onTriggered: root.held = null }
 
   // Where the dragged tile will land, drawn under everything.
   Rectangle {

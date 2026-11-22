@@ -15,6 +15,15 @@ numbers are the ones in `manifest.json`.
   that grows pushes what it covers down, or moves to the first spot with room
   when a push would leave the screen. Saved in a new `sizes` setting; the IPC
   verb `resizeSelected` does it from a keybind.
+- **Calendar card**, off by default. The next event large, with a countdown and
+  its place, and the ones after it by day, read from the `.ics` files in a
+  folder (`calendarPath`, or the usual vdirsyncer, khal and Evolution places)
+  and never from the network. Repeats are expanded — daily, weekly on chosen
+  days, monthly, yearly, with intervals, counts, end dates, skipped and moved
+  occurrences — `calendarDays` ahead. On the grid it is 2 × 2, 4 × 4 or 4 × 7.
+  The files are read by a new helper, `scripts/omawidgets-calendar`, under hard
+  ceilings: four levels deep, regular files only, 512 KB a file, 4,000 files,
+  4 MB and ten seconds in all. IPC verb `nextEvent`.
 
 ### Changed
 
@@ -23,6 +32,10 @@ numbers are the ones in `manifest.json`.
   takes each card's medium size from `model/Sizes.js` instead of its own copy.
 - The compact tiles are built by one shared `TileLoader`, used by compact mode
   and by small tiles on the grid.
+- Cards added from now on are drawn by `MoreCards` and `MoreTiles` and read
+  their samplers from one `WidgetServices` object, handed down the surfaces as
+  `hub`, so a new card is not one more property threaded through each of them.
+  A fresh install still shows the first six cards; new ones start off.
 
 ## [1.10.0] — 2026-11-22
 

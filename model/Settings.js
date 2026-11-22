@@ -1,5 +1,6 @@
 .import "Coerce.js" as Coerce
 .import "Sizes.js" as Sizes
+.import "WidgetSettings.js" as WidgetSettings
 
 // Settings normalisation.
 //
@@ -10,10 +11,15 @@
 // clamped and anything unrecognised falls back to its default.
 var CARD_SYSTEM = "system", CARD_PODS = "pods", CARD_BATTERY = "battery"
 var CARD_POWER = "power", CARD_MEDIA = "media", CARD_TODO = "todo"
+var CARD_CALENDAR = "calendar"
+
+// The six cards a fresh install shows. The ones added since are off until
+// switched on, so an update never puts something new on anyone's desktop.
+var FIRST_CARDS = [CARD_SYSTEM, CARD_MEDIA, CARD_TODO, CARD_PODS, CARD_BATTERY, CARD_POWER]
 
 // Also the canonical order: a card toggled off and back on returns to its
 // place here rather than to the end of the list.
-var KNOWN_CARDS = [CARD_SYSTEM, CARD_MEDIA, CARD_TODO, CARD_PODS, CARD_BATTERY, CARD_POWER]
+var KNOWN_CARDS = FIRST_CARDS.concat([CARD_CALENDAR])
 
 // Kept in step with Layout.POSITIONS by tests/input.test.js. Duplicated rather
 // than imported because a QML `.import` would stop `node` loading this file.
@@ -36,7 +42,7 @@ var DEFAULTS = {
   // A card's size on the grid, by name; one left out is medium. See Sizes.js.
   sizes: {},
   intervalMs: 2000,
-  cards: KNOWN_CARDS.slice(),
+  cards: FIRST_CARDS.slice(),
   monitor: "",
   hidePodsWhenAbsent: true, hideMediaWhenIdle: true,
   showCoreBars: true,
@@ -93,11 +99,13 @@ function monitorName(value) { return Coerce.text(value, 64) }
 var DATE_FORMATS = ["dd-MM-yyyy", "dd/MM/yyyy", "yyyy-MM-dd", "MM/dd/yyyy"]
 var TIME_FORMATS = ["24h", "12h"]
 
+for (var widgetKey in WidgetSettings.DEFAULTS) DEFAULTS[widgetKey] = WidgetSettings.DEFAULTS[widgetKey]
+
 function normalize(raw) {
   var source = raw && typeof raw === "object" ? raw : {}
   var position = String(source.position || "").trim()
   var compact = Coerce.bool(source.compact, DEFAULTS.compact)
-  return {
+  return WidgetSettings.read(source, {
     desktop: Coerce.bool(source.desktop, DEFAULTS.desktop),
     position: POSITIONS.indexOf(position) !== -1 ? position : DEFAULTS.position,
     marginX: Coerce.int(source.marginX, DEFAULTS.marginX, 0, 400),
@@ -136,14 +144,14 @@ function normalize(raw) {
     // Duplicated from DateTime.js for the same reason POSITIONS is.
     dateFormat: Coerce.choice(source.dateFormat, DATE_FORMATS, DEFAULTS.dateFormat),
     timeFormat: Coerce.choice(source.timeFormat, TIME_FORMATS, DEFAULTS.timeFormat)
-  }
+  })
 }
 
 if (typeof module !== "undefined") {
   module.exports = {
     CARD_SYSTEM: CARD_SYSTEM, CARD_PODS: CARD_PODS,
     CARD_BATTERY: CARD_BATTERY, CARD_POWER: CARD_POWER, CARD_MEDIA: CARD_MEDIA,
-    CARD_TODO: CARD_TODO,
+    CARD_TODO: CARD_TODO, CARD_CALENDAR: CARD_CALENDAR, FIRST_CARDS: FIRST_CARDS,
     KNOWN_CARDS: KNOWN_CARDS, POSITIONS: POSITIONS,
     DATE_FORMATS: DATE_FORMATS, TIME_FORMATS: TIME_FORMATS,
     DEFAULTS: DEFAULTS, asList: Coerce.asList, normalize: normalize, cardList: cardList,

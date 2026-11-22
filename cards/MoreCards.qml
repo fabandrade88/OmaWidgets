@@ -1,0 +1,37 @@
+import QtQuick
+import "../model/Layout.js" as Layout
+
+// The cards added after the first six, chosen by id. CardLoader hands every id
+// it does not draw itself to this, so each new card is a few lines here and a
+// sampler on the service, read through `hub`, rather than one more property
+// threaded through every surface.
+Loader {
+  id: root
+
+  property string cardId: ""
+  property bool selected: false
+  property var settings: null
+  property bool arrangeable: false
+  property bool inGrid: false
+  property string size: "medium"
+  property var hub: null
+
+  signal hideRequested(string id)
+
+  sourceComponent: {
+    if (cardId === Layout.CARD_CALENDAR) return calendarComponent
+    return null
+  }
+
+  Component {
+    id: calendarComponent
+    CalendarCard {
+      width: root.width; backgroundOpacity: root.settings.opacity
+      selected: root.selected; closable: root.arrangeable
+      onCloseRequested: root.hideRequested(root.cardId)
+      calendar: root.hub ? root.hub.calendar : null
+      config: root.settings
+      listRows: !root.inGrid ? 5 : (root.size === "large" ? 12 : 4)
+    }
+  }
+}

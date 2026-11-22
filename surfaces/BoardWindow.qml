@@ -26,6 +26,7 @@ PanelWindow {
   required property var media
   required property var todos
   property var config: ({})
+  property var hub: null
   property bool showCards: true
   property string selectedId: ""
   property bool composing: false
@@ -62,6 +63,7 @@ PanelWindow {
     Region { item: tileBoard.slotItems[Layout.CARD_PODS] || null }
     Region { item: tileBoard.slotItems[Layout.CARD_BATTERY] || null }
     Region { item: tileBoard.slotItems[Layout.CARD_POWER] || null }
+    Region { item: tileBoard.slotItems[Layout.CARD_CALENDAR] || null }
   }
 
   ScreenMoveRemap {
@@ -82,6 +84,7 @@ PanelWindow {
     power: surface.power
     media: surface.media
     todos: surface.todos
+    hub: surface.hub
     settings: surface.config
     presence: ({
       hasPods: !!(surface.pods && surface.pods.hasBattery),

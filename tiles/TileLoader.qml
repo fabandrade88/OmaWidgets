@@ -23,6 +23,9 @@ Loader {
   property var power: null
   property var media: null
   property var todos: null
+  // The samplers of the cards added after the first six (WidgetServices): each
+  // card reads its own from it, so a new one is not a property threaded here.
+  property var hub: null
 
   signal hideRequested(string id)
 
@@ -33,7 +36,16 @@ Loader {
     if (cardId === Layout.CARD_POWER) return powerComponent
     if (cardId === Layout.CARD_MEDIA) return mediaComponent
     if (cardId === Layout.CARD_TODO) return todoComponent
-    return null
+    return cardId !== "" ? moreComponent : null
+  }
+
+  Component {
+    id: moreComponent
+    MoreTiles {
+      width: root.width; tileHeight: root.tileHeight; cardId: root.cardId
+      settings: root.settings; selected: root.selected; arrangeable: root.arrangeable; hub: root.hub
+      onHideRequested: function (id) { root.hideRequested(id) }
+    }
   }
 
   // The chrome every tile shares, set once here rather than on each.

@@ -128,6 +128,14 @@ Column {
     }
   }
 
+  WidgetsSettings {
+    width: parent.width
+    config: root.config
+    onSettingChanged: function (key, value) { root.settingChanged(key, value) }
+    onTextSettingChanged: function (key, value) { root.textSettingChanged(key, value) }
+    onFlagToggled: function (key) { root.flagToggled(key) }
+  }
+
   ExpanderSection {
     width: parent.width
     title: "Version"

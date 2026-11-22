@@ -1,0 +1,46 @@
+import QtQuick
+import qs.Commons
+import "../model/Settings.js" as Settings
+
+// The options of the cards added after the first six, one folding section per
+// card, each shown only while its card is switched on. Emits intents, like the
+// rest of the popup; the bar widget makes the write.
+//
+// Paths and other free text are set in shell.json or over IPC rather than typed
+// here: the popup has no text field, and a folder picked wrong is easier to fix
+// in a file than in a 320-pixel box.
+Column {
+  id: root
+
+  required property var config
+
+  signal settingChanged(string key, int value)
+  signal textSettingChanged(string key, string value)
+  signal flagToggled(string key)
+
+  function showing(id) {
+    return !!config.cards && config.cards.indexOf(id) !== -1
+  }
+
+  spacing: Style.spacing.md
+  // Nothing to show takes no room, not even the panel's spacing around it.
+  visible: implicitHeight > 0
+
+  ExpanderSection {
+    width: parent.width
+    visible: root.showing(Settings.CARD_CALENDAR)
+    title: "Calendar"
+    summary: root.config.calendarDays + (root.config.calendarDays === 1 ? " day ahead" : " days ahead")
+
+    StepperRow {
+      width: parent.width
+      label: "Days ahead"
+      description: "Events from .ics files in " + (root.config.calendarPath || "~/.local/share/calendars")
+        + ". Set calendarPath to read another folder."
+      value: root.config.calendarDays
+      minimum: 1
+      maximum: 31
+      onChanged: function (value) { root.settingChanged("calendarDays", value) }
+    }
+  }
+}

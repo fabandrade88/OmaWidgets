@@ -36,6 +36,8 @@
       "grid": false,
       "tiles": {},
       "sizes": {},
+      "calendarPath": "",
+      "calendarDays": 7,
       "intervalMs": 2000,
       "cards": [
         "system",
@@ -82,7 +84,7 @@
         "key": "cards",
         "type": "string",
         "label": "Cards to show, in order",
-        "description": "Any of system, media, todo, pods, battery, power. Also the order they sit in.",
+        "description": "Any of system, media, todo, pods, battery, power, calendar. Also the order they sit in.",
         "defaultValue": "system,media,todo,pods,battery,power"
       },
       {
@@ -231,6 +233,20 @@
         "label": "To-dos listed on the card",
         "description": "1 to 20. The rest are summarised as a count.",
         "defaultValue": 5
+      },
+      {
+        "key": "calendarPath",
+        "type": "string",
+        "label": "Calendar folder",
+        "description": "A folder of .ics files, absolute or starting with ~/. Empty looks in ~/.local/share/calendars, ~/.calendars, ~/.local/share/khal and Evolution's folder.",
+        "defaultValue": ""
+      },
+      {
+        "key": "calendarDays",
+        "type": "number",
+        "label": "Calendar days ahead",
+        "description": "1 to 31.",
+        "defaultValue": 7
       },
       {
         "key": "dateFormat",

@@ -274,3 +274,38 @@ Switching goes through Omarchy's own `omarchy-powerprofiles-set`, so your choice
 is remembered per power source exactly as the stock power panel remembers it —
 set Performance on AC and Saver on battery, and Omarchy restores each one when
 you plug and unplug.
+
+## The cards added since
+
+Off by default: an update never puts a new card on anyone's desktop. Switch each
+on under **Cards** in the bar popup, and its options appear in a section of
+their own below.
+
+### Calendar
+
+What is coming up, from the `.ics` files on your disk: the next event large,
+with a countdown and its place, and the ones after it by day. It reads files and
+never the network, so whatever syncs them —
+[vdirsyncer](https://github.com/pimutils/vdirsyncer), a calendar export, a mail
+client — stays your choice and runs outside the plugin.
+
+`calendarPath` names the folder; left empty, the card looks in
+`~/.local/share/calendars`, `~/.calendars`, `~/.local/share/khal` and
+`~/.local/share/evolution/calendar`. Files are read up to four folders deep, one
+per event or a whole calendar in one. `calendarDays` sets how far ahead it
+looks, from 1 to 31 days.
+
+Repeating events are expanded — daily, weekly on chosen days, monthly and
+yearly, with an interval, a count or an end date, skipped dates, and single
+occurrences that were moved or retitled. A time pinned to another time zone is
+read as your local time, which is right for a calendar kept in your own zone
+and an hour or more off for one that is not: the card carries no time zone data.
+
+The files are listed and read by `scripts/omawidgets-calendar`, under ceilings
+none of which is advisory: four folders deep, regular files only (a FIFO would
+hang the read), no file over 512 KB, no more than 4,000 files or 4 MB in all,
+and ten seconds. A symlink inside a calendar folder is not followed.
+
+On the grid the calendar is 4 × 4, 2 × 2 small (the next event's time and title)
+or 4 × 7 large, a week's agenda. `omarchy-shell omawidgets nextEvent` prints the
+next event for a status line.

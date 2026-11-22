@@ -82,6 +82,9 @@ function subset(value, allowed, fallback) {
 // hand-edited setting cannot walk a reader somewhere it was never meant to look.
 // Returns "" for refused.
 function path(value) {
+  // Refused rather than cleaned: a path with a control character in it is not
+  // the path someone meant, and stripping it would name a different one.
+  if (typeof value !== "string" || /[\u0000-\u001F\u007F]/.test(value)) return ""
   var p = text(value, 512)
   if (p === "") return ""
   if (p.charAt(0) !== "/" && p.slice(0, 2) !== "~/") return ""

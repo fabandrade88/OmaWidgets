@@ -14,6 +14,7 @@ PackedLayout {
   required property var media
   required property var todos
   property var settings: null
+  property var hub: null
   property var presence: Layout.defaultState()
 
   signal profileRequested(string profile)
@@ -35,7 +36,7 @@ PackedLayout {
       settings: root.settings
       arrangeable: root.arrangeable
       system: root.system; gpuService: root.gpuService; pods: root.pods
-      power: root.power; media: root.media; todos: root.todos
+      power: root.power; media: root.media; todos: root.todos; hub: root.hub
       onHideRequested: function (id) { root.hideRequested(id) }
     }
   }

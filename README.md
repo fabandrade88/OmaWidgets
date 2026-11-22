@@ -61,6 +61,7 @@ and nothing is polled that a signal can report.
 | **AirPods** | Per-pod and case battery, charging, in-ear, listening mode and case lid |
 | **Battery** | Level, state, time remaining, draw rate, health and cycle count |
 | **Power profile** | Saver, Balanced, Performance in one click, remembered per power source |
+| **Calendar** | Optional: what is coming up, from the `.ics` files on your disk, with a countdown to the next event |
 | **Two surfaces** | Cards on the desktop below your windows, and the same cards on a summoned overlay |
 | **Compact mode** | The whole set as small rounded tiles, one reading each |
 | **Tile grid** | Optional: the full cards on a grid of cells, dragged to any spot, with every edge lined up |

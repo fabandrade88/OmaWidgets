@@ -72,6 +72,14 @@ Item {
     }
     function testAlarm(): string { root.service.todos.alarm("focus"); return "ok" }
 
+    // The calendar card's next event, for a status line or a script.
+    function nextEvent(): string {
+      var cal = root.service.widgets.calendar
+      var next = cal.next
+      if (!next) return cal.loaded ? "nothing" : "not loaded"
+      return next.title + "\t" + new Date(next.start).toISOString() + "\t" + (next.allDay ? "all day" : "timed")
+    }
+
     // What is installed, what is published, and what that means. Reading only:
     // installing is `omarchy plugin update`, which shows a diff and asks.
     function version(): string {

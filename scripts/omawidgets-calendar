@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+#
+# Prints the iCalendar files under the given folders, one after another, for the
+# calendar card to parse.
+#
+# This exists because nothing inside the shell can list a folder tree, or bound
+# a read, before the memory is spent: the same reason as omawidgets-fetch. A
+# calendar synced by vdirsyncer is one small file per event, often thousands of
+# them, so the reading happens here, under ceilings none of which is advisory:
+#
+#   -maxdepth 4       a calendar folder is a folder of calendars of events
+#   -type f           regular files only: a FIFO would block `cat` for good
+#   -size -512k       one event, or a whole exported calendar, but not a backup
+#   head -z -n 4000   at most this many files
+#   head -c 4194304   at most 4 MB in all, whatever the files declared
+#   timeout 10        a folder on a network mount that has stopped answering
+#
+# Usage: omawidgets-calendar <folder> [folder...]
+#
+# Up to four folders, each an absolute path without a `..` segment; anything
+# else is refused before a file is opened. A folder given as a symlink is
+# followed (-H), but no symlink inside one is, so a link inside a calendar folder
+# cannot point the read somewhere else. Nothing reaches a shell: the folders are arguments to find, never part of a command
+# line, and every one starts with `/`, so none can be taken for an option.
+# A folder that does not exist is no output, not an error.
+set -uo pipefail
+
+PATH=/usr/bin:/bin
+export PATH
+LC_ALL=C
+export LC_ALL
+
+(( $# >= 1 && $# <= 4 )) || exit 2
+for folder in "$@"; do
+  [[ $folder == /* && $folder != *$'\n'* ]] || exit 2
+  [[ /$folder/ != */../* ]] || exit 2
+done
+
+existing=()
+for folder in "$@"; do
+  [[ -d $folder ]] && existing+=("$folder")
+done
+(( ${#existing[@]} > 0 )) || exit 0
+
+timeout 10 find -H "${existing[@]}" -maxdepth 4 -type f -name '*.ics' -size -512k -print0 2>/dev/null |
+  head -z -n 4000 |
+  timeout 10 xargs -0 -r cat -- 2>/dev/null |
+  head -c 4194304
+exit 0

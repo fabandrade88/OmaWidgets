@@ -26,13 +26,10 @@ Item {
   // Settings, from the bar widget when one is mounted and from the host's bar
   // config snapshot before that.
   //
-  // The snapshot cannot be the live source: `shell.barConfig` is pushed onto the
-  // plugin facade by the host, and only when the plugin registry or the widget
-  // registry changes — not when a setting is written. Reading it on every change
-  // left the desktop cards one write behind, so picking a position appeared to
-  // apply the position picked before it. The bar widget's own `settings` are
-  // re-injected by the bar host as soon as they change, so it pushes them here
-  // and the cards move on the click that asked them to.
+  // The snapshot cannot be the live source: the host pushes `shell.barConfig`
+  // only when a registry changes, not when a setting is written, which left the
+  // cards one write behind. The bar widget's `settings` are re-injected as soon
+  // as they change, so it pushes them here and the cards move on the click.
   property var pushedSettings: null
 
   readonly property var config: Settings.normalize(pushedSettings !== null
@@ -42,19 +39,16 @@ Item {
   // Called by the bar widget whenever its injected settings change. Idempotent,
   // because one bar widget instance exists per monitor and each one pushes.
   //
-  // An empty push is not an answer. The bar host injects `settings` after the
-  // widget is constructed, so the widget's first push — the one from
-  // Component.onCompleted — can carry nothing. Storing that pinned the defaults
-  // and left a freshly started shell drawing one column over the saved two,
-  // until some setting was written and a real push arrived.
+  // An empty push is not an answer. The host injects `settings` after the
+  // widget is built, so its first push can carry nothing; storing that pinned
+  // the defaults until some setting was written and a real push arrived.
   function applySettings(next) {
     if (next === undefined || next === null) return
     if (Object.keys(next).length === 0) return
     pushedSettings = next
   }
 
-  // Set by the surfaces that are not the desktop layer, so a closed overlay and
-  // a closed popup leave nothing running.
+  // Set by the overlay and the popup, so closing them leaves nothing running.
   property bool overlayViewing: false
   property bool panelViewing: false
 
@@ -72,6 +66,8 @@ Item {
   readonly property alias power: powerService
   readonly property alias media: mediaService
   readonly property alias todos: todoService
+  // The cards added after the first six, by sampler: `widgets.calendar`.
+  readonly property alias widgets: widgetServices
 
   readonly property alias arranger: arranger
   readonly property alias updates: updateService
@@ -88,6 +84,7 @@ Item {
     hardwareProbe.refresh()
     podsService.refresh()
     powerService.refresh()
+    widgetServices.refresh()
     if (sampling) {
       systemService.sample()
       gpuMetrics.sample()
@@ -153,6 +150,12 @@ Item {
     active: root.sampling
   }
 
+  WidgetServices {
+    id: widgetServices
+    config: root.config
+    sampling: root.sampling
+  }
+
   MediaService {
     id: mediaService
     active: root.sampling
@@ -171,6 +174,7 @@ Item {
     power: powerService
     media: mediaService
     todos: todoService
+    hub: widgetServices
     config: root.config
     showCards: root.config.desktop
     selectedId: arranger.selectedCard

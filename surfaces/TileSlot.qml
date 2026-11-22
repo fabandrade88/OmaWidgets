@@ -72,6 +72,7 @@ Item {
     selectionSource: slot.board
     system: slot.board.system; gpuService: slot.board.gpuService; pods: slot.board.pods
     power: slot.board.power; media: slot.board.media; todos: slot.board.todos
+    hub: slot.board.hub
     onNaturalHeightChanged: slot.measure()
     onHideRequested: function (id) { slot.board.hideRequested(id) }
     onProfileRequested: function (profile) { slot.board.profileRequested(profile) }
@@ -88,6 +89,7 @@ Item {
     arrangeable: slot.board.arrangeable
     system: slot.board.system; gpuService: slot.board.gpuService; pods: slot.board.pods
     power: slot.board.power; media: slot.board.media; todos: slot.board.todos
+    hub: slot.board.hub
     onHideRequested: function (id) { slot.board.hideRequested(id) }
   }
 

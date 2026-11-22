@@ -1,0 +1,31 @@
+import QtQuick
+
+// The samplers of the cards added after the first six, held together so the
+// service stays a list of what it owns. This object is the `hub` the surfaces
+// hand down to the cards: a card reads `hub.calendar`, and nothing in between
+// needs to know it exists.
+//
+// Each sampler runs only while its card is switched on and someone could see
+// it, so a card left off costs nothing but this file being loaded.
+Item {
+  id: root
+
+  property var config: ({})
+  property bool sampling: false
+
+  readonly property alias calendar: calendarService
+
+  function showing(id) {
+    return !!config.cards && config.cards.indexOf(id) !== -1
+  }
+
+  function refresh() {
+    calendarService.refresh()
+  }
+
+  CalendarService {
+    id: calendarService
+    config: root.config
+    active: root.sampling && root.showing("calendar")
+  }
+}

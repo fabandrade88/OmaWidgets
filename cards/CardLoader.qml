@@ -31,6 +31,9 @@ Loader {
   property var power: null
   property var media: null
   property var todos: null
+  // The samplers of the cards added after the first six (WidgetServices): each
+  // card reads its own from it, so a new one is not a property threaded here.
+  property var hub: null
 
   signal hideRequested(string id)
   signal profileRequested(string profile)
@@ -47,7 +50,7 @@ Loader {
     if (cardId === Layout.CARD_POWER) return powerComponent
     if (cardId === Layout.CARD_MEDIA) return mediaComponent
     if (cardId === Layout.CARD_TODO) return todoComponent
-    return null
+    return cardId !== "" ? moreComponent : null
   }
 
   // Bound on the item rather than on each card, so all six share one rule.
@@ -56,6 +59,16 @@ Loader {
     property: "height"
     value: root.tileHeight
     when: root.item !== null && root.tileHeight > 0
+  }
+
+  Component {
+    id: moreComponent
+    MoreCards {
+      width: root.width; cardId: root.cardId; settings: root.settings
+      selected: root.selected; arrangeable: root.arrangeable
+      inGrid: root.inGrid; size: root.size; hub: root.hub
+      onHideRequested: function (id) { root.hideRequested(id) }
+    }
   }
 
   Component {

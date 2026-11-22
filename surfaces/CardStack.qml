@@ -17,6 +17,7 @@ Item {
   required property var media
   required property var todos
   property var config: Settings.DEFAULTS
+  property var hub: null
   property bool arrangeable: false
   property string selectedId: ""
 
@@ -51,7 +52,7 @@ Item {
     id: cardsComponent
     CardColumn {
       system: root.system; gpuService: root.gpuService; pods: root.pods
-      power: root.power; media: root.media; todos: root.todos
+      power: root.power; media: root.media; todos: root.todos; hub: root.hub
       settings: root.settings; presence: root.presence
       arrangeable: root.arrangeable; selectedId: root.selectedId
       onProfileRequested: function (profile) { root.profileRequested(profile) }
@@ -66,7 +67,7 @@ Item {
     id: tilesComponent
     TileGrid {
       system: root.system; gpuService: root.gpuService; pods: root.pods
-      power: root.power; media: root.media; todos: root.todos
+      power: root.power; media: root.media; todos: root.todos; hub: root.hub
       settings: root.settings; presence: root.presence
       arrangeable: root.arrangeable; selectedId: root.selectedId
       onProfileRequested: function (profile) { root.profileRequested(profile) }

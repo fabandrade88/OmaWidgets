@@ -66,6 +66,8 @@ omarchy-shell omawidgets moveSelectedLeft     # tile grid: one cell, pushing wha
 omarchy-shell omawidgets moveSelectedRight    # also Up and Down; prints ok, blocked or why not
 omarchy-shell omawidgets resizeSelected       # tile grid: the next size; prints it, blocked or why not
 
+omarchy-shell omawidgets nextEvent            # "title  start (ISO 8601)  timed", or "nothing"
+
 omarchy-shell omawidgets addTodo "Ship the plugin"   # no deadline; set one in the card
 omarchy-shell omawidgets todos                       # "3 open  1 done  2 archived"
 omarchy-shell omawidgets pomodoro                    # "running  focus  18:42"
@@ -91,12 +93,14 @@ typo costs you one setting rather than the widget.
 |---|---|---|
 | `desktop` | `true` | Draw the cards on the desktop |
 | `position` | `top-right` | `top-left`, `top-center`, `top-right`, `middle-left`, `middle-right`, `bottom-left`, `bottom-center`, `bottom-right`. Margins are measured from the usable area, so the cards clear the bar whichever edge it is on |
-| `cards` | all six | Any of `system`, `media`, `todo`, `pods`, `battery`, `power`, in the order you want them |
+| `cards` | the first six | Any of `system`, `media`, `todo`, `pods`, `battery`, `power`, and the cards added since — `calendar` — in the order you want them |
 | `focusMinutes` | `25` | 1–180 |
 | `shortBreakMinutes` | `5` | 1–60 |
 | `longBreakMinutes` | `15` | 1–120 |
 | `longBreakEvery` | `4` | 1–12 focus rounds before the long break |
 | `todoRows` | `5` | 1–20 rows listed on the card; the rest are summarised as a count. On the tile grid the list scrolls instead |
+| `calendarPath` | `""` | The folder of `.ics` files the calendar reads: an absolute path or one starting `~/`. Empty looks in the usual places — see [Calendar](CARDS.md#calendar) |
+| `calendarDays` | `7` | 1–31 days ahead |
 | `updateCheck` | `true` | Ask GitHub once a day whether a newer version was published. Off, only the popup's **Check now** button asks. Nothing is ever installed without you |
 | `autoAdvance` | `false` | Start the next phase by itself when one ends. Off, the alarm still sounds and the next phase waits to be started |
 | `dateFormat` | `dd-MM-yyyy` | Also `dd/MM/yyyy`, `yyyy-MM-dd`, `MM/dd/yyyy` |

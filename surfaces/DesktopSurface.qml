@@ -29,6 +29,7 @@ Item {
   required property var todos
   property var config: Settings.DEFAULTS
   property bool showCards: true
+  property var hub: null
   property string selectedId: ""
 
   signal profileRequested(string profile)
@@ -124,6 +125,7 @@ Item {
         power: root.power
         media: root.media
         todos: root.todos
+        hub: root.hub
         config: root.config
         arrangeable: true
         selectedId: root.selectedId
@@ -147,6 +149,7 @@ Item {
       power: root.power
       media: root.media
       todos: root.todos
+      hub: root.hub
       config: root.config
       showCards: root.showCards
       selectedId: root.selectedId

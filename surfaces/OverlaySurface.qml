@@ -23,6 +23,7 @@ Item {
   required property var todos
   property var config: Settings.DEFAULTS
   property bool opened: false
+  property var hub: null
 
   // True while something on a card is being typed into. The key catcher below
   // dispatches h/j/k/l, Space and Return as commands, which would otherwise
@@ -128,6 +129,7 @@ Item {
           power: root.power
           media: root.media
           todos: root.todos
+          hub: root.hub
           settings: root.baseSettings
           presence: ({
             hasPods: !!(root.pods && root.pods.hasBattery),
@@ -149,6 +151,7 @@ Item {
           power: root.power
           media: root.media
           todos: root.todos
+          hub: root.hub
           config: root.overlayConfig
           onProfileRequested: function (profile) { root.profileRequested(profile) }
           onComposingChanged: function (active) { root.composing = active }

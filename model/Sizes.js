@@ -17,7 +17,8 @@ var VARIANTS = {
   media: { small: { w: 2, h: 2 }, medium: { w: 4, h: 2 }, large: { w: 4, h: 5 } },
   pods: { small: { w: 2, h: 2 }, medium: { w: 4, h: 3 } },
   battery: { small: { w: 2, h: 2 }, medium: { w: 4, h: 3 } },
-  power: { small: { w: 2, h: 2 }, medium: { w: 4, h: 2 } }
+  power: { small: { w: 2, h: 2 }, medium: { w: 4, h: 2 } },
+  calendar: { small: { w: 2, h: 2 }, medium: { w: 4, h: 4 }, large: { w: 4, h: 7 } }
 }
 
 function own(map, key) {

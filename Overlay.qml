@@ -69,6 +69,7 @@ Item {
       power: root.service.power
       media: root.service.media
       todos: root.service.todos
+      hub: root.service.widgets
       config: root.service.config
       onDismissed: root.dismiss()
       onProfileRequested: function (profile) { root.service.setProfile(profile) }
