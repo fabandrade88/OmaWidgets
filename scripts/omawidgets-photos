@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+#
+# Lists the pictures in one folder for the photo frame card, one path a line.
+#
+# Usage: omawidgets-photos <folder>
+#
+# The folder must be absolute, with no `..` and no newline. It is searched three
+# levels deep, without following symlinks below it, for regular files named
+# like a picture Qt decodes, under 16 MB. At most 2000 are listed, under a
+# ten-second timeout. A name with a newline or any other control character is
+# skipped rather than printed, so each line is exactly one path. Nothing is
+# opened here: each picture shown is copied by omawidgets-fetch local-image,
+# which checks it again.
+set -uo pipefail
+
+PATH=/usr/bin:/bin
+export PATH
+LC_ALL=C
+export LC_ALL
+
+(( $# == 1 )) || exit 2
+folder=$1
+[[ $folder == /* && $folder != *$'\n'* ]] || exit 2
+[[ /$folder/ != */../* ]] || exit 2
+[[ -d $folder ]] || exit 0
+
+timeout 10 find -H "$folder" -maxdepth 3 -type f -size -16M \
+  \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.gif' -o -iname '*.bmp' \) \
+  ! -name '.*' ! -path '*/.*/*' -print0 2>/dev/null |
+  head -z -n 2000 |
+  tr '\n\0' '\001\n' |
+  grep -av $'[\001-\037\177]' |
+  head -n 2000
+exit 0

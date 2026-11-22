@@ -127,6 +127,8 @@ check 3 "a command substitution is refused"        $SCRIPT 'http://x/$(id)' "$OU
 check 3 "a backtick is refused"                    $SCRIPT 'http://x/`id`' "$OUT_DIR/out.img" 65536
 check 3 "a cap that is not a number is refused"    $SCRIPT "$base/json" "$OUT_DIR/out.img" 64kb
 check 3 "a cap above the hard ceiling is refused"  $SCRIPT "$base/json" "$OUT_DIR/out.img" 99999999
+check 3 "a photo's cap is for local files only"        $SCRIPT "$base/json" "$OUT_DIR/out.img" 16777216 image
+check 3 "and even a local file has a ceiling"     $SCRIPT "$SCRIPT" "$OUT_DIR/out.img" 16777217 local-image
 check 4 "a destination outside the runtime dir"    $SCRIPT "$base/json" "/tmp/omawidgets-escape.img" 65536
 check 4 "a destination that climbs out of it"      $SCRIPT "$base/json" "$OUT_DIR/../../../escape.img" 65536
 check 2 "no arguments at all"                      $SCRIPT

@@ -117,6 +117,10 @@ Item {
       return w.current ? w.current.temperature + "\t" + w.current.code : (w.error || "waiting")
     }
 
+    // The photo frame: the picture shown, and a step to the next.
+    function photo(): string { return root.service.widgets.photos.current }
+    function nextPhoto(): string { root.service.widgets.photos.next(); return root.service.widgets.photos.current }
+
     // What is installed, what is published, and what that means. Reading only:
     // installing is `omarchy plugin update`, which shows a diff and asks.
     function version(): string {

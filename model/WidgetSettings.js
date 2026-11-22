@@ -20,7 +20,11 @@ var DEFAULTS = {
   // means the card asks nothing of anyone. The place name is only a label.
   weatherLocation: "",
   weatherPlace: "",
-  weatherUnits: "metric"
+  weatherUnits: "metric",
+  // Photos: a folder of pictures, empty for ~/Pictures, and how many minutes
+  // each one stays.
+  photosPath: "",
+  photosMinutes: 5
 }
 
 // Every widget setting read from `source`, written onto `out`.
@@ -33,6 +37,8 @@ function read(source, out) {
   out.weatherLocation = Weather.cleanLocation(s.weatherLocation)
   out.weatherPlace = Coerce.text(s.weatherPlace, 40)
   out.weatherUnits = Coerce.choice(s.weatherUnits, Weather.UNITS, DEFAULTS.weatherUnits)
+  out.photosPath = Coerce.path(s.photosPath)
+  out.photosMinutes = Coerce.int(s.photosMinutes, DEFAULTS.photosMinutes, 1, 1440)
   return out
 }
 

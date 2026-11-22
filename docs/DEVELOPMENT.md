@@ -48,6 +48,7 @@ services/         everything that reads the machine
   StorageService    df once a minute, /proc/net/dev on the sampling interval
   ClockService      the time, on the minute or second; zone offsets on the hour
   WeatherService    Open-Meteo through Fetcher, every thirty minutes while shown
+  PhotosService     lists the folder, copies each picture through Fetcher local-image
   HardwareProbe     runs scripts/omawidgets-probe once per session
   GuardedFile       a watched file with a size it refuses to keep re-reading
   ServiceIpc        the `omawidgets` IPC target
@@ -64,7 +65,7 @@ surfaces/         where the cards are put, and how they are arranged
 cards/            the full cards, and the parts only they use
   Card, SystemCard, MediaCard, PodsCard, BatteryCard, PowerCard, TodoCard
   CardLoader        one card by id, wired once for the columns and the grid
-  MoreCards         the cards added since, by id: CalendarCard, NotesCard, StorageCard, ClockCard, WeatherCard
+  MoreCards         the cards added since, by id: CalendarCard, NotesCard, StorageCard, ClockCard, WeatherCard, PhotoCard
   CoreBars, HistoryGraph, MetricRow, PomodoroDial, TodoRow, TodoComposer
 
 tiles/            compact mode, and small tiles on the grid
@@ -100,6 +101,7 @@ model/            pure JavaScript, no QML imports — `node` runs it
   Storage           df's table and /proc/net/dev, and the rates between readings
   WorldClock        zone names, the helper's offsets, and times in other places
   Weather           the one URL it fetches, Open-Meteo's answer checked, WMO codes
+  Photos            the folder's list read again, and a shuffle with no repeats
   Format, Series    numbers and units; bounded sample history
   Probe             the probe's output, and the path allowlist
 
@@ -107,6 +109,7 @@ scripts/omawidgets-probe      one-shot sensor discovery, no arguments, read-only
 scripts/omawidgets-probe-gpu  the GPU half of it, sourced rather than run
 scripts/omawidgets-calendar   lists and reads .ics files under hard ceilings
 scripts/omawidgets-zones      each IANA zone's UTC offset from tzdata, names checked twice
+scripts/omawidgets-photos     lists one folder's pictures, bounded, one clean path a line
 scripts/omawidgets-dev-sync
 ```
 
@@ -149,6 +152,9 @@ stops being: a file that outgrows the limit is doing more than one job.
 - **`weather.test.js`** — locations that smuggle query strings or newlines,
   the URL against the fetch helper's pattern, and answers with wrong types,
   impossible readings, too many days and a `__proto__` key.
+- **`photos.test.js`** — lists with paths outside the folder, `..` and control
+  characters; the listing helper run against hidden files, symlinks, a FIFO,
+  names with newlines and folders too deep.
 - **`widgets.test.js`** — the cards added since: off on a fresh install, known
   to every table, their settings from hostile values, and the manifest's
   defaults against the code's.

@@ -80,4 +80,22 @@ Column {
       onToggled: root.textSettingChanged("weatherUnits", checked ? "metric" : "imperial")
     }
   }
+
+  ExpanderSection {
+    width: parent.width
+    visible: root.showing(Settings.CARD_PHOTOS)
+    title: "Photos"
+    summary: (root.config.photosPath || "~/Pictures") + " \u00b7 every " + root.config.photosMinutes + "m"
+
+    StepperRow {
+      width: parent.width
+      label: "Minutes per picture"
+      description: "Pictures come from " + (root.config.photosPath || "~/Pictures")
+        + " — set photosPath to use another folder."
+      value: root.config.photosMinutes
+      minimum: 1
+      maximum: 120
+      onChanged: function (value) { root.settingChanged("photosMinutes", value) }
+    }
+  }
 }

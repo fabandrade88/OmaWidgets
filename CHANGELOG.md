@@ -48,6 +48,12 @@ numbers are the ones in `manifest.json`.
   about a kilometre; the place is never guessed from the IP address. Fetched
   through the bounded fetch helper every thirty minutes while shown, and every
   field checked before it is drawn. IPC verb `weather`.
+- **Photo frame card**, off by default: a picture from `photosPath` (or
+  `~/Pictures`), changing every `photosMinutes` in a shuffled order, the next
+  one a click away. The folder is listed by a new bounded helper; each picture
+  is copied through the same `local-image` path album art takes, whose byte
+  ceiling is now 16 MB for local files only (remote fetches stay at 1 MB).
+  IPC verbs `photo` and `nextPhoto`.
 
 ### Changed
 

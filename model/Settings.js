@@ -12,7 +12,7 @@
 var CARD_SYSTEM = "system", CARD_PODS = "pods", CARD_BATTERY = "battery"
 var CARD_POWER = "power", CARD_MEDIA = "media", CARD_TODO = "todo"
 var CARD_CALENDAR = "calendar", CARD_NOTES = "notes", CARD_STORAGE = "storage"
-var CARD_CLOCK = "clock", CARD_WEATHER = "weather"
+var CARD_CLOCK = "clock", CARD_WEATHER = "weather", CARD_PHOTOS = "photos"
 
 // The six cards a fresh install shows. The ones added since are off until
 // switched on, so an update never puts something new on anyone's desktop.
@@ -20,7 +20,7 @@ var FIRST_CARDS = [CARD_SYSTEM, CARD_MEDIA, CARD_TODO, CARD_PODS, CARD_BATTERY, 
 
 // Also the canonical order: a card toggled off and back on returns to its
 // place here rather than to the end of the list.
-var KNOWN_CARDS = FIRST_CARDS.concat([CARD_CALENDAR, CARD_NOTES, CARD_STORAGE, CARD_CLOCK, CARD_WEATHER])
+var KNOWN_CARDS = FIRST_CARDS.concat([CARD_CALENDAR, CARD_NOTES, CARD_STORAGE, CARD_CLOCK, CARD_WEATHER, CARD_PHOTOS])
 
 // Kept in step with Layout.POSITIONS by tests/input.test.js. Duplicated rather
 // than imported because a QML `.import` would stop `node` loading this file.
@@ -152,7 +152,7 @@ if (typeof module !== "undefined") {
   module.exports = {
     CARD_SYSTEM: CARD_SYSTEM, CARD_PODS: CARD_PODS,
     CARD_BATTERY: CARD_BATTERY, CARD_POWER: CARD_POWER, CARD_MEDIA: CARD_MEDIA,
-    CARD_TODO: CARD_TODO, CARD_CALENDAR: CARD_CALENDAR, CARD_NOTES: CARD_NOTES, CARD_STORAGE: CARD_STORAGE, CARD_CLOCK: CARD_CLOCK, CARD_WEATHER: CARD_WEATHER, FIRST_CARDS: FIRST_CARDS,
+    CARD_TODO: CARD_TODO, CARD_CALENDAR: CARD_CALENDAR, CARD_NOTES: CARD_NOTES, CARD_STORAGE: CARD_STORAGE, CARD_CLOCK: CARD_CLOCK, CARD_WEATHER: CARD_WEATHER, CARD_PHOTOS: CARD_PHOTOS, FIRST_CARDS: FIRST_CARDS,
     KNOWN_CARDS: KNOWN_CARDS, POSITIONS: POSITIONS,
     DATE_FORMATS: DATE_FORMATS, TIME_FORMATS: TIME_FORMATS,
     DEFAULTS: DEFAULTS, asList: Coerce.asList, normalize: normalize, cardList: cardList,

@@ -27,6 +27,7 @@ Loader {
     if (cardId === Layout.CARD_STORAGE) return storageComponent
     if (cardId === Layout.CARD_CLOCK) return clockComponent
     if (cardId === Layout.CARD_WEATHER) return weatherComponent
+    if (cardId === Layout.CARD_PHOTOS) return photosComponent
     return null
   }
 
@@ -101,6 +102,34 @@ Loader {
       caption: now ? Weather.describe(now.code) : (weather && weather.configured ? "\u2026" : "no location")
       fraction: now && today && today.high > today.low
         ? Math.max(0, Math.min(1, (now.temperature - today.low) / (today.high - today.low))) : -1
+    }
+  }
+
+  // The picture itself, where the other tiles draw a ring.
+  Component {
+    id: photosComponent
+    Framed {
+      id: photoTile
+      readonly property var photos: root.hub ? root.hub.photos : null
+      readonly property string path: photos ? photos.shownPath : ""
+      glyph: "󰋩"
+      caption: photos && photos.count > 0 ? photos.count + (photos.count === 1 ? " picture" : " pictures") : "none"
+      artwork: path === "" ? null : pictureComponent
+      readonly property Component pictureComponent: Component {
+        Item {
+          clip: true
+          Image {
+            anchors.fill: parent
+            source: photoTile.path
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+            autoTransform: true
+            cache: false
+            sourceSize.width: Math.max(32, Math.round(width * 1.5))
+            sourceSize.height: Math.max(32, Math.round(height * 1.5))
+          }
+        }
+      }
     }
   }
 }

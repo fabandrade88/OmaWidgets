@@ -110,7 +110,7 @@ where curl can stop at the socket:
 | size == cap | the file is discarded: a truncated answer is not a short one |
 | `--proto` and `--proto-redir` | http(s) only, on the first request and on every redirect |
 
-The caps are 64 KB for the manifest and 1 MB for a cover. The URL and the
+The caps are 64 KB for the manifest, 32 KB for a forecast, 1 MB for a cover and 16 MB for a local photo. The URL and the
 destination are arguments, never a shell string; both are validated in the
 script as well as by the caller; the destination must be inside
 `$XDG_RUNTIME_DIR/omawidgets/`; the temporary file is created with `mktemp`, so
@@ -207,7 +207,7 @@ goes through a typed parser that clamps ranges, strips control characters, caps
 lengths, and falls back rather than throwing. Device names are rendered as
 `Text.PlainText` and never interpreted.
 
-**It ships five helper scripts, and what each one accepts is bounded.**
+**It ships six helper scripts, and what each one accepts is bounded.**
 `scripts/omawidgets-probe` runs once per session to find where your sensors
 live: it accepts no input, pins `PATH`, resolves every path it reports and
 refuses any that does not land inside `/sys` or `/proc` — which the plugin
@@ -219,6 +219,11 @@ one to four absolute folders, refuses `..` and newlines, and reads `.ics` files
 under a count, size, depth and time ceiling. `scripts/omawidgets-zones` takes
 up to eight time zone names, looks each up only if it is shaped like an IANA
 name and is a file under `/usr/share/zoneinfo`, passes it to `date` only as
-`TZ=`, and never echoes it back. `scripts/omawidgets-dev-sync` is a
+`TZ=`, and never echoes it back. `scripts/omawidgets-photos` takes one absolute
+folder, refuses `..` and newlines, follows no symlink below it, and lists at
+most 2000 pictures three levels deep, skipping any name with a control
+character; each picture shown is then copied by `omawidgets-fetch
+local-image`, which allows local files up to 16 MB and keeps remote ones at
+1 MB. `scripts/omawidgets-dev-sync` is a
 development convenience that copies a checkout into the plugin directory;
 nothing runs it during `omarchy plugin add`, `enable`, `update` or `remove`.

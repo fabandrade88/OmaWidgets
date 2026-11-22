@@ -68,6 +68,7 @@ PanelWindow {
     Region { item: tileBoard.slotItems[Layout.CARD_STORAGE] || null }
     Region { item: tileBoard.slotItems[Layout.CARD_CLOCK] || null }
     Region { item: tileBoard.slotItems[Layout.CARD_WEATHER] || null }
+    Region { item: tileBoard.slotItems[Layout.CARD_PHOTOS] || null }
   }
 
   ScreenMoveRemap {

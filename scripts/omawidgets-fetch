@@ -53,6 +53,9 @@ export LC_ALL
 source "$(dirname -- "${BASH_SOURCE[0]}")/omawidgets-image-check"
 
 HARD_CAP=1048576
+# A photo on this machine is bigger than any cover: a phone's JPEG runs to
+# several megabytes. Local files only, and the pixel ceilings still apply.
+LOCAL_CAP=16777216
 MAX_SECONDS=8
 
 source=${1:-}
@@ -76,8 +79,10 @@ else
   (( ${#source} <= 2048 )) || exit 3
 fi
 
-[[ $cap =~ ^[0-9]{1,8}$ ]] || exit 3
-(( cap > 0 && cap <= HARD_CAP )) || exit 3
+[[ $cap =~ ^[0-9]{1,9}$ ]] || exit 3
+limit=$HARD_CAP
+[[ $kind == local-image ]] && limit=$LOCAL_CAP
+(( cap > 0 && cap <= limit )) || exit 3
 
 # Somewhere this user owns, and nowhere else.
 runtime=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}

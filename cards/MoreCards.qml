@@ -25,6 +25,7 @@ Loader {
     if (cardId === Layout.CARD_STORAGE) return storageComponent
     if (cardId === Layout.CARD_CLOCK) return clockComponent
     if (cardId === Layout.CARD_WEATHER) return weatherComponent
+    if (cardId === Layout.CARD_PHOTOS) return photosComponent
     return null
   }
 
@@ -87,6 +88,17 @@ Loader {
       weather: root.hub ? root.hub.weather : null
       config: root.settings
       maxDays: root.inGrid && root.size !== "large" ? 3 : 7
+    }
+  }
+
+  Component {
+    id: photosComponent
+    PhotoCard {
+      width: root.width; backgroundOpacity: root.settings.opacity
+      selected: root.selected; closable: root.arrangeable
+      onCloseRequested: root.hideRequested(root.cardId)
+      photos: root.hub ? root.hub.photos : null
+      photoRatio: root.inGrid && root.size === "large" ? 0.56 : 0.66
     }
   }
 }

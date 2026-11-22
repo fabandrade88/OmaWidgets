@@ -394,3 +394,25 @@ again. `weatherUnits` is `metric` or `imperial`.
 On the grid it is 4 × 4 with three days, 2 × 2 small (the temperature, with the
 ring showing where it sits between today's low and high) or 4 × 6 large with
 the week. `weather` prints the temperature and WMO code over IPC.
+
+### Photos
+
+A picture from a folder of yours, changing every few minutes in a shuffled
+order that shows each one before any repeats. Click it for the next.
+
+The folder is `photosPath`, or `~/Pictures` when that is empty, searched three
+levels deep for JPEG, PNG, WebP, GIF and BMP files under 16 MB — hidden files
+and folders, symlinks below it and names with control characters left out, at
+most 2000. `scripts/omawidgets-photos` does the listing, once when the card
+comes on and every thirty minutes.
+
+No picture reaches the Image as it sits in your folder. Each one is copied by
+`scripts/omawidgets-fetch local-image`, the same path album art takes: a
+regular file, read under a timeout, gated on its magic bytes and on the size in
+pixels it declares (at most 8192 a side and 16 megapixels), and copied into
+your runtime directory. A picture it refuses is skipped for the next. The copy
+is decoded at the size it is drawn, with its EXIF rotation applied.
+
+`photosMinutes` is how long each one stays, 1 to 1440. On the grid it is 4 × 4,
+2 × 2 small (the picture in place of a ring) or 8 × 6 large. `photo` prints the
+path shown and `nextPhoto` steps on, over IPC.

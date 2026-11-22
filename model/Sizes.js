@@ -22,7 +22,8 @@ var VARIANTS = {
   notes: { small: { w: 2, h: 2 }, medium: { w: 4, h: 4 }, large: { w: 4, h: 7 } },
   storage: { small: { w: 2, h: 2 }, medium: { w: 4, h: 4 }, large: { w: 4, h: 6 } },
   clock: { small: { w: 2, h: 2 }, medium: { w: 4, h: 3 }, large: { w: 4, h: 5 } },
-  weather: { small: { w: 2, h: 2 }, medium: { w: 4, h: 4 }, large: { w: 4, h: 6 } }
+  weather: { small: { w: 2, h: 2 }, medium: { w: 4, h: 4 }, large: { w: 4, h: 6 } },
+  photos: { small: { w: 2, h: 2 }, medium: { w: 4, h: 4 }, large: { w: 8, h: 6 } }
 }
 
 function own(map, key) {

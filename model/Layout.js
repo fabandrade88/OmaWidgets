@@ -15,6 +15,7 @@ var CARD_NOTES = "notes"
 var CARD_STORAGE = "storage"
 var CARD_CLOCK = "clock"
 var CARD_WEATHER = "weather"
+var CARD_PHOTOS = "photos"
 
 // Compact draws one tile per card, not one per reading: the Performance tile is
 // a wide rectangle holding CPU, memory and GPU together, rather than three
@@ -37,6 +38,7 @@ NAMES[CARD_NOTES] = "Notes"
 NAMES[CARD_STORAGE] = "Disks & network"
 NAMES[CARD_CLOCK] = "Clock"
 NAMES[CARD_WEATHER] = "Weather"
+NAMES[CARD_PHOTOS] = "Photos"
 
 var LABELS = {}
 LABELS[CARD_SYSTEM] = "PERFORMANCE"
@@ -50,6 +52,7 @@ LABELS[CARD_NOTES] = "NOTES"
 LABELS[CARD_STORAGE] = "DISK"
 LABELS[CARD_CLOCK] = "CLOCK"
 LABELS[CARD_WEATHER] = "WEATHER"
+LABELS[CARD_PHOTOS] = "PHOTO"
 
 var POSITIONS = [
   "top-left", "top-center", "top-right",
@@ -147,7 +150,7 @@ if (typeof module !== "undefined") {
   module.exports = {
     CARD_SYSTEM: CARD_SYSTEM, CARD_PODS: CARD_PODS, CARD_BATTERY: CARD_BATTERY,
     CARD_POWER: CARD_POWER, CARD_MEDIA: CARD_MEDIA, CARD_TODO: CARD_TODO,
-    CARD_CALENDAR: CARD_CALENDAR, CARD_NOTES: CARD_NOTES, CARD_STORAGE: CARD_STORAGE, CARD_CLOCK: CARD_CLOCK, CARD_WEATHER: CARD_WEATHER,
+    CARD_CALENDAR: CARD_CALENDAR, CARD_NOTES: CARD_NOTES, CARD_STORAGE: CARD_STORAGE, CARD_CLOCK: CARD_CLOCK, CARD_WEATHER: CARD_WEATHER, CARD_PHOTOS: CARD_PHOTOS,
     TILE_SPANS: TILE_SPANS,
     POSITIONS: POSITIONS,
     defaultState: defaultState,
