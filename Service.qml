@@ -178,7 +178,7 @@ Item {
     onSelectRequested: function (id) { arranger.select(id) }
     onOrderRequested: function (ids) { arranger.applyOrder(ids) }
     onHideRequested: function (id) { arranger.hide(id) }
-    onTilesRequested: function (tiles) { arranger.applyTiles(tiles) }
+    onTilesRequested: function (tiles, sizes) { arranger.applyTiles(tiles, sizes) }
   }
 
   // The probe finishes after the services are built, so the first samples are

@@ -1,7 +1,9 @@
 import QtQuick
 import "../cards"
+import "../tiles"
 import "../model/Cells.js" as Cells
 import "../model/Layout.js" as Layout
+import "../model/Sizes.js" as Sizes
 
 // One card on the tile grid: drawn at its cell, a fixed number of cells in
 // size, and dragged by its body like the cards in the columns are.
@@ -9,7 +11,8 @@ import "../model/Layout.js" as Layout
 // A tap selects and a drag moves, for the same reason as in PackedLayout: a
 // TapHandler fires only when nothing inside the card took the press, and a
 // DragHandler takes over only past the drag threshold, so the profile segments,
-// the transport and the X keep working.
+// the transport and the X keep working. A right-click steps the tile through
+// the sizes its card offers; one set to small is drawn as its compact tile.
 Item {
   id: slot
 
@@ -17,6 +20,7 @@ Item {
   required property var board
 
   readonly property var tile: board.layout[cardId] || null
+  readonly property string size: Sizes.nameOf(cardId, board.chosenSizes)
   readonly property var box: Cells.rect(tile, board.metrics)
   // Both, so a tile rebuilt mid-drag does not inherit a drag it is not doing.
   readonly property bool dragging: board.draggingId === cardId && dragHandler.active
@@ -37,13 +41,16 @@ Item {
   Behavior on y { enabled: !slot.dragging; NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
 
   // The cells are as tall as the tallest fixed tile needs, so every card says
-  // what it needs. The to-do tile scrolls its list instead, so it asks nothing.
+  // what it needs at medium, the size the cells are designed around. The to-do
+  // tile scrolls its list instead, so it asks nothing, and nor do the other
+  // sizes: a cell that grew for a large card would grow every tile on the board.
   function measure() {
-    if (!tile || cardId === Layout.CARD_TODO) return
+    if (!tile || cardId === Layout.CARD_TODO || size !== Sizes.DEFAULT) return
     board.claimCellHeight(Cells.cellHeightFor(card.naturalHeight, tile.h, board.metrics.gap))
   }
 
   onTileChanged: measure()
+  onSizeChanged: measure()
 
   Component.onCompleted: board.registerSlot(cardId, slot)
   Component.onDestruction: {
@@ -53,9 +60,11 @@ Item {
 
   CardLoader {
     id: card
+    active: slot.size !== "small"
     width: slot.width
     tileHeight: slot.height
     inGrid: true
+    size: slot.size
     cardId: slot.cardId
     selected: slot.board.selectedId === slot.cardId
     settings: slot.board.settings
@@ -67,6 +76,25 @@ Item {
     onHideRequested: function (id) { slot.board.hideRequested(id) }
     onProfileRequested: function (profile) { slot.board.profileRequested(profile) }
     onComposingChanged: function (active) { slot.board.composingChanged(active) }
+  }
+
+  TileLoader {
+    active: slot.size === "small"
+    width: slot.width
+    tileHeight: slot.height
+    cardId: slot.cardId
+    selected: slot.board.selectedId === slot.cardId
+    settings: slot.board.settings
+    arrangeable: slot.board.arrangeable
+    system: slot.board.system; gpuService: slot.board.gpuService; pods: slot.board.pods
+    power: slot.board.power; media: slot.board.media; todos: slot.board.todos
+    onHideRequested: function (id) { slot.board.hideRequested(id) }
+  }
+
+  TapHandler {
+    enabled: slot.board.arrangeable
+    acceptedButtons: Qt.RightButton
+    onTapped: slot.board.cycleSize(slot.cardId)
   }
 
   TapHandler {

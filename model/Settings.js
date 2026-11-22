@@ -1,3 +1,6 @@
+.import "Coerce.js" as Coerce
+.import "Sizes.js" as Sizes
+
 // Settings normalisation.
 //
 // The stored object is untrusted: JSON a user or another tool edited by hand in
@@ -30,6 +33,8 @@ var DEFAULTS = {
   // `tiles` holds each card's cell, and a card without one takes a free spot.
   grid: false,
   tiles: {},
+  // A card's size on the grid, by name; one left out is medium. See Sizes.js.
+  sizes: {},
   intervalMs: 2000,
   cards: KNOWN_CARDS.slice(),
   monitor: "",
@@ -55,55 +60,10 @@ var DEFAULTS = {
   dateFormat: "dd-MM-yyyy", timeFormat: "24h"
 }
 
-function bool(value, fallback) {
-  if (value === true || value === false) return value
-  if (value === "true") return true
-  if (value === "false") return false
-  return fallback
-}
-
-// Number("") is 0, not NaN, so an absent field is caught before the coercion:
-// otherwise every missing number clamps to its minimum, not its default.
-function toNumber(value) {
-  if (typeof value === "number") return isFinite(value) ? value : NaN
-  if (value === undefined || value === null) return NaN
-  var text = String(value).trim()
-  if (text === "") return NaN
-  return Number(text)
-}
-
-function int(value, fallback, min, max) {
-  var n = toNumber(value)
-  if (!isFinite(n)) return fallback
-  return Math.max(min, Math.min(max, Math.round(n)))
-}
-
-function real(value, fallback, min, max) {
-  var n = toNumber(value)
-  if (!isFinite(n)) return fallback
-  return Math.max(min, Math.min(max, n))
-}
-
-// A list, whatever engine handed it over: an array injected across the QML
-// boundary is a sequence that `Array.isArray` calls false, and reading that as
-// "no list" once replaced the saved card order with the defaults. Null means it
-// is genuinely not a list, which is not the same as an empty one.
-function asList(value) {
-  if (Array.isArray(value)) return value.slice()
-  if (!value || typeof value !== "object") return null
-  var length = value.length
-  if (typeof length !== "number" || !isFinite(length) || length < 0) return null
-  var out = []
-  // Bounded: a length this large is a broken value, not a card list.
-  var count = Math.min(Math.floor(length), 256)
-  for (var i = 0; i < count; i++) out.push(value[i])
-  return out
-}
-
 // Card order is the user's, the set is ours: unknown ids drop and duplicates
 // collapse, so a hand-edited list cannot render a card twice or invent one.
 function cardList(raw) {
-  var value = asList(raw)
+  var value = Coerce.asList(raw)
   if (value === null) return DEFAULTS.cards.slice()
   var out = []
   for (var i = 0; i < value.length; i++) {
@@ -119,7 +79,7 @@ function tileCells(raw) {
   var out = {}
   for (var i = 0; raw && typeof raw === "object" && i < KNOWN_CARDS.length; i++) {
     var cell = raw[KNOWN_CARDS[i]] || {}
-    var col = int(cell.col, -1, 0, 255), row = int(cell.row, -1, 0, 255)
+    var col = Coerce.int(cell.col, -1, 0, 255), row = Coerce.int(cell.row, -1, 0, 255)
     if (col >= 0 && row >= 0) out[KNOWN_CARDS[i]] = { col: col, row: row }
   }
   return out
@@ -127,62 +87,55 @@ function tileCells(raw) {
 
 // A monitor name reaches Quickshell's screen matcher, never a shell, so the only
 // thing to enforce is a sane length and no control characters.
-function monitorName(value) {
-  return String(value === undefined || value === null ? "" : value)
-    .replace(/[\u0000-\u001F\u007F]/g, "").trim().slice(0, 64)
-}
+function monitorName(value) { return Coerce.text(value, 64) }
 
 // Kept in step with DateTime.js by tests/datetime.test.js.
 var DATE_FORMATS = ["dd-MM-yyyy", "dd/MM/yyyy", "yyyy-MM-dd", "MM/dd/yyyy"]
 var TIME_FORMATS = ["24h", "12h"]
 
-function choice(value, allowed, fallback) {
-  var name = String(value === undefined || value === null ? "" : value).trim()
-  return allowed.indexOf(name) !== -1 ? name : fallback
-}
-
 function normalize(raw) {
   var source = raw && typeof raw === "object" ? raw : {}
   var position = String(source.position || "").trim()
-  var compact = bool(source.compact, DEFAULTS.compact)
+  var compact = Coerce.bool(source.compact, DEFAULTS.compact)
   return {
-    desktop: bool(source.desktop, DEFAULTS.desktop),
+    desktop: Coerce.bool(source.desktop, DEFAULTS.desktop),
     position: POSITIONS.indexOf(position) !== -1 ? position : DEFAULTS.position,
-    marginX: int(source.marginX, DEFAULTS.marginX, 0, 400),
-    marginY: int(source.marginY, DEFAULTS.marginY, 0, 400),
-    cardWidth: int(source.cardWidth, DEFAULTS.cardWidth, 180, 520),
-    spacing: int(source.spacing, DEFAULTS.spacing, 0, 48),
+    marginX: Coerce.int(source.marginX, DEFAULTS.marginX, 0, 400),
+    marginY: Coerce.int(source.marginY, DEFAULTS.marginY, 0, 400),
+    cardWidth: Coerce.int(source.cardWidth, DEFAULTS.cardWidth, 180, 520),
+    spacing: Coerce.int(source.spacing, DEFAULTS.spacing, 0, 48),
     // Compact tiles are small, so a single column wastes the space a full card
     // needs. The default follows the mode rather than the other way round.
-    columns: int(source.columns, compact ? 2 : DEFAULTS.columns, 1, 6),
-    opacity: real(source.opacity, DEFAULTS.opacity, 0.2, 1),
+    columns: Coerce.int(source.columns, compact ? 2 : DEFAULTS.columns, 1, 6),
+    opacity: Coerce.real(source.opacity, DEFAULTS.opacity, 0.2, 1),
     compact: compact,
-    grid: bool(source.grid, DEFAULTS.grid),
+    grid: Coerce.bool(source.grid, DEFAULTS.grid),
     tiles: tileCells(source.tiles),
+    sizes: Sizes.clean(source.sizes),
     // The floor is 500ms deliberately: every sample is a few small virtual-file
     // reads, but 10ms should not turn a widget into a busy loop in the shell.
-    intervalMs: int(source.intervalMs, DEFAULTS.intervalMs, 500, 60000),
+    intervalMs: Coerce.int(source.intervalMs, DEFAULTS.intervalMs, 500, 60000),
     cards: cardList(source.cards),
     monitor: monitorName(source.monitor),
-    hidePodsWhenAbsent: bool(source.hidePodsWhenAbsent, DEFAULTS.hidePodsWhenAbsent),
-    hideMediaWhenIdle: bool(source.hideMediaWhenIdle, DEFAULTS.hideMediaWhenIdle),
-    showCoreBars: bool(source.showCoreBars, DEFAULTS.showCoreBars),
-    tileSize: int(source.tileSize, DEFAULTS.tileSize, 88, 260),
-    tileRadius: int(source.tileRadius, DEFAULTS.tileRadius, 0, 64),
-    albumArt: bool(source.albumArt, DEFAULTS.albumArt),
+    hidePodsWhenAbsent: Coerce.bool(source.hidePodsWhenAbsent, DEFAULTS.hidePodsWhenAbsent),
+    hideMediaWhenIdle: Coerce.bool(source.hideMediaWhenIdle, DEFAULTS.hideMediaWhenIdle),
+    showCoreBars: Coerce.bool(source.showCoreBars, DEFAULTS.showCoreBars),
+    tileSize: Coerce.int(source.tileSize, DEFAULTS.tileSize, 88, 260),
+    tileRadius: Coerce.int(source.tileRadius, DEFAULTS.tileRadius, 0, 64),
+    albumArt: Coerce.bool(source.albumArt, DEFAULTS.albumArt),
     // Matched against the player's identity, D-Bus name or desktop entry, and
     // never used as anything but a substring comparison.
     preferredPlayer: monitorName(source.preferredPlayer),
-    focusMinutes: int(source.focusMinutes, DEFAULTS.focusMinutes, 1, 180),
-    shortBreakMinutes: int(source.shortBreakMinutes, DEFAULTS.shortBreakMinutes, 1, 60),
-    longBreakMinutes: int(source.longBreakMinutes, DEFAULTS.longBreakMinutes, 1, 120),
-    longBreakEvery: int(source.longBreakEvery, DEFAULTS.longBreakEvery, 1, 12),
-    todoRows: int(source.todoRows, DEFAULTS.todoRows, 1, 20),
-    autoAdvance: bool(source.autoAdvance, DEFAULTS.autoAdvance),
-    updateCheck: bool(source.updateCheck, DEFAULTS.updateCheck),
+    focusMinutes: Coerce.int(source.focusMinutes, DEFAULTS.focusMinutes, 1, 180),
+    shortBreakMinutes: Coerce.int(source.shortBreakMinutes, DEFAULTS.shortBreakMinutes, 1, 60),
+    longBreakMinutes: Coerce.int(source.longBreakMinutes, DEFAULTS.longBreakMinutes, 1, 120),
+    longBreakEvery: Coerce.int(source.longBreakEvery, DEFAULTS.longBreakEvery, 1, 12),
+    todoRows: Coerce.int(source.todoRows, DEFAULTS.todoRows, 1, 20),
+    autoAdvance: Coerce.bool(source.autoAdvance, DEFAULTS.autoAdvance),
+    updateCheck: Coerce.bool(source.updateCheck, DEFAULTS.updateCheck),
     // Duplicated from DateTime.js for the same reason POSITIONS is.
-    dateFormat: choice(source.dateFormat, DATE_FORMATS, DEFAULTS.dateFormat),
-    timeFormat: choice(source.timeFormat, TIME_FORMATS, DEFAULTS.timeFormat)
+    dateFormat: Coerce.choice(source.dateFormat, DATE_FORMATS, DEFAULTS.dateFormat),
+    timeFormat: Coerce.choice(source.timeFormat, TIME_FORMATS, DEFAULTS.timeFormat)
   }
 }
 
@@ -193,7 +146,7 @@ if (typeof module !== "undefined") {
     CARD_TODO: CARD_TODO,
     KNOWN_CARDS: KNOWN_CARDS, POSITIONS: POSITIONS,
     DATE_FORMATS: DATE_FORMATS, TIME_FORMATS: TIME_FORMATS,
-    DEFAULTS: DEFAULTS, asList: asList, normalize: normalize, cardList: cardList,
+    DEFAULTS: DEFAULTS, asList: Coerce.asList, normalize: normalize, cardList: cardList,
     tileCells: tileCells
   }
 }

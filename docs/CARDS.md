@@ -87,7 +87,23 @@ double-click on the empty wallpaper still opens the background picker. The cell
 height follows what the cards need at the theme's font size, so a larger font
 makes taller cells rather than clipped cards.
 
-On the two short tiles, Power profile and Now playing take their compact look:
+**Right-click a tile to change its size.** Each card offers a medium size, the
+one in the table above, and some offer more:
+
+| Card | Small | Large |
+|---|---|---|
+| Performance | 4 × 2, the compact tile's three rings | 8 × 5, a graph twice as wide |
+| To-do | 2 × 2, the Pomodoro ring and the count | 4 × 9, a longer list |
+| Now playing | 2 × 2, the cover and a progress line | 4 × 5, the full card with the album |
+| Battery, AirPods, Power profile | 2 × 2, the compact tile | — |
+
+A small tile is that card's compact-mode tile. A tile that grows pushes what it
+now covers straight down, the same as a drop; if that would push something off
+the screen, it moves to the first spot with room for it instead, and if there is
+none it keeps its size. Sizes are saved in the `sizes` setting, and
+`resizeSelected` does the same from a keybind.
+
+At medium, Power profile and Now playing take their compact look:
 the profile's one-line description and the album line are left out. The
 summoned overlay shows the same board at the same cells; to do that it keeps
 clear of the bar the way the desktop does, so the bar is not dimmed. Compact

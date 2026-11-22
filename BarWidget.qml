@@ -34,8 +34,7 @@ Panel {
   readonly property color iconColor: desktopShown ? barForeground : Qt.darker(barForeground, 1.55)
 
   // updateEntryInline replaces the whole entry, so a write sends the full
-  // object, and normalising on the way out repairs a hand-edited file.
-  //
+  // object, normalised on the way out to repair a hand-edited file.
   // The base is a faithful copy of what the host injected, not a normalised
   // one: normalising first makes every write a rewrite of every field, so
   // anything the normaliser misreads is persisted as a default — which is how
@@ -108,13 +107,13 @@ Panel {
   Component.onCompleted: pushSettings()
 
   // Selecting, hiding and dragging happen on the desktop surface, which the
-  // service owns; persisting the result happens here, because this widget is the
-  // only thing that writes shell.json.
+  // service owns; persisting the result happens here, the only writer.
   Connections {
     target: root.service ? root.service.arranger : null
     ignoreUnknownSignals: true
     function onCardsChangeRequested(cards) { root.write({ cards: cards }) }
-    function onTilesChangeRequested(tiles) { root.write({ tiles: tiles }) }
+    // A resize changes both maps in one write, so neither lands without the other.
+    function onTilesChangeRequested(tiles, sizes) { root.write(sizes ? { tiles: tiles, sizes: sizes } : { tiles: tiles }) }
   }
 
   implicitWidth: button.implicitWidth

@@ -31,7 +31,7 @@ PanelWindow {
   property bool composing: false
 
   signal selectRequested(string id)
-  signal tilesRequested(var tiles)
+  signal tilesRequested(var tiles, var sizes)
   signal hideRequested(string id)
   signal profileRequested(string profile)
   signal composingRequested(bool active)
@@ -90,7 +90,7 @@ PanelWindow {
     arrangeable: true
     selectedId: surface.selectedId
     onSelectRequested: function (id) { surface.selectRequested(id) }
-    onTilesRequested: function (tiles) { surface.tilesRequested(tiles) }
+    onTilesRequested: function (tiles, sizes) { surface.tilesRequested(tiles, sizes) }
     onHideRequested: function (id) { surface.hideRequested(id) }
     onProfileRequested: function (profile) { surface.profileRequested(profile) }
     onComposingChanged: function (active) { surface.composingRequested(active) }

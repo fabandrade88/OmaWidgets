@@ -4,6 +4,26 @@ All notable changes to this plugin are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the version
 numbers are the ones in `manifest.json`.
 
+## [Unreleased]
+
+### Added
+
+- **Tile sizes on the grid.** Right-click a tile to step it through the sizes
+  its card offers: small, which is the card's compact-mode tile, medium, which
+  is the card as before, and on Performance, To-do and Now playing a large one —
+  a graph twice as wide, a longer list, the full card with its album. A tile
+  that grows pushes what it covers down, or moves to the first spot with room
+  when a push would leave the screen. Saved in a new `sizes` setting; the IPC
+  verb `resizeSelected` does it from a keybind.
+
+### Changed
+
+- Model files share code with QML's `.import`, which the test harness now reads
+  under node. The setting readers moved to `model/Coerce.js`, and `Grid.js`
+  takes each card's medium size from `model/Sizes.js` instead of its own copy.
+- The compact tiles are built by one shared `TileLoader`, used by compact mode
+  and by small tiles on the grid.
+
 ## [1.10.0] — 2026-11-22
 
 ### Added

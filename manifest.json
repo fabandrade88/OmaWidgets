@@ -35,6 +35,7 @@
       "compact": false,
       "grid": false,
       "tiles": {},
+      "sizes": {},
       "intervalMs": 2000,
       "cards": [
         "system",

@@ -3,6 +3,7 @@ import qs.Commons
 import "../model/Cells.js" as Cells
 import "../model/Grid.js" as Grid
 import "../model/Layout.js" as Layout
+import "../model/Sizes.js" as Sizes
 
 // The full cards as tiles on a board of cells, for the `grid` setting.
 //
@@ -26,13 +27,16 @@ Item {
   property string selectedId: ""
 
   signal selectRequested(string id)
-  signal tilesRequested(var tiles)
+  // `sizes` is the whole sizes map after a resize, and null after a plain move.
+  signal tilesRequested(var tiles, var sizes)
   signal hideRequested(string id)
   signal profileRequested(string profile)
   signal composingChanged(bool active)
 
   readonly property var ids: Layout.visibleCards(settings, presence)
   readonly property var saved: settings && settings.tiles ? settings.tiles : ({})
+  readonly property var chosenSizes: settings && settings.sizes ? settings.sizes : ({})
+  readonly property var sizes: Sizes.sizesFor(ids, chosenSizes)
 
   // As tall as the tallest fixed tile needs at the theme's font size, and never
   // shorter than a floor that fits the cards as they ship. It only grows while
@@ -55,7 +59,7 @@ Item {
     settings.spacing, cellHeight, Grid.CARD_COLUMNS)
   readonly property int cols: metrics.cols
   readonly property int rows: metrics.rows
-  readonly property var base: Grid.place(ids, saved, cols, rows, settings.position)
+  readonly property var base: Grid.place(ids, saved, cols, rows, settings.position, sizes)
 
   // During a drag, the board as it would be if the tile were let go now. After a
   // drop, what was dropped, until the write comes back as settings — otherwise
@@ -84,26 +88,19 @@ Item {
   onVisibleChanged: if (!visible) cancelDrag()
 
   function cancelDrag() {
-    draggingId = ""
-    preview = null
-    dragBase = null
-    dropFits = false
+    draggingId = ""; preview = null; dragBase = null; dropFits = false
   }
 
   // Each tile's item by card id, for the input mask: the desktop takes clicks on
   // the tiles and nowhere else. Replaced rather than mutated so bindings see it.
   property var slotItems: ({})
 
-  function registerSlot(id, item) {
-    var next = ({})
-    for (var key in slotItems) next[key] = slotItems[key]
-    next[id] = item
-    slotItems = next
-  }
-
-  function unregisterSlot(id) {
+  function registerSlot(id, item) { setSlot(id, item) }
+  function unregisterSlot(id) { setSlot(id, null) }
+  function setSlot(id, item) {
     var next = ({})
     for (var key in slotItems) if (key !== id) next[key] = slotItems[key]
+    if (item) next[id] = item
     slotItems = next
   }
 
@@ -117,10 +114,7 @@ Item {
   }
 
   function beginDrag(id) {
-    dragBase = layout
-    dropFits = false
-    preview = dragBase
-    draggingId = id
+    dragBase = layout; dropFits = false; preview = dragBase; draggingId = id
   }
 
   // (x, y) is the dragged tile's top-left corner, so it lands on the cell that
@@ -150,9 +144,26 @@ Item {
     if (!keep) return
     var next = Grid.toSaved(result, saved)
     if (JSON.stringify(next) === JSON.stringify(Grid.toSaved(base, saved))) return
+    hold(result)
+    tilesRequested(next, null)
+  }
+
+  function hold(result) {
     held = result
     heldTimer.restart()
-    tilesRequested(next)
+  }
+
+  // The next size this card offers, in place, pushing what it now covers down —
+  // or, when that would push something off the board, wherever it first fits.
+  // A card with nowhere to go keeps its size.
+  function cycleSize(id) {
+    if (draggingId !== "" || !layout[id]) return false
+    var chosen = Sizes.withSize(chosenSizes, id, Sizes.next(id, Sizes.nameOf(id, chosenSizes)))
+    var result = Grid.resize(layout, id, Sizes.sizeOf(id, chosen), cols, rows)
+    if (!result || !result.fits) return false
+    hold(result)
+    tilesRequested(Grid.toSaved(result.layout, saved), chosen)
+    return true
   }
 
   // A write that never comes back — no bar to make it — must not pin the board.

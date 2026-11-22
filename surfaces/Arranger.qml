@@ -2,6 +2,7 @@ import QtQuick
 import "../model/Arrange.js" as Arrange
 import "../model/Grid.js" as Grid
 import "../model/Layout.js" as Layout
+import "../model/Sizes.js" as Sizes
 
 // Selecting, hiding and reordering the desktop widgets.
 //
@@ -20,7 +21,8 @@ QtObject {
   property var gridBounds: ({ cols: 0, rows: 0 })
 
   signal cardsChangeRequested(var cards)
-  signal tilesChangeRequested(var tiles)
+  // `sizes` is null when only positions changed.
+  signal tilesChangeRequested(var tiles, var sizes)
 
   readonly property var cards: config && Array.isArray(config.cards) ? config.cards : []
   // What the desktop is actually showing, which is what a selection steps
@@ -77,9 +79,15 @@ QtObject {
     return true
   }
 
-  // A drag on the tile grid finished.
-  function applyTiles(tiles) {
-    tilesChangeRequested(tiles)
+  // A drag or a resize on the tile grid finished.
+  function applyTiles(tiles, sizes) {
+    tilesChangeRequested(tiles, sizes === undefined ? null : sizes)
+  }
+
+  function board() {
+    var chosen = config.sizes || ({})
+    return Grid.place(onScreen, config.tiles || ({}), gridBounds.cols, gridBounds.rows,
+      config.position, Sizes.sizesFor(onScreen, chosen))
   }
 
   // The selected tile one cell over, pushing whatever it lands on down, the
@@ -87,13 +95,24 @@ QtObject {
   function nudgeSelected(dc, dr) {
     if (!Layout.usesGrid(config)) return "not in grid mode"
     if (selectedCard === "") return "nothing selected"
-    var tiles = config.tiles || ({})
-    var cols = gridBounds.cols
-    var rows = gridBounds.rows
-    var layout = Grid.place(onScreen, tiles, cols, rows, config.position)
-    var result = Grid.nudge(layout, selectedCard, dc, dr, cols, rows)
+    var result = Grid.nudge(board(), selectedCard, dc, dr, gridBounds.cols, gridBounds.rows)
     if (!result || !result.fits) return "blocked"
-    tilesChangeRequested(Grid.toSaved(result.layout, tiles))
+    tilesChangeRequested(Grid.toSaved(result.layout, config.tiles || ({})), null)
     return "ok"
+  }
+
+  // The selected tile's next size, the keyboard's right-click. Returns the size
+  // it took, or why it did not.
+  function resizeSelected() {
+    if (!Layout.usesGrid(config)) return "not in grid mode"
+    if (selectedCard === "") return "nothing selected"
+    var chosen = config.sizes || ({})
+    var name = Sizes.next(selectedCard, Sizes.nameOf(selectedCard, chosen))
+    var next = Sizes.withSize(chosen, selectedCard, name)
+    var result = Grid.resize(board(), selectedCard, Sizes.sizeOf(selectedCard, next),
+      gridBounds.cols, gridBounds.rows)
+    if (!result || !result.fits) return "blocked"
+    tilesChangeRequested(Grid.toSaved(result.layout, config.tiles || ({})), next)
+    return name
   }
 }

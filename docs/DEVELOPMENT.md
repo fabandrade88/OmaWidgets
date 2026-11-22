@@ -22,7 +22,10 @@ qs log -p "${OMARCHY_PATH:-/usr/share/omarchy}/shell" --tail 40
 ## How it is put together
 
 Everything that parses or decides lives in `model/` as plain JavaScript with no
-QML imports, so `node` runs the same source the shell does. Everything in QML is
+QML imports, so `node` runs the same source the shell does. A model file may use
+another with QML's own `.import "Other.js" as Other`; `tests/harness.js` reads
+that line under node as a `require` of the same file, so the tests still load
+the source unchanged. Everything in QML is
 either a service that reads files or a component that draws, and each folder is
 one of those jobs.
 
@@ -57,8 +60,9 @@ cards/            the full cards, and the parts only they use
   CardLoader        one card by id, wired once for the columns and the grid
   CoreBars, HistoryGraph, MetricRow, PomodoroDial, TodoRow, TodoComposer
 
-tiles/            compact mode
+tiles/            compact mode, and small tiles on the grid
   Tile, SystemTile, MediaTile, PodsTile, TodoTile
+  TileLoader        one compact tile by id, shared by compact mode and the grid
 
 settings/         the contents of the bar popup
   SettingsPanel, CardsSection, LayoutSettings, TodoSettings,
@@ -79,8 +83,9 @@ model/            pure JavaScript, no QML imports — `node` runs it
   DateTime          reading and writing deadlines in the chosen format
   Layout, Pack      which widgets are worth drawing, and column packing
   Grid, Cells       the tile grid in cells (placing, pushing) and in pixels
+  Sizes             the small, medium and large size each card offers on the grid
   Arrange           selecting, hiding and reordering
-  Settings          normalisation and clamping
+  Settings, Coerce  normalisation and clamping, and the readers it is built from
   Format, Series    numbers and units; bounded sample history
   Probe             the probe's output, and the path allowlist
 
@@ -113,6 +118,9 @@ stops being: a file that outgrows the limit is doing more than one job.
 - **`grid.test.js`** — the tile grid: placing saved and fresh tiles, pushing on a
   drop, the keyboard nudge, the pixels, hostile `tiles` values, and 400 random
   boards and drops that must never overlap or lose a tile.
+- **`sizes.test.js`** — tile sizes: what each card offers, hostile `sizes`
+  values, resizing that pushes or moves, and 300 random resizes that must never
+  overlap.
 - **`todo.test.js`** — the to-do file in both directions, deadline urgency, and
   the Pomodoro cycle.
 - **`datetime.test.js`** — parsing and formatting deadlines in every supported

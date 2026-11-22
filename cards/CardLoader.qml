@@ -16,6 +16,10 @@ Loader {
   property var settings: null
   property bool arrangeable: false
   property bool inGrid: false
+  // The tile's size on the grid. Medium takes the two short cards' compact look
+  // to fit; large gives them back their full one.
+  property string size: "medium"
+  readonly property bool compactLook: inGrid && size !== "large"
   property real tileHeight: -1
   // Whatever raises selectRequested(id) for this layout, so the to-do composer
   // can close when another widget is tapped.
@@ -84,7 +88,7 @@ Loader {
   Component {
     id: powerComponent
     PowerCard { width: root.width; backgroundOpacity: root.settings.opacity
-      compact: root.inGrid
+      compact: root.compactLook
       selected: root.selected
       closable: root.arrangeable
       onCloseRequested: root.hideRequested(root.cardId)
@@ -124,7 +128,7 @@ Loader {
   Component {
     id: mediaComponent
     MediaCard { width: root.width; backgroundOpacity: root.settings.opacity
-      compact: root.inGrid
+      compact: root.compactLook
       selected: root.selected
       closable: root.arrangeable
       onCloseRequested: root.hideRequested(root.cardId)

@@ -35,7 +35,7 @@ Item {
   signal selectRequested(string id)
   signal orderRequested(var ids)
   signal hideRequested(string id)
-  signal tilesRequested(var tiles)
+  signal tilesRequested(var tiles, var sizes)
 
   // The desktop layer refuses the keyboard by default — that is what stops a
   // desktop widget stealing keys from the window you are working in. It asks for
@@ -152,7 +152,7 @@ Item {
       selectedId: root.selectedId
       composing: root.composing
       onSelectRequested: function (id) { root.selectRequested(id) }
-      onTilesRequested: function (tiles) { root.tilesRequested(tiles) }
+      onTilesRequested: function (tiles, sizes) { root.tilesRequested(tiles, sizes) }
       onHideRequested: function (id) { root.hideRequested(id) }
       onProfileRequested: function (profile) { root.profileRequested(profile) }
       onComposingRequested: function (active) { root.composing = active }

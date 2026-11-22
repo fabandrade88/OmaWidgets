@@ -38,6 +38,8 @@ Item {
     function moveSelectedRight(): string { return root.service.arranger.nudgeSelected(1, 0) }
     function moveSelectedUp(): string { return root.service.arranger.nudgeSelected(0, -1) }
     function moveSelectedDown(): string { return root.service.arranger.nudgeSelected(0, 1) }
+    // The next size the selected tile offers, the keyboard's right-click.
+    function resizeSelected(): string { return root.service.arranger.resizeSelected() }
 
     // What the media card is showing, for a status line or a script.
     function nowPlaying(): string {
