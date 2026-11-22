@@ -2,6 +2,7 @@ import QtQuick
 import "../model/Calendar.js" as Calendar
 import "../model/Layout.js" as Layout
 import "../model/Notes.js" as Notes
+import "../model/Storage.js" as Storage
 
 // The compact tiles of the cards added after the first six, chosen by id:
 // TileLoader hands on every id it does not draw itself, the same way CardLoader
@@ -21,6 +22,7 @@ Loader {
   sourceComponent: {
     if (cardId === Layout.CARD_CALENDAR) return calendarComponent
     if (cardId === Layout.CARD_NOTES) return notesComponent
+    if (cardId === Layout.CARD_STORAGE) return storageComponent
     return null
   }
 
@@ -54,6 +56,20 @@ Loader {
       glyph: "󰎚"
       value: String(Notes.lines(body).length)
       caption: Notes.firstLine(body) || "empty"
+    }
+  }
+
+  // The fullest disk is the one worth a glance; the ring is how full it is.
+  Component {
+    id: storageComponent
+    Framed {
+      readonly property var storage: root.hub ? root.hub.storage : null
+      readonly property var disk: storage && storage.disks.length > 0 ? storage.disks[0] : null
+      glyph: "󰋊"
+      value: disk ? Math.round(Storage.fraction(disk) * 100) + "%" : "\u2014"
+      caption: storage ? "󰁅 " + Storage.rate(storage.down) : ""
+      fraction: disk ? Storage.fraction(disk) : -1
+      alert: !!disk && Storage.fraction(disk) > 0.9
     }
   }
 }

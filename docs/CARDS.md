@@ -328,3 +328,26 @@ never written over.
 `omarchy-shell omawidgets appendNote "Call the dentist"` adds a line without
 opening anything, and `note` prints the whole note. On the grid it is 4 × 4,
 2 × 2 small (how many lines, and the first) or 4 × 7 large.
+
+### Disks & network
+
+How full each disk is, and how fast the network is going: the two readings the
+performance card leaves out, and the ones the popular Mac menu-bar monitors
+are installed for.
+
+Each filesystem on a real disk gets a row with how full it is and what is
+free — the root first, then home, then removable drives by name. A device
+mounted in several places, as btrfs subvolumes are, is one row. Memory and
+virtual filesystems, `/boot`, snaps and container storage are left out. The
+numbers come from `df`, run once a minute with a constant argument list, for
+local filesystems only (`-l`, so a network mount that stopped answering is
+never asked) and under a five-second timeout.
+
+Download and upload are read from `/proc/net/dev` on the sampling interval, no
+process involved, with a short history under each. Loopback, container bridges
+and VPN tunnels are left out: a tunnel's traffic already crossed the physical
+interface once, and counting both would count every byte twice.
+
+On the grid it is 4 × 4 with two disks, 2 × 2 small (the first disk's ring and
+the download rate) or 4 × 6 large with all of them. `disks` and `network` print
+the same readings over IPC.

@@ -19,7 +19,8 @@ var VARIANTS = {
   battery: { small: { w: 2, h: 2 }, medium: { w: 4, h: 3 } },
   power: { small: { w: 2, h: 2 }, medium: { w: 4, h: 2 } },
   calendar: { small: { w: 2, h: 2 }, medium: { w: 4, h: 4 }, large: { w: 4, h: 7 } },
-  notes: { small: { w: 2, h: 2 }, medium: { w: 4, h: 4 }, large: { w: 4, h: 7 } }
+  notes: { small: { w: 2, h: 2 }, medium: { w: 4, h: 4 }, large: { w: 4, h: 7 } },
+  storage: { small: { w: 2, h: 2 }, medium: { w: 4, h: 4 }, large: { w: 4, h: 6 } }
 }
 
 function own(map, key) {

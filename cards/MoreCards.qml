@@ -22,6 +22,7 @@ Loader {
   sourceComponent: {
     if (cardId === Layout.CARD_CALENDAR) return calendarComponent
     if (cardId === Layout.CARD_NOTES) return notesComponent
+    if (cardId === Layout.CARD_STORAGE) return storageComponent
     return null
   }
 
@@ -47,6 +48,18 @@ Loader {
       config: root.settings
       maxLines: !root.inGrid ? 8 : (root.size === "large" ? 15 : 6)
       onComposingChanged: function (active) { root.composingChanged(active) }
+    }
+  }
+
+  Component {
+    id: storageComponent
+    StorageCard {
+      width: root.width; backgroundOpacity: root.settings.opacity
+      selected: root.selected; closable: root.arrangeable
+      onCloseRequested: root.hideRequested(root.cardId)
+      storage: root.hub ? root.hub.storage : null
+      config: root.settings
+      maxDisks: root.inGrid && root.size !== "large" ? 2 : 6
     }
   }
 }

@@ -45,6 +45,7 @@ services/         everything that reads the machine
   WidgetServices    the samplers of the cards added since: the `hub` cards read
   CalendarService   runs scripts/omawidgets-calendar and keeps the agenda
   NotesService      the notes file, saved a moment after typing stops
+  StorageService    df once a minute, /proc/net/dev on the sampling interval
   HardwareProbe     runs scripts/omawidgets-probe once per session
   GuardedFile       a watched file with a size it refuses to keep re-reading
   ServiceIpc        the `omawidgets` IPC target
@@ -61,7 +62,7 @@ surfaces/         where the cards are put, and how they are arranged
 cards/            the full cards, and the parts only they use
   Card, SystemCard, MediaCard, PodsCard, BatteryCard, PowerCard, TodoCard
   CardLoader        one card by id, wired once for the columns and the grid
-  MoreCards         the cards added since, by id: CalendarCard, NotesCard
+  MoreCards         the cards added since, by id: CalendarCard, NotesCard, StorageCard
   CoreBars, HistoryGraph, MetricRow, PomodoroDial, TodoRow, TodoComposer
 
 tiles/            compact mode, and small tiles on the grid
@@ -94,6 +95,7 @@ model/            pure JavaScript, no QML imports — `node` runs it
   WidgetSettings    the options of the cards added since
   Ical, Calendar    reading .ics text; expanding repeats into an agenda
   Notes             what a note may hold, and the lines shown of it
+  Storage           df's table and /proc/net/dev, and the rates between readings
   Format, Series    numbers and units; bounded sample history
   Probe             the probe's output, and the path allowlist
 
@@ -134,6 +136,11 @@ stops being: a file that outgrows the limit is doing more than one job.
   every repeat rule the card expands, edited and skipped occurrences, a daylight
   saving change, and a rule from 1900 that must still be quick. `calendar.sh`
   runs the helper against FIFOs, symlinks, oversized files and bad arguments.
+- **`storage.test.js`** — `df` output with subvolumes, spaces, virtual and
+  hostile rows; `/proc/net/dev` with tunnels, bridges and counters that reset.
+- **`widgets.test.js`** — the cards added since: off on a fresh install, known
+  to every table, their settings from hostile values, and the manifest's
+  defaults against the code's.
 - **`todo.test.js`** — the to-do file in both directions, deadline urgency, and
   the Pomodoro cycle.
 - **`datetime.test.js`** — parsing and formatting deadlines in every supported

@@ -84,7 +84,7 @@
         "key": "cards",
         "type": "string",
         "label": "Cards to show, in order",
-        "description": "Any of system, media, todo, pods, battery, power, calendar, notes. Also the order they sit in.",
+        "description": "Any of system, media, todo, pods, battery, power, calendar, notes, storage. Also the order they sit in.",
         "defaultValue": "system,media,todo,pods,battery,power"
       },
       {

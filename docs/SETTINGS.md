@@ -69,6 +69,8 @@ omarchy-shell omawidgets resizeSelected       # tile grid: the next size; prints
 omarchy-shell omawidgets nextEvent            # "title  start (ISO 8601)  timed", or "nothing"
 omarchy-shell omawidgets appendNote "Buy milk"  # one more line on the notes card
 omarchy-shell omawidgets note                   # the whole note
+omarchy-shell omawidgets disks                  # one line a disk: mount, used and total bytes
+omarchy-shell omawidgets network                # bytes a second, down and up
 
 omarchy-shell omawidgets addTodo "Ship the plugin"   # no deadline; set one in the card
 omarchy-shell omawidgets todos                       # "3 open  1 done  2 archived"
@@ -95,7 +97,7 @@ typo costs you one setting rather than the widget.
 |---|---|---|
 | `desktop` | `true` | Draw the cards on the desktop |
 | `position` | `top-right` | `top-left`, `top-center`, `top-right`, `middle-left`, `middle-right`, `bottom-left`, `bottom-center`, `bottom-right`. Margins are measured from the usable area, so the cards clear the bar whichever edge it is on |
-| `cards` | the first six | Any of `system`, `media`, `todo`, `pods`, `battery`, `power`, and the cards added since — `calendar`, `notes` — in the order you want them |
+| `cards` | the first six | Any of `system`, `media`, `todo`, `pods`, `battery`, `power`, and the cards added since — `calendar`, `notes`, `storage` — in the order you want them |
 | `focusMinutes` | `25` | 1–180 |
 | `shortBreakMinutes` | `5` | 1–60 |
 | `longBreakMinutes` | `15` | 1–120 |

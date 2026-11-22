@@ -12,9 +12,11 @@ Item {
 
   property var config: ({})
   property bool sampling: false
+  property int intervalMs: 2000
 
   readonly property alias calendar: calendarService
   readonly property alias notes: notesService
+  readonly property alias storage: storageService
 
   function showing(id) {
     return !!config.cards && config.cards.indexOf(id) !== -1
@@ -22,6 +24,7 @@ Item {
 
   function refresh() {
     calendarService.refresh()
+    storageService.refresh()
   }
 
   CalendarService {
@@ -34,5 +37,11 @@ Item {
   // work whether the card is showing or not.
   NotesService {
     id: notesService
+  }
+
+  StorageService {
+    id: storageService
+    active: root.sampling && root.showing("storage")
+    intervalMs: root.intervalMs
   }
 }

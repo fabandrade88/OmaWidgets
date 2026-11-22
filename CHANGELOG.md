@@ -30,6 +30,12 @@ numbers are the ones in `manifest.json`.
   after typing stops to `$XDG_STATE_HOME/omawidgets/notes.txt`, cleaned and
   bounded to 8,000 characters whichever way it was written. IPC verbs `note`
   and `appendNote`.
+- **Disks & network card**, off by default: how full each real disk is, with
+  what is free, and download and upload with a short history. Disks come from
+  `df` once a minute, local filesystems only and under a timeout, with btrfs
+  subvolumes shown once and virtual filesystems left out; the network from
+  `/proc/net/dev`, without loopback, container bridges or VPN tunnels, which
+  would count the same bytes twice. IPC verbs `disks` and `network`.
 
 ### Changed
 

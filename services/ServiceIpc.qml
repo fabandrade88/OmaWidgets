@@ -90,6 +90,17 @@ Item {
       return notes.text === before ? "empty" : "ok"
     }
 
+    // The storage card: each disk as mount, used and total bytes; the network
+    // as bytes a second down and up.
+    function disks(): string {
+      var s = root.service.widgets.storage
+      return s.disks.map(function (d) { return d.target + "\t" + d.used + "\t" + (d.used + d.avail) }).join("\n")
+    }
+    function network(): string {
+      var s = root.service.widgets.storage
+      return Math.round(s.down) + "\t" + Math.round(s.up)
+    }
+
     // What is installed, what is published, and what that means. Reading only:
     // installing is `omarchy plugin update`, which shows a diff and asks.
     function version(): string {

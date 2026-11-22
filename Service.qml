@@ -154,6 +154,7 @@ Item {
     id: widgetServices
     config: root.config
     sampling: root.sampling
+    intervalMs: root.effectiveIntervalMs
   }
 
   MediaService {
@@ -185,8 +186,7 @@ Item {
     onTilesRequested: function (tiles, sizes) { arranger.applyTiles(tiles, sizes) }
   }
 
-  // The probe finishes after the services are built, so the first samples are
-  // taken once it knows where to read.
+  // The first samples are taken once the probe knows where to read.
   Connections {
     target: hardwareProbe
     function onRefreshed() {
