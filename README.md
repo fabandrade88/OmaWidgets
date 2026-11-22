@@ -63,6 +63,7 @@ and nothing is polled that a signal can report.
 | **Power profile** | Saver, Balanced, Performance in one click, remembered per power source |
 | **Calendar** | Optional: what is coming up, from the `.ics` files on your disk, with a countdown to the next event |
 | **Notes** | Optional: a sticky note on the desktop, edited in place and kept as a plain text file |
+| **Clock** | Optional: an analog face, the date and week, and up to four other time zones |
 | **Disks & network** | Optional: how full each disk is, and download and upload with a short history |
 | **Two surfaces** | Cards on the desktop below your windows, and the same cards on a summoned overlay |
 | **Compact mode** | The whole set as small rounded tiles, one reading each |

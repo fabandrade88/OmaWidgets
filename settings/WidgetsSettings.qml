@@ -43,4 +43,22 @@ Column {
       onChanged: function (value) { root.settingChanged("calendarDays", value) }
     }
   }
+
+  ExpanderSection {
+    width: parent.width
+    visible: root.showing(Settings.CARD_CLOCK)
+    title: "Clock"
+    summary: root.config.clockZones.length === 0 ? "local time"
+      : root.config.clockZones.length + (root.config.clockZones.length === 1 ? " other place" : " other places")
+
+    ToggleRow {
+      width: parent.width
+      label: "Show seconds"
+      description: "Redraws the clock every second while it is on screen. Other places: "
+        + (root.config.clockZones.length > 0 ? root.config.clockZones.join(", ") : "none")
+        + " — set clockZones to IANA names such as Asia/Tokyo."
+      checked: root.config.clockSeconds
+      onToggled: root.flagToggled("clockSeconds")
+    }
+  }
 }

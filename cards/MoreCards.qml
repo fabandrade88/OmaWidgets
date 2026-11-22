@@ -23,6 +23,7 @@ Loader {
     if (cardId === Layout.CARD_CALENDAR) return calendarComponent
     if (cardId === Layout.CARD_NOTES) return notesComponent
     if (cardId === Layout.CARD_STORAGE) return storageComponent
+    if (cardId === Layout.CARD_CLOCK) return clockComponent
     return null
   }
 
@@ -60,6 +61,19 @@ Loader {
       storage: root.hub ? root.hub.storage : null
       config: root.settings
       maxDisks: root.inGrid && root.size !== "large" ? 2 : 6
+    }
+  }
+
+  Component {
+    id: clockComponent
+    ClockCard {
+      width: root.width; backgroundOpacity: root.settings.opacity
+      selected: root.selected; closable: root.arrangeable
+      onCloseRequested: root.hideRequested(root.cardId)
+      clock: root.hub ? root.hub.clock : null
+      config: root.settings
+      // Medium has room for the face and one other place; large for four.
+      maxZones: root.inGrid && root.size !== "large" ? 1 : 4
     }
   }
 }

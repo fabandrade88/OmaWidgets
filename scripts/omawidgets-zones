@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+#
+# Prints the current UTC offset of each time zone named, one line each, for the
+# clock card's world clocks.
+#
+# This exists because the shell's JavaScript has no time zone data: no Intl,
+# and Date.toLocaleString ignores the zone it is given. The system's tzdata is
+# the one source that is right about daylight saving everywhere, and `date`
+# reads it.
+#
+# Usage: omawidgets-zones [zone...]
+#
+# Up to eight zones, each an IANA name such as Asia/Tokyo. A name is only
+# looked up if it is shaped like one (letters, digits, _ + - and at most two
+# slashes; no dots, so no `..`) and is a file under /usr/share/zoneinfo; then
+# it reaches `date` as TZ=:<that file>, never as part of a command line.
+#
+# Output: "<index>\t<offset>" per zone, in the order given, where the index is
+# the zone's position counting from 0 and the offset is date's +HHMM, or
+# "invalid". The name itself is never echoed back.
+set -uo pipefail
+
+PATH=/usr/bin:/bin
+export PATH
+LC_ALL=C
+export LC_ALL
+
+zoneinfo=/usr/share/zoneinfo
+(( $# <= 8 )) || exit 2
+
+index=0
+for zone in "$@"; do
+  offset=invalid
+  if [[ ${#zone} -le 48 && $zone =~ ^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+){0,2}$ && -f $zoneinfo/$zone ]]; then
+    offset=$(TZ=":$zoneinfo/$zone" date +%z) || offset=invalid
+    [[ $offset =~ ^[+-][0-9]{4}$ ]] || offset=invalid
+  fi
+  printf '%d\t%s\n' "$index" "$offset"
+  index=$((index + 1))
+done
+exit 0

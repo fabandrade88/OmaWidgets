@@ -38,6 +38,8 @@
       "sizes": {},
       "calendarPath": "",
       "calendarDays": 7,
+      "clockZones": [],
+      "clockSeconds": false,
       "intervalMs": 2000,
       "cards": [
         "system",
@@ -84,7 +86,7 @@
         "key": "cards",
         "type": "string",
         "label": "Cards to show, in order",
-        "description": "Any of system, media, todo, pods, battery, power, calendar, notes, storage. Also the order they sit in.",
+        "description": "Any of system, media, todo, pods, battery, power, calendar, notes, storage, clock. Also the order they sit in.",
         "defaultValue": "system,media,todo,pods,battery,power"
       },
       {
@@ -247,6 +249,12 @@
         "label": "Calendar days ahead",
         "description": "1 to 31.",
         "defaultValue": 7
+      },
+      {
+        "key": "clockSeconds",
+        "type": "boolean",
+        "label": "Show seconds on the clock",
+        "defaultValue": false
       },
       {
         "key": "dateFormat",

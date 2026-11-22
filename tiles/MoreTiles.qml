@@ -3,6 +3,7 @@ import "../model/Calendar.js" as Calendar
 import "../model/Layout.js" as Layout
 import "../model/Notes.js" as Notes
 import "../model/Storage.js" as Storage
+import "../model/WorldClock.js" as WorldClock
 
 // The compact tiles of the cards added after the first six, chosen by id:
 // TileLoader hands on every id it does not draw itself, the same way CardLoader
@@ -23,6 +24,7 @@ Loader {
     if (cardId === Layout.CARD_CALENDAR) return calendarComponent
     if (cardId === Layout.CARD_NOTES) return notesComponent
     if (cardId === Layout.CARD_STORAGE) return storageComponent
+    if (cardId === Layout.CARD_CLOCK) return clockComponent
     return null
   }
 
@@ -70,6 +72,18 @@ Loader {
       caption: storage ? "󰁅 " + Storage.rate(storage.down) : ""
       fraction: disk ? Storage.fraction(disk) : -1
       alert: !!disk && Storage.fraction(disk) > 0.9
+    }
+  }
+
+  // The ring runs round the hour, so the tile reads as a clock at a glance.
+  Component {
+    id: clockComponent
+    Framed {
+      readonly property date here: new Date(root.hub && root.hub.clock ? root.hub.clock.now : Date.now())
+      glyph: "󰥔"
+      value: WorldClock.time(here, root.settings.timeFormat, false)
+      caption: WorldClock.longDate(here).split(",")[0]
+      fraction: here.getMinutes() / 60
     }
   }
 }

@@ -46,6 +46,7 @@ services/         everything that reads the machine
   CalendarService   runs scripts/omawidgets-calendar and keeps the agenda
   NotesService      the notes file, saved a moment after typing stops
   StorageService    df once a minute, /proc/net/dev on the sampling interval
+  ClockService      the time, on the minute or second; zone offsets on the hour
   HardwareProbe     runs scripts/omawidgets-probe once per session
   GuardedFile       a watched file with a size it refuses to keep re-reading
   ServiceIpc        the `omawidgets` IPC target
@@ -62,7 +63,7 @@ surfaces/         where the cards are put, and how they are arranged
 cards/            the full cards, and the parts only they use
   Card, SystemCard, MediaCard, PodsCard, BatteryCard, PowerCard, TodoCard
   CardLoader        one card by id, wired once for the columns and the grid
-  MoreCards         the cards added since, by id: CalendarCard, NotesCard, StorageCard
+  MoreCards         the cards added since, by id: CalendarCard, NotesCard, StorageCard, ClockCard
   CoreBars, HistoryGraph, MetricRow, PomodoroDial, TodoRow, TodoComposer
 
 tiles/            compact mode, and small tiles on the grid
@@ -96,12 +97,14 @@ model/            pure JavaScript, no QML imports — `node` runs it
   Ical, Calendar    reading .ics text; expanding repeats into an agenda
   Notes             what a note may hold, and the lines shown of it
   Storage           df's table and /proc/net/dev, and the rates between readings
+  WorldClock        zone names, the helper's offsets, and times in other places
   Format, Series    numbers and units; bounded sample history
   Probe             the probe's output, and the path allowlist
 
 scripts/omawidgets-probe      one-shot sensor discovery, no arguments, read-only
 scripts/omawidgets-probe-gpu  the GPU half of it, sourced rather than run
 scripts/omawidgets-calendar   lists and reads .ics files under hard ceilings
+scripts/omawidgets-zones      each IANA zone's UTC offset from tzdata, names checked twice
 scripts/omawidgets-dev-sync
 ```
 
@@ -138,6 +141,9 @@ stops being: a file that outgrows the limit is doing more than one job.
   runs the helper against FIFOs, symlinks, oversized files and bad arguments.
 - **`storage.test.js`** — `df` output with subvolumes, spaces, virtual and
   hostile rows; `/proc/net/dev` with tunnels, bridges and counters that reset.
+- **`clock.test.js`** — zone names that are paths, options or substitutions;
+  the zones helper run for real and checked against `date`; times, day hints
+  and ISO weeks.
 - **`widgets.test.js`** — the cards added since: off on a fresh install, known
   to every table, their settings from hostile values, and the manifest's
   defaults against the code's.

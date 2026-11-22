@@ -1,4 +1,5 @@
 .import "Coerce.js" as Coerce
+.import "WorldClock.js" as WorldClock
 
 // Settings for the cards added after the first six, read the same way as the
 // rest: every value coerced, bounded, and anything unrecognised replaced by its
@@ -9,7 +10,11 @@ var DEFAULTS = {
   // Calendar: a folder of .ics files, searched a few levels deep. Empty means
   // the usual places — see CalendarService.
   calendarPath: "",
-  calendarDays: 7
+  calendarDays: 7,
+  // Clock: up to four IANA zones beside the local time, and whether the
+  // seconds show, which costs a redraw a second while the card is up.
+  clockZones: [],
+  clockSeconds: false
 }
 
 // Every widget setting read from `source`, written onto `out`.
@@ -17,6 +22,8 @@ function read(source, out) {
   var s = source && typeof source === "object" ? source : {}
   out.calendarPath = Coerce.path(s.calendarPath)
   out.calendarDays = Coerce.int(s.calendarDays, DEFAULTS.calendarDays, 1, 31)
+  out.clockZones = WorldClock.zones(Coerce.asList(s.clockZones))
+  out.clockSeconds = Coerce.bool(s.clockSeconds, DEFAULTS.clockSeconds)
   return out
 }
 

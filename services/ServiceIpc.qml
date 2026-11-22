@@ -101,6 +101,15 @@ Item {
       return Math.round(s.down) + "\t" + Math.round(s.up)
     }
 
+    // The clock card's other places: "zone  offset in minutes" per line.
+    function worldClock(): string {
+      var c = root.service.widgets.clock
+      return c.zones.map(function (z, i) {
+        var o = i < c.offsets.length ? c.offsets[i] : null
+        return z + "\t" + (o === null ? "unknown" : o)
+      }).join("\n")
+    }
+
     // What is installed, what is published, and what that means. Reading only:
     // installing is `omarchy plugin update`, which shows a diff and asks.
     function version(): string {

@@ -351,3 +351,23 @@ interface once, and counting both would count every byte twice.
 On the grid it is 4 × 4 with two disks, 2 × 2 small (the first disk's ring and
 the download rate) or 4 × 6 large with all of them. `disks` and `network` print
 the same readings over IPC.
+
+### Clock
+
+The time here on a face and in figures, the date and the ISO week, and the same
+moment in up to four other places — the widget every Mac desktop starts with.
+
+Other places come from `clockZones`, a list of IANA names such as
+`Asia/Tokyo`. Each row says the city, how far it is from here and whether it is
+already tomorrow or still yesterday there. The shell's JavaScript has no time
+zone data, so `scripts/omawidgets-zones` asks the system's tzdata for each
+zone's offset: when the zones change and then on the hour, which is when
+daylight saving starts or ends. A name is checked against the shape of an IANA
+name twice — when settings are read and again in the helper — and must be a
+file under `/usr/share/zoneinfo`; it reaches `date` only as `TZ=`, never on a
+command line, and is never echoed back.
+
+The clock redraws once a minute, on the minute, or once a second with
+`clockSeconds`. On the grid it is 4 × 3 with one other place, 2 × 2 small (the
+time, with the ring running round the hour) or 4 × 5 large with all four.
+`worldClock` prints each zone and its offset in minutes over IPC.

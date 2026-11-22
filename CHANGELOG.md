@@ -36,6 +36,12 @@ numbers are the ones in `manifest.json`.
   subvolumes shown once and virtual filesystems left out; the network from
   `/proc/net/dev`, without loopback, container bridges or VPN tunnels, which
   would count the same bytes twice. IPC verbs `disks` and `network`.
+- **Clock card**, off by default: an analog face, the time, date and ISO week,
+  and up to four other places from `clockZones` (IANA names), each with how far
+  it is and whether it is tomorrow or yesterday there. Offsets come from the
+  system's tzdata through `scripts/omawidgets-zones`, which checks each name
+  again and passes it only as `TZ=`. `clockSeconds` adds a second hand. IPC
+  verb `worldClock`.
 
 ### Changed
 

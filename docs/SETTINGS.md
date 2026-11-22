@@ -71,6 +71,7 @@ omarchy-shell omawidgets appendNote "Buy milk"  # one more line on the notes car
 omarchy-shell omawidgets note                   # the whole note
 omarchy-shell omawidgets disks                  # one line a disk: mount, used and total bytes
 omarchy-shell omawidgets network                # bytes a second, down and up
+omarchy-shell omawidgets worldClock             # each other place and its offset in minutes
 
 omarchy-shell omawidgets addTodo "Ship the plugin"   # no deadline; set one in the card
 omarchy-shell omawidgets todos                       # "3 open  1 done  2 archived"
@@ -97,7 +98,7 @@ typo costs you one setting rather than the widget.
 |---|---|---|
 | `desktop` | `true` | Draw the cards on the desktop |
 | `position` | `top-right` | `top-left`, `top-center`, `top-right`, `middle-left`, `middle-right`, `bottom-left`, `bottom-center`, `bottom-right`. Margins are measured from the usable area, so the cards clear the bar whichever edge it is on |
-| `cards` | the first six | Any of `system`, `media`, `todo`, `pods`, `battery`, `power`, and the cards added since — `calendar`, `notes`, `storage` — in the order you want them |
+| `cards` | the first six | Any of `system`, `media`, `todo`, `pods`, `battery`, `power`, and the cards added since — `calendar`, `notes`, `storage`, `clock` — in the order you want them |
 | `focusMinutes` | `25` | 1–180 |
 | `shortBreakMinutes` | `5` | 1–60 |
 | `longBreakMinutes` | `15` | 1–120 |
@@ -105,6 +106,8 @@ typo costs you one setting rather than the widget.
 | `todoRows` | `5` | 1–20 rows listed on the card; the rest are summarised as a count. On the tile grid the list scrolls instead |
 | `calendarPath` | `""` | The folder of `.ics` files the calendar reads: an absolute path or one starting `~/`. Empty looks in the usual places — see [Calendar](CARDS.md#calendar) |
 | `calendarDays` | `7` | 1–31 days ahead |
+| `clockZones` | `[]` | Up to four IANA zones such as `Asia/Tokyo`, shown beside the local time |
+| `clockSeconds` | `false` | Show seconds on the clock, redrawing it every second |
 | `updateCheck` | `true` | Ask GitHub once a day whether a newer version was published. Off, only the popup's **Check now** button asks. Nothing is ever installed without you |
 | `autoAdvance` | `false` | Start the next phase by itself when one ends. Off, the alarm still sounds and the next phase waits to be started |
 | `dateFormat` | `dd-MM-yyyy` | Also `dd/MM/yyyy`, `yyyy-MM-dd`, `MM/dd/yyyy` |
