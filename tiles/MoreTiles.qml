@@ -4,6 +4,7 @@ import "../model/Layout.js" as Layout
 import "../model/Notes.js" as Notes
 import "../model/Storage.js" as Storage
 import "../model/WorldClock.js" as WorldClock
+import "../model/Weather.js" as Weather
 
 // The compact tiles of the cards added after the first six, chosen by id:
 // TileLoader hands on every id it does not draw itself, the same way CardLoader
@@ -25,6 +26,7 @@ Loader {
     if (cardId === Layout.CARD_NOTES) return notesComponent
     if (cardId === Layout.CARD_STORAGE) return storageComponent
     if (cardId === Layout.CARD_CLOCK) return clockComponent
+    if (cardId === Layout.CARD_WEATHER) return weatherComponent
     return null
   }
 
@@ -84,6 +86,21 @@ Loader {
       value: WorldClock.time(here, root.settings.timeFormat, false)
       caption: WorldClock.longDate(here).split(",")[0]
       fraction: here.getMinutes() / 60
+    }
+  }
+
+  // Today's range is the ring: how far between the low and the high it is now.
+  Component {
+    id: weatherComponent
+    Framed {
+      readonly property var weather: root.hub ? root.hub.weather : null
+      readonly property var now: weather ? weather.current : null
+      readonly property var today: weather && weather.days.length > 0 ? weather.days[0] : null
+      glyph: now ? Weather.glyph(now.code, now.day) : "󰖕"
+      value: now ? Weather.degrees(now.temperature) : "\u2014"
+      caption: now ? Weather.describe(now.code) : (weather && weather.configured ? "\u2026" : "no location")
+      fraction: now && today && today.high > today.low
+        ? Math.max(0, Math.min(1, (now.temperature - today.low) / (today.high - today.low))) : -1
     }
   }
 }

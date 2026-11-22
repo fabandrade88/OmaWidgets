@@ -61,4 +61,23 @@ Column {
       onToggled: root.flagToggled("clockSeconds")
     }
   }
+
+  ExpanderSection {
+    width: parent.width
+    visible: root.showing(Settings.CARD_WEATHER)
+    title: "Weather"
+    summary: root.config.weatherLocation === "" ? "no location set"
+      : (root.config.weatherPlace || root.config.weatherLocation)
+
+    ToggleRow {
+      width: parent.width
+      label: "Fahrenheit and mph"
+      description: (root.config.weatherLocation === ""
+        ? "Set weatherLocation to latitude,longitude, such as 52.52,13.41. "
+        : "Asking Open-Meteo for " + root.config.weatherLocation + ". ")
+        + "Only those numbers, rounded to about a kilometre, leave this machine."
+      checked: root.config.weatherUnits === "imperial"
+      onToggled: root.textSettingChanged("weatherUnits", checked ? "metric" : "imperial")
+    }
+  }
 }

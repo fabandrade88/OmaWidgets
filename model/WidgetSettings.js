@@ -1,5 +1,6 @@
 .import "Coerce.js" as Coerce
 .import "WorldClock.js" as WorldClock
+.import "Weather.js" as Weather
 
 // Settings for the cards added after the first six, read the same way as the
 // rest: every value coerced, bounded, and anything unrecognised replaced by its
@@ -14,7 +15,12 @@ var DEFAULTS = {
   // Clock: up to four IANA zones beside the local time, and whether the
   // seconds show, which costs a redraw a second while the card is up.
   clockZones: [],
-  clockSeconds: false
+  clockSeconds: false,
+  // Weather: "latitude,longitude", typed by the user and never guessed. Empty
+  // means the card asks nothing of anyone. The place name is only a label.
+  weatherLocation: "",
+  weatherPlace: "",
+  weatherUnits: "metric"
 }
 
 // Every widget setting read from `source`, written onto `out`.
@@ -24,6 +30,9 @@ function read(source, out) {
   out.calendarDays = Coerce.int(s.calendarDays, DEFAULTS.calendarDays, 1, 31)
   out.clockZones = WorldClock.zones(Coerce.asList(s.clockZones))
   out.clockSeconds = Coerce.bool(s.clockSeconds, DEFAULTS.clockSeconds)
+  out.weatherLocation = Weather.cleanLocation(s.weatherLocation)
+  out.weatherPlace = Coerce.text(s.weatherPlace, 40)
+  out.weatherUnits = Coerce.choice(s.weatherUnits, Weather.UNITS, DEFAULTS.weatherUnits)
   return out
 }
 

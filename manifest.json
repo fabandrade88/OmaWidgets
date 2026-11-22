@@ -40,6 +40,9 @@
       "calendarDays": 7,
       "clockZones": [],
       "clockSeconds": false,
+      "weatherLocation": "",
+      "weatherPlace": "",
+      "weatherUnits": "metric",
       "intervalMs": 2000,
       "cards": [
         "system",
@@ -86,7 +89,7 @@
         "key": "cards",
         "type": "string",
         "label": "Cards to show, in order",
-        "description": "Any of system, media, todo, pods, battery, power, calendar, notes, storage, clock. Also the order they sit in.",
+        "description": "Any of system, media, todo, pods, battery, power, calendar, notes, storage, clock, weather. Also the order they sit in.",
         "defaultValue": "system,media,todo,pods,battery,power"
       },
       {
@@ -255,6 +258,20 @@
         "type": "boolean",
         "label": "Show seconds on the clock",
         "defaultValue": false
+      },
+      {
+        "key": "weatherLocation",
+        "type": "string",
+        "label": "Weather location",
+        "description": "Latitude,longitude, such as 52.52,13.41. Rounded to two decimals and sent to Open-Meteo; empty sends nothing.",
+        "defaultValue": ""
+      },
+      {
+        "key": "weatherPlace",
+        "type": "string",
+        "label": "Weather place name",
+        "description": "Shown as the card's title. Never sent anywhere.",
+        "defaultValue": ""
       },
       {
         "key": "dateFormat",

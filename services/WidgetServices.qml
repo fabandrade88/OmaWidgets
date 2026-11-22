@@ -18,6 +18,7 @@ Item {
   readonly property alias notes: notesService
   readonly property alias storage: storageService
   readonly property alias clock: clockService
+  readonly property alias weather: weatherService
 
   function showing(id) {
     return !!config.cards && config.cards.indexOf(id) !== -1
@@ -27,6 +28,7 @@ Item {
     calendarService.refresh()
     storageService.refresh()
     clockService.refresh()
+    weatherService.refresh()
   }
 
   CalendarService {
@@ -51,5 +53,11 @@ Item {
     id: clockService
     config: root.config
     active: root.sampling && root.showing("clock")
+  }
+
+  WeatherService {
+    id: weatherService
+    config: root.config
+    active: root.sampling && root.showing("weather")
   }
 }

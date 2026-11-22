@@ -79,11 +79,14 @@ substitutions, shell separators, newlines, flags and case variants.
 `perf_event` access, no setuid helper. If a reading needs a privilege, the
 plugin does without the reading.
 
-**It talks to the network in two places, and you can turn both off.** The
+**It talks to the network in three places, and you can turn each off.** The
 update check reads this repository's published `manifest.json`, at most once a
-day, and album art is fetched when the player publishes a remote URL.
-`updateCheck: false` stops the daily check; `albumArt: false` stops art
-entirely, local files included. Neither setting disables an explicit request:
+day; album art is fetched when the player publishes a remote URL; and the
+weather card, if you switch it on and give it a place, asks Open-Meteo every
+thirty minutes while it is on screen. `updateCheck: false` stops the daily
+check; `albumArt: false` stops art entirely, local files included; the weather
+card is off by default, sends nothing without `weatherLocation`, and sends
+only that latitude and longitude, rounded to about a kilometre, and the units. Neither setting disables an explicit request:
 the popup's **Check now** button and the `checkForUpdate` IPC verb both ask
 outright, which any process on this machine can call — asking on a timer and
 asking because someone asked are different things.
@@ -204,13 +207,18 @@ goes through a typed parser that clamps ranges, strips control characters, caps
 lengths, and falls back rather than throwing. Device names are rendered as
 `Text.PlainText` and never interpreted.
 
-**It ships three helper scripts, and what each one accepts is bounded.**
+**It ships five helper scripts, and what each one accepts is bounded.**
 `scripts/omawidgets-probe` runs once per session to find where your sensors
 live: it accepts no input, pins `PATH`, resolves every path it reports and
 refuses any that does not land inside `/sys` or `/proc` — which the plugin
 checks again before opening one. `scripts/omawidgets-probe-gpu` is the GPU half
 of it, sourced rather than run. `scripts/omawidgets-fetch` is the only one that
 takes arguments — a source, a destination, a byte cap and a mode — and it
-validates all four, as described above. `scripts/omawidgets-dev-sync` is a
+validates all four, as described above. `scripts/omawidgets-calendar` takes
+one to four absolute folders, refuses `..` and newlines, and reads `.ics` files
+under a count, size, depth and time ceiling. `scripts/omawidgets-zones` takes
+up to eight time zone names, looks each up only if it is shaped like an IANA
+name and is a file under `/usr/share/zoneinfo`, passes it to `date` only as
+`TZ=`, and never echoes it back. `scripts/omawidgets-dev-sync` is a
 development convenience that copies a checkout into the plugin directory;
 nothing runs it during `omarchy plugin add`, `enable`, `update` or `remove`.

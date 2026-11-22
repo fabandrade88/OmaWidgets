@@ -42,6 +42,12 @@ numbers are the ones in `manifest.json`.
   system's tzdata through `scripts/omawidgets-zones`, which checks each name
   again and passes it only as `TZ=`. `clockSeconds` adds a second hand. IPC
   verb `worldClock`.
+- **Weather card**, off by default: the temperature, feel, wind and humidity,
+  and up to a week ahead, from Open-Meteo (no key, no account). Nothing is sent
+  until `weatherLocation` holds a latitude and longitude, which is rounded to
+  about a kilometre; the place is never guessed from the IP address. Fetched
+  through the bounded fetch helper every thirty minutes while shown, and every
+  field checked before it is drawn. IPC verb `weather`.
 
 ### Changed
 

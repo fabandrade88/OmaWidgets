@@ -24,6 +24,7 @@ Loader {
     if (cardId === Layout.CARD_NOTES) return notesComponent
     if (cardId === Layout.CARD_STORAGE) return storageComponent
     if (cardId === Layout.CARD_CLOCK) return clockComponent
+    if (cardId === Layout.CARD_WEATHER) return weatherComponent
     return null
   }
 
@@ -74,6 +75,18 @@ Loader {
       config: root.settings
       // Medium has room for the face and one other place; large for four.
       maxZones: root.inGrid && root.size !== "large" ? 1 : 4
+    }
+  }
+
+  Component {
+    id: weatherComponent
+    WeatherCard {
+      width: root.width; backgroundOpacity: root.settings.opacity
+      selected: root.selected; closable: root.arrangeable
+      onCloseRequested: root.hideRequested(root.cardId)
+      weather: root.hub ? root.hub.weather : null
+      config: root.settings
+      maxDays: root.inGrid && root.size !== "large" ? 3 : 7
     }
   }
 }

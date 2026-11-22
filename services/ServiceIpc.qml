@@ -110,6 +110,13 @@ Item {
       }).join("\n")
     }
 
+    // The weather card's reading: temperature, WMO code, and the error if any.
+    function weather(): string {
+      var w = root.service.widgets.weather
+      if (!w.configured) return "no location"
+      return w.current ? w.current.temperature + "\t" + w.current.code : (w.error || "waiting")
+    }
+
     // What is installed, what is published, and what that means. Reading only:
     // installing is `omarchy plugin update`, which shows a diff and asks.
     function version(): string {

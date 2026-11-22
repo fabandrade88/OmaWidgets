@@ -371,3 +371,26 @@ The clock redraws once a minute, on the minute, or once a second with
 `clockSeconds`. On the grid it is 4 × 3 with one other place, 2 × 2 small (the
 time, with the ring running round the hour) or 4 × 5 large with all four.
 `worldClock` prints each zone and its offset in minutes over IPC.
+
+### Weather
+
+The temperature now, what it feels like, wind and humidity, and the days
+ahead with their lows, highs and chance of rain — for one place you name.
+
+The forecast comes from [Open-Meteo](https://open-meteo.com), which needs no
+key and no account. Nothing is asked until `weatherLocation` holds a latitude
+and longitude, such as `52.52,13.41`; the place is never guessed from your IP
+address. What leaves the machine is those two numbers, rounded to two decimals
+(about a kilometre), and the units. `weatherPlace` is only the card's title and
+is never sent.
+
+The request goes through `scripts/omawidgets-fetch` like every other fetch:
+curl stops the answer at 32 KB and eight seconds, and every field of it is
+checked for type and range before it is shown. It is asked every thirty
+minutes while the card is on screen, and when the place or units change; a
+forecast younger than fifteen minutes is kept when the card is hidden and shown
+again. `weatherUnits` is `metric` or `imperial`.
+
+On the grid it is 4 × 4 with three days, 2 × 2 small (the temperature, with the
+ring showing where it sits between today's low and high) or 4 × 6 large with
+the week. `weather` prints the temperature and WMO code over IPC.
