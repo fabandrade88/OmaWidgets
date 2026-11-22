@@ -64,6 +64,7 @@ PanelWindow {
     Region { item: tileBoard.slotItems[Layout.CARD_BATTERY] || null }
     Region { item: tileBoard.slotItems[Layout.CARD_POWER] || null }
     Region { item: tileBoard.slotItems[Layout.CARD_CALENDAR] || null }
+    Region { item: tileBoard.slotItems[Layout.CARD_NOTES] || null }
   }
 
   ScreenMoveRemap {

@@ -9,6 +9,7 @@ var Coerce = require("../model/Coerce.js")
 var Settings = require("../model/Settings.js")
 var Layout = require("../model/Layout.js")
 var Sizes = require("../model/Sizes.js")
+var Notes = require("../model/Notes.js")
 
 var manifest = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "manifest.json"), "utf8"))
 var defaults = manifest.barWidget.defaults
@@ -65,5 +66,20 @@ t.deep(Coerce.subset("a", ["a"], ["a"]), ["a"], "a string is not a list, so the 
 t.deep(Coerce.subset([], ["a"], ["a"]), [], "an empty list stays empty")
 t.deep(Coerce.subset({ length: 1e9, 0: "a" }, ["a"], []), ["a"], "a huge length is bounded")
 t.eq(Coerce.text("a\u0000b\u001bc", 64), "abc", "text drops control characters")
+
+// --- notes ------------------------------------------------------------------
+
+t.eq(Notes.clean("a\r\nb\rc"), "a\nb\nc", "line endings become newlines")
+t.eq(Notes.clean("tab\there\u0000\u001b[31m\u007f"), "tab\there[31m", "control characters go, tabs stay")
+t.eq(Notes.clean(null), "", "nothing is an empty note")
+t.eq(Notes.clean(new Array(20000).join("x")).length, Notes.MAX_CHARS, "a note is bounded")
+t.deep(Notes.lines("  one \n\n two\n   \n"), ["one", "two"], "lines skips the blank ones")
+t.eq(Notes.firstLine("\n\n  milk  \neggs"), "milk", "the first line with something on it")
+t.eq(Notes.firstLine(""), "", "an empty note has no first line")
+t.eq(Notes.append("milk\n\n", "eggs"), "milk\neggs", "append adds a line after the last one")
+t.eq(Notes.append("", "eggs"), "eggs", "append to an empty note")
+t.eq(Notes.append("milk", "  "), "milk", "a blank addition changes nothing")
+t.eq(Notes.append("milk", "a\nb"), "milk\na b", "an addition is one line")
+t.eq(Notes.append(new Array(9000).join("x"), "more").length, Notes.MAX_CHARS, "and the result is still bounded")
 
 process.exit(t.report("widgets"))

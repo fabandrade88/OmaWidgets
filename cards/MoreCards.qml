@@ -17,9 +17,11 @@ Loader {
   property var hub: null
 
   signal hideRequested(string id)
+  signal composingChanged(bool active)
 
   sourceComponent: {
     if (cardId === Layout.CARD_CALENDAR) return calendarComponent
+    if (cardId === Layout.CARD_NOTES) return notesComponent
     return null
   }
 
@@ -32,6 +34,19 @@ Loader {
       calendar: root.hub ? root.hub.calendar : null
       config: root.settings
       listRows: !root.inGrid ? 5 : (root.size === "large" ? 12 : 4)
+    }
+  }
+
+  Component {
+    id: notesComponent
+    NotesCard {
+      width: root.width; backgroundOpacity: root.settings.opacity
+      selected: root.selected; closable: root.arrangeable
+      onCloseRequested: root.hideRequested(root.cardId)
+      notes: root.hub ? root.hub.notes : null
+      config: root.settings
+      maxLines: !root.inGrid ? 8 : (root.size === "large" ? 15 : 6)
+      onComposingChanged: function (active) { root.composingChanged(active) }
     }
   }
 }

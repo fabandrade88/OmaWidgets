@@ -1,6 +1,7 @@
 import QtQuick
 import "../model/Calendar.js" as Calendar
 import "../model/Layout.js" as Layout
+import "../model/Notes.js" as Notes
 
 // The compact tiles of the cards added after the first six, chosen by id:
 // TileLoader hands on every id it does not draw itself, the same way CardLoader
@@ -19,6 +20,7 @@ Loader {
 
   sourceComponent: {
     if (cardId === Layout.CARD_CALENDAR) return calendarComponent
+    if (cardId === Layout.CARD_NOTES) return notesComponent
     return null
   }
 
@@ -40,6 +42,18 @@ Loader {
       glyph: "󰃭"
       value: next ? Calendar.timeLabel(next, root.settings.timeFormat) : "—"
       caption: next ? next.title : "nothing soon"
+    }
+  }
+
+  // The tile shows how much is written and the first line of it; editing is
+  // the card's job.
+  Component {
+    id: notesComponent
+    Framed {
+      readonly property string body: root.hub && root.hub.notes ? root.hub.notes.text : ""
+      glyph: "󰎚"
+      value: String(Notes.lines(body).length)
+      caption: Notes.firstLine(body) || "empty"
     }
   }
 }

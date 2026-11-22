@@ -11,6 +11,7 @@ var CARD_POWER = "power"
 var CARD_MEDIA = "media"
 var CARD_TODO = "todo"
 var CARD_CALENDAR = "calendar"
+var CARD_NOTES = "notes"
 
 // Compact draws one tile per card, not one per reading: the Performance tile is
 // a wide rectangle holding CPU, memory and GPU together, rather than three
@@ -29,6 +30,7 @@ NAMES[CARD_POWER] = "Power profile"
 NAMES[CARD_MEDIA] = "Now playing"
 NAMES[CARD_TODO] = "To-do"
 NAMES[CARD_CALENDAR] = "Calendar"
+NAMES[CARD_NOTES] = "Notes"
 
 var LABELS = {}
 LABELS[CARD_SYSTEM] = "PERFORMANCE"
@@ -38,6 +40,7 @@ LABELS[CARD_BATTERY] = "BATTERY"
 LABELS[CARD_POWER] = "POWER"
 LABELS[CARD_TODO] = "TO-DO"
 LABELS[CARD_CALENDAR] = "UP NEXT"
+LABELS[CARD_NOTES] = "NOTES"
 
 var POSITIONS = [
   "top-left", "top-center", "top-right",
@@ -135,7 +138,7 @@ if (typeof module !== "undefined") {
   module.exports = {
     CARD_SYSTEM: CARD_SYSTEM, CARD_PODS: CARD_PODS, CARD_BATTERY: CARD_BATTERY,
     CARD_POWER: CARD_POWER, CARD_MEDIA: CARD_MEDIA, CARD_TODO: CARD_TODO,
-    CARD_CALENDAR: CARD_CALENDAR,
+    CARD_CALENDAR: CARD_CALENDAR, CARD_NOTES: CARD_NOTES,
     TILE_SPANS: TILE_SPANS,
     POSITIONS: POSITIONS,
     defaultState: defaultState,

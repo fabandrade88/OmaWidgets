@@ -68,6 +68,7 @@ Loader {
       selected: root.selected; arrangeable: root.arrangeable
       inGrid: root.inGrid; size: root.size; hub: root.hub
       onHideRequested: function (id) { root.hideRequested(id) }
+      onComposingChanged: function (active) { root.composingChanged(active) }
     }
   }
 

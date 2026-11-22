@@ -14,6 +14,7 @@ Item {
   property bool sampling: false
 
   readonly property alias calendar: calendarService
+  readonly property alias notes: notesService
 
   function showing(id) {
     return !!config.cards && config.cards.indexOf(id) !== -1
@@ -27,5 +28,11 @@ Item {
     id: calendarService
     config: root.config
     active: root.sampling && root.showing("calendar")
+  }
+
+  // Always loaded, because it costs one watched file and `appendNote` should
+  // work whether the card is showing or not.
+  NotesService {
+    id: notesService
   }
 }

@@ -24,6 +24,12 @@ numbers are the ones in `manifest.json`.
   The files are read by a new helper, `scripts/omawidgets-calendar`, under hard
   ceilings: four levels deep, regular files only, 512 KB a file, 4,000 files,
   4 MB and ten seconds in all. IPC verb `nextEvent`.
+- **Notes card**, off by default: a sticky note on the desktop. Read-only until
+  the pencil is pressed, which asks for the keyboard the way adding a to-do
+  does; the check, Escape or a click elsewhere gives it back. Saved a moment
+  after typing stops to `$XDG_STATE_HOME/omawidgets/notes.txt`, cleaned and
+  bounded to 8,000 characters whichever way it was written. IPC verbs `note`
+  and `appendNote`.
 
 ### Changed
 

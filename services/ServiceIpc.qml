@@ -80,6 +80,16 @@ Item {
       return next.title + "\t" + new Date(next.start).toISOString() + "\t" + (next.allDay ? "all day" : "timed")
     }
 
+    // The notes card: read it, or add a line without opening anything.
+    function note(): string { return root.service.widgets.notes.text }
+    function appendNote(text: string): string {
+      var notes = root.service.widgets.notes
+      if (!notes.loaded || notes.oversized) return "unavailable"
+      var before = notes.text
+      notes.append(text)
+      return notes.text === before ? "empty" : "ok"
+    }
+
     // What is installed, what is published, and what that means. Reading only:
     // installing is `omarchy plugin update`, which shows a diff and asks.
     function version(): string {
