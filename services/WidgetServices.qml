@@ -20,6 +20,7 @@ Item {
   readonly property alias clock: clockService
   readonly property alias weather: weatherService
   readonly property alias photos: photosService
+  readonly property alias shortcuts: shortcutsService
 
   function showing(id) {
     return !!config.cards && config.cards.indexOf(id) !== -1
@@ -67,5 +68,11 @@ Item {
     id: photosService
     config: root.config
     active: root.sampling && root.showing("photos")
+  }
+
+  // Nothing to sample: it only runs what a click asks for.
+  ShortcutsService {
+    id: shortcutsService
+    config: root.config
   }
 }

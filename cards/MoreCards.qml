@@ -26,6 +26,7 @@ Loader {
     if (cardId === Layout.CARD_CLOCK) return clockComponent
     if (cardId === Layout.CARD_WEATHER) return weatherComponent
     if (cardId === Layout.CARD_PHOTOS) return photosComponent
+    if (cardId === Layout.CARD_SHORTCUTS) return shortcutsComponent
     return null
   }
 
@@ -99,6 +100,18 @@ Loader {
       onCloseRequested: root.hideRequested(root.cardId)
       photos: root.hub ? root.hub.photos : null
       photoRatio: root.inGrid && root.size === "large" ? 0.56 : 0.66
+    }
+  }
+
+  Component {
+    id: shortcutsComponent
+    ShortcutsCard {
+      width: root.width; backgroundOpacity: root.settings.opacity
+      selected: root.selected; closable: root.arrangeable
+      onCloseRequested: root.hideRequested(root.cardId)
+      shortcuts: root.hub ? root.hub.shortcuts : null
+      // Large is one wide row of all of them.
+      columns: root.inGrid && root.size === "large" ? 8 : 3
     }
   }
 }

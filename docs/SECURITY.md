@@ -55,13 +55,16 @@ permissions. That is true of this one too, so here is exactly what it does.
 
 **It reads.** `/proc/stat`, `/proc/meminfo`, `/proc/loadavg`, hwmon and thermal
 sensors, the GPU's sysfs nodes, the battery's cycle count, the librepods status
-file, and MPRIS metadata over the session bus. All of it read-only.
+file, and MPRIS metadata over the session bus. If you switch on the cards that
+need them: `/proc/net/dev` and `df` for disks and network, `.ics` files for the
+calendar, and the pictures in your photo folder. All of it read-only.
 
-**Everything it writes is yours, and there are five of them.** Its own to-do
+**Everything it writes is yours, and there are six of them.** Its own to-do
 list, at `$XDG_STATE_HOME/omawidgets/todos.json`, in the plugin's own directory,
 created on first run. When it last checked for a new version, at
-`$XDG_STATE_HOME/omawidgets/update.json`. Fetched covers and manifests, under
-`$XDG_RUNTIME_DIR/omawidgets/`, pruned by age and by count. Its own entry in
+`$XDG_STATE_HOME/omawidgets/update.json`. Fetched covers, forecasts, photo copies and manifests, under
+`$XDG_RUNTIME_DIR/omawidgets/`, pruned by age and by count. The notes card's
+text, at `$XDG_STATE_HOME/omawidgets/notes.txt`. Its own entry in
 `~/.config/omarchy/shell.json` when you change one of its settings — never the
 file itself: the write goes through the host's `updateEntryInline`, which owns
 the file and re-imposes the entry's `id`. And playback, when you press
@@ -74,6 +77,16 @@ defines, and it must appear in the list the running daemon reported for your
 machine. Anything else yields an empty string and no command is built.
 [`tests/input.test.js`](../tests/input.test.js) asserts this against command
 substitutions, shell separators, newlines, flags and case variants.
+
+**The shortcuts card runs Omarchy commands, from a table, when you click.**
+What a button may run is fifteen entries in `model/Shortcuts.js`, each an
+Omarchy script under `$OMARCHY_PATH/bin` with its arguments fixed there. The
+`shortcuts` setting only chooses ids from that table; an unknown id builds no
+command, and no setting can name a command, a path or an argument.
+`$OMARCHY_PATH` itself is used only if it is a plain absolute path with no
+`..`. The `runShortcut` IPC verb goes through the same table. Nothing runs on
+a timer. [`tests/shortcuts.test.js`](../tests/shortcuts.test.js) asserts this
+against commands, paths, shell and prototype names.
 
 **It asks for no privileges.** No sudo, no polkit, no capabilities, no
 `perf_event` access, no setuid helper. If a reading needs a privilege, the

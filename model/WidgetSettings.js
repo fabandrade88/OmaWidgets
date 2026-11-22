@@ -1,6 +1,7 @@
 .import "Coerce.js" as Coerce
 .import "WorldClock.js" as WorldClock
 .import "Weather.js" as Weather
+.import "Shortcuts.js" as Shortcuts
 
 // Settings for the cards added after the first six, read the same way as the
 // rest: every value coerced, bounded, and anything unrecognised replaced by its
@@ -24,7 +25,9 @@ var DEFAULTS = {
   // Photos: a folder of pictures, empty for ~/Pictures, and how many minutes
   // each one stays.
   photosPath: "",
-  photosMinutes: 5
+  photosMinutes: 5,
+  // Shortcuts: ids from the fixed table in Shortcuts.js, never commands.
+  shortcuts: ["terminal", "browser", "files", "screenshot", "lock", "nightlight"]
 }
 
 // Every widget setting read from `source`, written onto `out`.
@@ -39,6 +42,7 @@ function read(source, out) {
   out.weatherUnits = Coerce.choice(s.weatherUnits, Weather.UNITS, DEFAULTS.weatherUnits)
   out.photosPath = Coerce.path(s.photosPath)
   out.photosMinutes = Coerce.int(s.photosMinutes, DEFAULTS.photosMinutes, 1, 1440)
+  out.shortcuts = Shortcuts.list(s.shortcuts)
   return out
 }
 

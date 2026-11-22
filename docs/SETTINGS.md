@@ -75,6 +75,8 @@ omarchy-shell omawidgets worldClock             # each other place and its offse
 omarchy-shell omawidgets weather                # temperature and WMO code, or why there is none
 omarchy-shell omawidgets photo                  # the picture the frame shows
 omarchy-shell omawidgets nextPhoto              # and the next one
+omarchy-shell omawidgets shortcuts              # the shortcut ids shown
+omarchy-shell omawidgets runShortcut lock       # run one, by id from the fixed table
 
 omarchy-shell omawidgets addTodo "Ship the plugin"   # no deadline; set one in the card
 omarchy-shell omawidgets todos                       # "3 open  1 done  2 archived"
@@ -101,7 +103,7 @@ typo costs you one setting rather than the widget.
 |---|---|---|
 | `desktop` | `true` | Draw the cards on the desktop |
 | `position` | `top-right` | `top-left`, `top-center`, `top-right`, `middle-left`, `middle-right`, `bottom-left`, `bottom-center`, `bottom-right`. Margins are measured from the usable area, so the cards clear the bar whichever edge it is on |
-| `cards` | the first six | Any of `system`, `media`, `todo`, `pods`, `battery`, `power`, and the cards added since — `calendar`, `notes`, `storage`, `clock`, `weather`, `photos` — in the order you want them |
+| `cards` | the first six | Any of `system`, `media`, `todo`, `pods`, `battery`, `power`, and the cards added since — `calendar`, `notes`, `storage`, `clock`, `weather`, `photos`, `shortcuts` — in the order you want them |
 | `focusMinutes` | `25` | 1–180 |
 | `shortBreakMinutes` | `5` | 1–60 |
 | `longBreakMinutes` | `15` | 1–120 |
@@ -116,6 +118,7 @@ typo costs you one setting rather than the widget.
 | `weatherUnits` | `"metric"` | `metric` (°C, km/h) or `imperial` (°F, mph) |
 | `photosPath` | `""` | The folder the photo frame shows: an absolute path or one starting `~/`. Empty is `~/Pictures` |
 | `photosMinutes` | `5` | 1–1440 minutes each picture stays |
+| `shortcuts` | `["terminal", "browser", "files", "screenshot", "lock", "nightlight"]` | Up to eight ids from the [fixed table](CARDS.md#shortcuts), in order. A list or a comma-separated string. Never a command |
 | `updateCheck` | `true` | Ask GitHub once a day whether a newer version was published. Off, only the popup's **Check now** button asks. Nothing is ever installed without you |
 | `autoAdvance` | `false` | Start the next phase by itself when one ends. Off, the alarm still sounds and the next phase waits to be started |
 | `dateFormat` | `dd-MM-yyyy` | Also `dd/MM/yyyy`, `yyyy-MM-dd`, `MM/dd/yyyy` |

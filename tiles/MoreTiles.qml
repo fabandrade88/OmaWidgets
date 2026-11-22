@@ -5,6 +5,7 @@ import "../model/Notes.js" as Notes
 import "../model/Storage.js" as Storage
 import "../model/WorldClock.js" as WorldClock
 import "../model/Weather.js" as Weather
+import "../model/Shortcuts.js" as Shortcuts
 
 // The compact tiles of the cards added after the first six, chosen by id:
 // TileLoader hands on every id it does not draw itself, the same way CardLoader
@@ -28,6 +29,7 @@ Loader {
     if (cardId === Layout.CARD_CLOCK) return clockComponent
     if (cardId === Layout.CARD_WEATHER) return weatherComponent
     if (cardId === Layout.CARD_PHOTOS) return photosComponent
+    if (cardId === Layout.CARD_SHORTCUTS) return shortcutsComponent
     return null
   }
 
@@ -102,6 +104,20 @@ Loader {
       caption: now ? Weather.describe(now.code) : (weather && weather.configured ? "\u2026" : "no location")
       fraction: now && today && today.high > today.low
         ? Math.max(0, Math.min(1, (now.temperature - today.low) / (today.high - today.low))) : -1
+    }
+  }
+
+  // One button: the first shortcut in the list, a click away.
+  Component {
+    id: shortcutsComponent
+    Framed {
+      readonly property var shortcuts: root.hub ? root.hub.shortcuts : null
+      readonly property string first: shortcuts && shortcuts.ids.length > 0 ? shortcuts.ids[0] : ""
+      readonly property var action: Shortcuts.action(first)
+      glyph: action ? action.glyph : "󰉁"
+      caption: action ? action.label : "none"
+      interactive: action !== null
+      onActivated: shortcuts.run(first)
     }
   }
 

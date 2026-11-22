@@ -416,3 +416,21 @@ is decoded at the size it is drawn, with its EXIF rotation applied.
 `photosMinutes` is how long each one stays, 1 to 1440. On the grid it is 4 × 4,
 2 × 2 small (the picture in place of a ring) or 8 × 6 large. `photo` prints the
 path shown and `nextPhoto` steps on, over IPC.
+
+### Shortcuts
+
+A few buttons for the things people reach for — a terminal, the browser, a
+screenshot, the lock, night light — each one an Omarchy command.
+
+What a button may run is a fixed table in `model/Shortcuts.js`, fifteen
+entries, each an Omarchy script under `$OMARCHY_PATH/bin` with its arguments
+written in the table. The `shortcuts` setting only chooses which of those ids
+to show, up to eight, in order; an id that is not in the table is dropped, and
+nothing in any setting can name a command, a path or an argument. The ids are
+`terminal`, `browser`, `files`, `editor`, `screenshot`, `record`, `lock`,
+`nightlight`, `awake`, `silence`, `background`, `theme`, `emoji`, `keys` and
+`menu`; the popup has a switch for each.
+
+On the grid it is 4 × 3, 2 × 2 small (one button: the first shortcut) or 8 × 2
+large, all of them in one row. `shortcuts` lists the ids shown and
+`runShortcut <id>` runs one, over IPC.

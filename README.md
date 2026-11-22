@@ -66,6 +66,7 @@ and nothing is polled that a signal can report.
 | **Clock** | Optional: an analog face, the date and week, and up to four other time zones |
 | **Weather** | Optional: now and the week ahead from Open-Meteo, for a place you name — no key, no IP lookup |
 | **Photos** | Optional: a picture from a folder of yours, changing every few minutes |
+| **Shortcuts** | Optional: buttons for a terminal, a screenshot, the lock and more, from a fixed list of Omarchy commands |
 | **Disks & network** | Optional: how full each disk is, and download and upload with a short history |
 | **Two surfaces** | Cards on the desktop below your windows, and the same cards on a summoned overlay |
 | **Compact mode** | The whole set as small rounded tiles, one reading each |

@@ -49,6 +49,7 @@ services/         everything that reads the machine
   ClockService      the time, on the minute or second; zone offsets on the hour
   WeatherService    Open-Meteo through Fetcher, every thirty minutes while shown
   PhotosService     lists the folder, copies each picture through Fetcher local-image
+  ShortcutsService  runs a shortcut id as the Omarchy script its table names
   HardwareProbe     runs scripts/omawidgets-probe once per session
   GuardedFile       a watched file with a size it refuses to keep re-reading
   ServiceIpc        the `omawidgets` IPC target
@@ -65,7 +66,7 @@ surfaces/         where the cards are put, and how they are arranged
 cards/            the full cards, and the parts only they use
   Card, SystemCard, MediaCard, PodsCard, BatteryCard, PowerCard, TodoCard
   CardLoader        one card by id, wired once for the columns and the grid
-  MoreCards         the cards added since, by id: CalendarCard, NotesCard, StorageCard, ClockCard, WeatherCard, PhotoCard
+  MoreCards         the cards added since, by id: CalendarCard, NotesCard, StorageCard, ClockCard, WeatherCard, PhotoCard, ShortcutsCard
   CoreBars, HistoryGraph, MetricRow, PomodoroDial, TodoRow, TodoComposer
 
 tiles/            compact mode, and small tiles on the grid
@@ -102,6 +103,7 @@ model/            pure JavaScript, no QML imports — `node` runs it
   WorldClock        zone names, the helper's offsets, and times in other places
   Weather           the one URL it fetches, Open-Meteo's answer checked, WMO codes
   Photos            the folder's list read again, and a shuffle with no repeats
+  Shortcuts         the fixed table of what a button may run, and the ids chosen
   Format, Series    numbers and units; bounded sample history
   Probe             the probe's output, and the path allowlist
 
@@ -155,6 +157,9 @@ stops being: a file that outgrows the limit is doing more than one job.
 - **`photos.test.js`** — lists with paths outside the folder, `..` and control
   characters; the listing helper run against hidden files, symlinks, a FIFO,
   names with newlines and folders too deep.
+- **`shortcuts.test.js`** — ids that are commands, paths, shell or prototype
+  names; `OMARCHY_PATH` values that are relative or carry `..`; and every
+  command in the table checked against the installed Omarchy.
 - **`widgets.test.js`** — the cards added since: off on a fresh install, known
   to every table, their settings from hostile values, and the manifest's
   defaults against the code's.

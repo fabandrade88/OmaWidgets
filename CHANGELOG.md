@@ -54,6 +54,11 @@ numbers are the ones in `manifest.json`.
   is copied through the same `local-image` path album art takes, whose byte
   ceiling is now 16 MB for local files only (remote fetches stay at 1 MB).
   IPC verbs `photo` and `nextPhoto`.
+- **Shortcuts card**, off by default: up to eight buttons for a terminal, the
+  browser, files, a screenshot, the lock, night light and more. What a button
+  may run is a fixed table of fifteen Omarchy commands; the `shortcuts` setting
+  only picks ids from it and can never name a command, path or argument. IPC
+  verbs `shortcuts` and `runShortcut`.
 
 ### Changed
 

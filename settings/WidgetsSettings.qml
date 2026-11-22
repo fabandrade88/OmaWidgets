@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Commons
 import "../model/Settings.js" as Settings
+import "../model/Shortcuts.js" as Shortcuts
 
 // The options of the cards added after the first six, one folding section per
 // card, each shown only while its card is switched on. Emits intents, like the
@@ -78,6 +79,24 @@ Column {
         + "Only those numbers, rounded to about a kilometre, leave this machine."
       checked: root.config.weatherUnits === "imperial"
       onToggled: root.textSettingChanged("weatherUnits", checked ? "metric" : "imperial")
+    }
+  }
+
+  ExpanderSection {
+    width: parent.width
+    visible: root.showing(Settings.CARD_SHORTCUTS)
+    title: "Shortcuts"
+    summary: root.config.shortcuts.length + " of " + Shortcuts.MAX_SHORTCUTS
+
+    Repeater {
+      model: Shortcuts.IDS
+      ToggleRow {
+        required property string modelData
+        width: parent.width
+        label: Shortcuts.action(modelData).label
+        checked: root.config.shortcuts.indexOf(modelData) !== -1
+        onToggled: root.textSettingChanged("shortcuts", Shortcuts.toggled(root.config.shortcuts, modelData))
+      }
     }
   }
 

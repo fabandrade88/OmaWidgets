@@ -121,6 +121,10 @@ Item {
     function photo(): string { return root.service.widgets.photos.current }
     function nextPhoto(): string { root.service.widgets.photos.next(); return root.service.widgets.photos.current }
 
+    // The shortcuts card, by id from its fixed table: never a command.
+    function shortcuts(): string { return root.service.widgets.shortcuts.ids.join("\n") }
+    function runShortcut(id: string): string { return root.service.widgets.shortcuts.run(id) ? "ok" : "unknown" }
+
     // What is installed, what is published, and what that means. Reading only:
     // installing is `omarchy plugin update`, which shows a diff and asks.
     function version(): string {
