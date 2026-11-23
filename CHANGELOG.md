@@ -59,6 +59,12 @@ numbers are the ones in `manifest.json`.
   may run is a fixed table of fifteen Omarchy commands; the `shortcuts` setting
   only picks ids from it and can never name a command, path or argument. IPC
   verbs `shortcuts` and `runShortcut`.
+- **Options on the card.** Calendar, Clock, Weather, Photos and Shortcuts show
+  a gear when hovered; it, or a right-click, turns the card round to its
+  options — the folder, the other time zones, the place, the pictures, which
+  buttons — with text fields that turn red on something they cannot hold. The
+  same rows are in each card's section of the popup. The desktop never writes
+  settings: it asks the bar widget, which accepts only these cards' own keys.
 
 ### Changed
 

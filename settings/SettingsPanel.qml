@@ -26,7 +26,7 @@ Column {
   signal overlayRequested()
   signal profileRequested(string profile)
   signal settingChanged(string key, int value)
-  signal textSettingChanged(string key, string value)
+  signal textSettingChanged(string key, var value)
   signal flagToggled(string key)
   signal updateCheckRequested()
   signal updateRequested()
@@ -131,9 +131,7 @@ Column {
   WidgetsSettings {
     width: parent.width
     config: root.config
-    onSettingChanged: function (key, value) { root.settingChanged(key, value) }
-    onTextSettingChanged: function (key, value) { root.textSettingChanged(key, value) }
-    onFlagToggled: function (key) { root.flagToggled(key) }
+    onOptionChanged: function (key, value) { root.textSettingChanged(key, value) }
   }
 
   ExpanderSection {

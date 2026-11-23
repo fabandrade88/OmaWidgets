@@ -66,7 +66,7 @@ Loader {
     MoreCards {
       width: root.width; cardId: root.cardId; settings: root.settings
       selected: root.selected; arrangeable: root.arrangeable
-      inGrid: root.inGrid; size: root.size; hub: root.hub
+      inGrid: root.inGrid; size: root.size; hub: root.hub; tileHeight: root.tileHeight
       onHideRequested: function (id) { root.hideRequested(id) }
       onComposingChanged: function (active) { root.composingChanged(active) }
     }

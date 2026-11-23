@@ -7,6 +7,7 @@ import "model/Arrange.js" as Arrange
 import "model/Layout.js" as Layout
 import "model/Update.js" as Update
 import "model/Settings.js" as Settings
+import "model/CardOptions.js" as CardOptions
 
 // Bar widget entry point: the icon in the bar, and the popup that configures the
 // cards.
@@ -33,12 +34,10 @@ Panel {
   readonly property bool desktopShown: config.desktop
   readonly property color iconColor: desktopShown ? barForeground : Qt.darker(barForeground, 1.55)
 
-  // updateEntryInline replaces the whole entry, so a write sends the full
-  // object, normalised on the way out to repair a hand-edited file.
-  // The base is a faithful copy of what the host injected, not a normalised
-  // one: normalising first makes every write a rewrite of every field, so
-  // anything the normaliser misreads is persisted as a default — which is how
-  // changing the position could discard the card order. Copy, merge, normalise.
+  // updateEntryInline replaces the whole entry, so a write sends all of it.
+  // Copy what the host injected, merge, then normalise: normalising first
+  // would persist anything the normaliser misreads as a default — which is
+  // how changing the position once discarded the card order.
   function write(changes) {
     if (!bar || !bar.shell || typeof bar.shell.updateEntryInline !== "function") return
     var merged = ({})
@@ -94,10 +93,9 @@ Panel {
   onOpenedChanged: if (service) service.panelViewing = opened
   Component.onDestruction: if (service) service.panelViewing = false
 
-  // The bar host re-injects `settings` as soon as they change on disk, which
-  // makes this widget the only live view of them. The service's own snapshot
-  // updates a beat later, so the settings are pushed there rather than read
-  // back — otherwise the desktop cards act on the previous write.
+  // The host re-injects `settings` as soon as they change on disk; the
+  // service's snapshot lags a beat, so they are pushed there, or the desktop
+  // cards would act on the previous write.
   function pushSettings() {
     if (service) service.applySettings(settings)
   }
@@ -106,14 +104,18 @@ Panel {
   onServiceChanged: pushSettings()
   Component.onCompleted: pushSettings()
 
-  // Selecting, hiding and dragging happen on the desktop surface, which the
-  // service owns; persisting the result happens here, the only writer.
+  // Selecting, hiding and dragging happen on the desktop; persisting, here.
   Connections {
     target: root.service ? root.service.arranger : null
     ignoreUnknownSignals: true
     function onCardsChangeRequested(cards) { root.write({ cards: cards }) }
     // A resize changes both maps in one write, so neither lands without the other.
     function onTilesChangeRequested(tiles, sizes) { root.write(sizes ? { tiles: tiles, sizes: sizes } : { tiles: tiles }) }
+  }
+  // A card's own options, from its back: only those keys, nothing else.
+  Connections {
+    target: root.service ? root.service.widgets : null
+    function onOptionRequested(key, value) { if (CardOptions.allowed(key)) root.writeOne(key, value) }
   }
 
   implicitWidth: button.implicitWidth

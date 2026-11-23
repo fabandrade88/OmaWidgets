@@ -1,5 +1,6 @@
 import QtQuick
 import "../model/Layout.js" as Layout
+import "../model/CardOptions.js" as CardOptions
 
 // The cards added after the first six, chosen by id. CardLoader hands every id
 // it does not draw itself to this, so each new card is a few lines here and a
@@ -15,6 +16,7 @@ Loader {
   property bool inGrid: false
   property string size: "medium"
   property var hub: null
+  property real tileHeight: -1
 
   signal hideRequested(string id)
   signal composingChanged(bool active)
@@ -28,6 +30,19 @@ Loader {
     if (cardId === Layout.CARD_PHOTOS) return photosComponent
     if (cardId === Layout.CARD_SHORTCUTS) return shortcutsComponent
     return null
+  }
+
+  // Every card with options gets the same wiring: whose options, the settings
+  // to show in them, and each change handed to the hub, which passes it to the
+  // bar widget to write. Turning round to show them wants the keyboard.
+  Binding { target: root.item; property: "optionsId"; value: CardOptions.has(root.cardId) ? root.cardId : ""; when: root.item !== null }
+  Binding { target: root.item; property: "optionsConfig"; value: root.settings; when: root.item !== null }
+  Binding { target: root.item; property: "heightLimit"; value: root.tileHeight; when: root.item !== null }
+  Connections {
+    target: root.item
+    ignoreUnknownSignals: true
+    function onOptionRequested(key, value) { if (root.hub) root.hub.requestOption(key, value) }
+    function onConfiguringChanged() { root.composingChanged(root.item.configuring) }
   }
 
   Component {

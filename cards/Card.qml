@@ -2,6 +2,7 @@ import QtQuick
 import qs.Commons
 import qs.Ui
 import "../ui"
+import "../settings"
 
 // Chrome shared by every widget card.
 //
@@ -24,6 +25,21 @@ BorderSurface {
   signal closeRequested()
   property real backgroundOpacity: 0.92
 
+  // A card with options turns round to show them, from its gear or a
+  // right-click: `optionsId` names whose options (empty, no gear), and the
+  // card asks for each change with `optionRequested` rather than writing it.
+  property string optionsId: ""
+  property var optionsConfig: ({})
+  property bool configuring: false
+  // In the grid a card is a fixed height, and long options scroll within it.
+  property real heightLimit: -1
+  signal optionRequested(string key, var value)
+
+  function toggleOptions() {
+    if (configuring) options.commit()
+    configuring = optionsId !== "" && !configuring
+  }
+
   readonly property color foreground: Color.popups.text
   readonly property color dim: Qt.darker(foreground, 1.45)
   readonly property color accent: alert ? Color.urgent : Color.accent
@@ -41,10 +57,10 @@ BorderSurface {
     : Border.surfaceSpec("popups", "border", Color.popups.border, Math.max(1, Style.space(1)))
   padding: compact ? Style.spacing.popupPadding : Style.spacing.panelPadding
 
-  implicitHeight: contentTopInset + header.implicitHeight + gap + contentColumn.implicitHeight
-    + contentBottomInset
+  readonly property real chrome: contentTopInset + header.implicitHeight + gap + contentBottomInset
+  implicitHeight: chrome + (configuring ? optionsView.height : contentColumn.implicitHeight)
 
-  readonly property real gap: contentColumn.children.length > 0
+  readonly property real gap: configuring || contentColumn.children.length > 0
     ? (compact ? Style.spacing.md : Style.spacing.lg) : 0
 
   Row {
@@ -91,7 +107,7 @@ BorderSurface {
         textFormat: Text.PlainText
         width: parent.width
         visible: root.meta !== ""
-        text: root.meta.toUpperCase()
+        text: (root.configuring ? "options" : root.meta).toUpperCase()
         color: root.dim
         font.family: root.fontFamily
         font.pixelSize: Style.font.caption
@@ -106,11 +122,12 @@ BorderSurface {
   // the press away from anything inside the widget.
   HoverHandler {
     id: hover
-    enabled: root.closable
+    enabled: root.closable || root.optionsId !== ""
     onHoveredChanged: root.hovered = hovered
   }
 
   CloseButton {
+    id: closeButton
     anchors.top: parent.top
     anchors.right: parent.right
     anchors.margins: Style.spacing.xs
@@ -119,8 +136,55 @@ BorderSurface {
     onActivated: root.closeRequested()
   }
 
+  OptionsButton {
+    anchors.top: parent.top
+    anchors.right: closeButton.visible ? closeButton.left : parent.right
+    anchors.margins: Style.spacing.xs
+    z: 20
+    visible: root.optionsId !== "" && (opacity > 0)
+    shown: root.optionsId !== "" && root.hovered
+    open: root.configuring
+    onActivated: root.toggleOptions()
+  }
+
+  // Right-click is the other way round, except while arranging, when it
+  // resizes the tile instead.
+  TapHandler {
+    enabled: root.optionsId !== "" && !root.closable
+    acceptedButtons: Qt.RightButton
+    onTapped: root.toggleOptions()
+  }
+
+  Flickable {
+    id: optionsView
+    visible: root.configuring
+    anchors.top: header.bottom
+    anchors.topMargin: root.gap
+    anchors.left: parent.left
+    anchors.leftMargin: root.contentLeftInset
+    anchors.right: parent.right
+    anchors.rightMargin: root.contentRightInset
+    height: root.heightLimit > 0 ? Math.max(0, Math.min(options.implicitHeight, root.heightLimit - root.chrome))
+      : options.implicitHeight
+    contentWidth: width
+    contentHeight: options.implicitHeight
+    clip: true
+    boundsBehavior: Flickable.StopAtBounds
+
+    CardOptions {
+      id: options
+      width: optionsView.width
+      active: root.configuring
+      cardId: root.optionsId
+      config: root.optionsConfig
+      onOptionChanged: function (key, value) { root.optionRequested(key, value) }
+      onDismissed: root.toggleOptions()
+    }
+  }
+
   Column {
     id: contentColumn
+    visible: !root.configuring
     anchors.top: header.bottom
     anchors.topMargin: root.gap
     anchors.left: parent.left

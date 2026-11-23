@@ -24,6 +24,21 @@ gets them back when `Escape` lets the field go.
   <img src="overlay.png" alt="The summoned overlay" width="760">
 </p>
 
+## Options on the card
+
+Calendar, Clock, Weather, Photos and Shortcuts have options of their own. Hover
+one and a gear appears in its corner; press it, or right-click the card, and the
+card turns round to show them: the calendar folder and how many days ahead,
+the other time zones, the place for the weather, the folder of pictures, which
+shortcut buttons to show. A field turns red, and says why, on anything the
+setting cannot hold, and nothing is saved until it can. Enter or the check
+saves; Escape turns the card back. While arranging, right-click resizes a tile
+instead, and the gear still works.
+
+The same rows are in each card's section of the bar popup. The card does not
+write them itself: it asks the bar widget, the plugin's only writer, which
+takes only these cards' own keys.
+
 ## Compact mode
 
 Compact is a different layout, not a smaller one. Each widget becomes a rounded

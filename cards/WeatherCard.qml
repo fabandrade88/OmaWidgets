@@ -23,7 +23,7 @@ Card {
     textFormat: Text.PlainText
     width: parent.width
     visible: !root.weather || !root.weather.configured
-    text: "Set weatherLocation to a latitude and longitude, such as 52.52,13.41. "
+    text: "Press the gear, or right-click, to set where: a latitude and longitude, such as 52.52, 13.41. "
       + "Only those numbers, rounded to about a kilometre, are sent to Open-Meteo."
     color: root.dim
     font.family: root.fontFamily

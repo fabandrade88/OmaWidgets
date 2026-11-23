@@ -3,6 +3,7 @@
 singleton TodoColors 1.0 TodoColors.qml
 AnalogClock 1.0 AnalogClock.qml
 CloseButton 1.0 CloseButton.qml
+OptionsButton 1.0 OptionsButton.qml
 IconRing 1.0 IconRing.qml
 MediaControls 1.0 MediaControls.qml
 MeterBar 1.0 MeterBar.qml

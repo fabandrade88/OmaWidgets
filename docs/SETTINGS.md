@@ -95,8 +95,8 @@ leaves the cards where they are and prints the position they are still in.
 ## Settings
 
 Everything lives inline on the plugin's entry in `~/.config/omarchy/shell.json`.
-The popup writes the same fields, so hand-editing and clicking are the same
-thing. Every value is clamped and unknown values fall back to the default, so a
+The popup — and each card's own options, behind its gear — write the same
+fields, so hand-editing and clicking are the same thing. Every value is clamped and unknown values fall back to the default, so a
 typo costs you one setting rather than the widget.
 
 | Key | Default | |

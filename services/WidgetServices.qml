@@ -22,6 +22,11 @@ Item {
   readonly property alias photos: photosService
   readonly property alias shortcuts: shortcutsService
 
+  // A card asking for one of its options to change. Only the bar widget
+  // writes settings, so this is passed on, and it checks the key again.
+  signal optionRequested(string key, var value)
+  function requestOption(key, value) { root.optionRequested(key, value) }
+
   function showing(id) {
     return !!config.cards && config.cards.indexOf(id) !== -1
   }
