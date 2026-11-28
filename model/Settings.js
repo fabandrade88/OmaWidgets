@@ -75,7 +75,7 @@ function cardList(raw) {
   if (value === null) return DEFAULTS.cards.slice()
   var out = []
   for (var i = 0; i < value.length; i++) {
-    var id = String(value[i] || "").trim()
+    var id = Coerce.scalar(value[i]).trim()
     if (KNOWN_CARDS.indexOf(id) !== -1 && out.indexOf(id) === -1) out.push(id)
   }
   return out
@@ -105,7 +105,7 @@ for (var widgetKey in WidgetSettings.DEFAULTS) DEFAULTS[widgetKey] = WidgetSetti
 
 function normalize(raw) {
   var source = raw && typeof raw === "object" ? raw : {}
-  var position = String(source.position || "").trim()
+  var position = Coerce.scalar(source.position).trim()
   var compact = Coerce.bool(source.compact, DEFAULTS.compact)
   return WidgetSettings.read(source, {
     desktop: Coerce.bool(source.desktop, DEFAULTS.desktop),

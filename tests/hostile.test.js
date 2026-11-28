@@ -18,6 +18,12 @@ var DateTime = require("../model/DateTime.js")
 var Media = require("../model/Media.js")
 var Pods = require("../model/Pods.js")
 var Power = require("../model/Power.js")
+var Ical = require("../model/Ical.js")
+var Notes = require("../model/Notes.js")
+var Photos = require("../model/Photos.js")
+var Storage = require("../model/Storage.js")
+var Coerce = require("../model/Coerce.js")
+var Settings = require("../model/Settings.js")
 var Probe = require("../model/Probe.js")
 var Settings = require("../model/Settings.js")
 var Sysfs = require("../model/Sysfs.js")
@@ -159,5 +165,35 @@ t.eq(Todo.text("a\u2066b\u2069c"), "abc", "isolates are dropped as well as overr
 t.eq(Media.cleanText(RLO + "GNOS"), "GNOS", "and a track title cannot either")
 t.eq(Pods.parse('{"schema_version":1,"device_name":"' + RLO + 'sdoPriA"}').deviceName,
   "sdoPriA", "nor can a device name chosen on someone else's phone")
+
+// The cards added since read text from calendar invites, notes any process can
+// append to, file names and mount points: the same rule holds for each.
+var EVIL = RLO + "GNIHTEMOS\u2066x\u2069"
+t.eq(Ical.parse("BEGIN:VEVENT\r\nDTSTART:20261123T090000\r\nSUMMARY:" + EVIL + "\r\nLOCATION:" + EVIL
+  + "\r\nEND:VEVENT\r\n")[0].title, "GNIHTEMOSx", "an invite's title cannot reorder itself")
+t.eq(Notes.clean(EVIL), "GNIHTEMOSx", "nor a note")
+t.eq(Photos.name("/p/" + EVIL + ".jpg"), "GNIHTEMOSx.jpg", "nor a picture's file name")
+t.eq(Storage.parseDf("h\n/dev/x ext4 100 10 90 /mnt/" + EVIL)[0].target, "/mnt/GNIHTEMOSx", "nor a mount point")
+t.eq(Coerce.text(EVIL, 64), "GNIHTEMOSx", "nor the weather's place name")
+t.eq(Coerce.path("/home/" + EVIL), "", "and a path with one in it is refused, not cleaned into another path")
+
+// --------------------------------------------------- settings that are not values
+
+// A hand-edited shell.json can hold an object where a number goes. String() on
+// one whose toString is not a function throws, and one throw in normalize
+// disables the plugin. Every key, every shape: a default, never an exception.
+var WEIRD = [{ toString: 1 }, { valueOf: 1, toString: 1 }, [{ toString: 1 }], { length: 2, 0: { toString: 1 } },
+  Object.create(null)]
+Object.keys(Settings.DEFAULTS).forEach(function (key) {
+  WEIRD.forEach(function (value, i) {
+    var entry = {}
+    entry[key] = value
+    var threw = false
+    try { Settings.normalize(entry) } catch (e) { threw = true }
+    t.ok(!threw, key + " survives odd value " + i)
+  })
+})
+t.eq(Coerce.scalar({ toString: function () { return "x" } }), "", "an object is never text, whatever it says")
+t.eq(Coerce.scalar(5), "5", "a number is")
 
 process.exit(t.report("security:text"))

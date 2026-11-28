@@ -46,7 +46,8 @@ function shuffle(count, random) {
 // "beach.jpg" from its path, for the caption.
 function name(path) {
   var parts = String(path || "").split("/")
-  return parts[parts.length - 1]
+  // A file name is anyone's text: shown without the characters that reorder it.
+  return parts[parts.length - 1].replace(/[\u0000-\u001F\u007F\u202A-\u202E\u2066-\u2069]/g, "")
 }
 
 if (typeof module !== "undefined") {

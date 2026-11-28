@@ -39,6 +39,7 @@ function contentLine(line) {
 // TEXT values escape commas, semicolons, backslashes and newlines.
 function textValue(value) {
   return String(value).replace(/\\[nN]/g, " ").replace(/\\([,;\\])/g, "$1")
+    .replace(/[\u202A-\u202E\u2066-\u2069]/g, "")
     .replace(/[\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim().slice(0, MAX_TEXT)
 }
 

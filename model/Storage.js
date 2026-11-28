@@ -31,7 +31,7 @@ function parseDf(text) {
   for (var i = 1; i < lines.length && i < 512; i++) {
     var m = /^(\S+)\s+(\S+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\/.*)$/.exec(lines[i])
     if (!m) continue
-    var target = m[6].replace(/[\u0000-\u001F\u007F]/g, "").slice(0, 128)
+    var target = m[6].replace(/[\u0000-\u001F\u007F\u202A-\u202E\u2066-\u2069]/g, "").slice(0, 128)
     if (SKIP_TYPES.indexOf(m[2]) !== -1 || skipped(target)) continue
     var disk = { source: m[1].slice(0, 128), type: m[2], size: whole(m[3]), used: whole(m[4]),
       avail: whole(m[5]), target: target }

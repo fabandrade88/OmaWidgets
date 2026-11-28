@@ -6,6 +6,19 @@
 // and WidgetSettings.js through `.import`; tests/harness.js resolves that under
 // node the way QML does.
 
+// Text from a value that may be anything at all. Only strings, numbers and
+// booleans become text: `String()` on a hand-edited object whose toString is
+// not a function throws, and one throw in a reader takes the whole plugin down.
+function scalar(value) {
+  var type = typeof value
+  return type === "string" ? value : (type === "number" || type === "boolean" ? String(value) : "")
+}
+
+// The bidirectional overrides: U+202A-202E and U+2066-2069 reorder the text
+// around them, so a calendar invite or a file name could display as something
+// other than what it is. Dropped wherever foreign text is accepted.
+var BIDI = /[\u202A-\u202E\u2066-\u2069]/g
+
 function bool(value, fallback) {
   if (value === true || value === false) return value
   if (value === "true") return true
@@ -18,7 +31,7 @@ function bool(value, fallback) {
 function toNumber(value) {
   if (typeof value === "number") return isFinite(value) ? value : NaN
   if (value === undefined || value === null) return NaN
-  var text = String(value).trim()
+  var text = scalar(value).trim()
   if (text === "") return NaN
   return Number(text)
 }
@@ -54,12 +67,12 @@ function asList(value) {
 // One line of text: no control characters, trimmed, and bounded. What reaches a
 // screen matcher, a label or a path check, never a shell.
 function text(value, max) {
-  return String(value === undefined || value === null ? "" : value)
+  return scalar(value).replace(BIDI, "")
     .replace(/[\u0000-\u001F\u007F]/g, "").trim().slice(0, max > 0 ? max : 64)
 }
 
 function choice(value, allowed, fallback) {
-  var name = String(value === undefined || value === null ? "" : value).trim()
+  var name = scalar(value).trim()
   return allowed.indexOf(name) !== -1 ? name : fallback
 }
 
@@ -70,7 +83,7 @@ function subset(value, allowed, fallback) {
   if (list === null) return fallback.slice()
   var out = []
   for (var i = 0; i < list.length; i++) {
-    var name = String(list[i] === undefined || list[i] === null ? "" : list[i]).trim()
+    var name = scalar(list[i]).trim()
     if (allowed.indexOf(name) !== -1 && out.indexOf(name) === -1) out.push(name)
   }
   return out
@@ -84,7 +97,7 @@ function subset(value, allowed, fallback) {
 function path(value) {
   // Refused rather than cleaned: a path with a control character in it is not
   // the path someone meant, and stripping it would name a different one.
-  if (typeof value !== "string" || /[\u0000-\u001F\u007F]/.test(value)) return ""
+  if (typeof value !== "string" || /[\u0000-\u001F\u007F\u202A-\u202E\u2066-\u2069]/.test(value)) return ""
   var p = text(value, 512)
   if (p === "") return ""
   if (p.charAt(0) !== "/" && p.slice(0, 2) !== "~/") return ""
@@ -95,7 +108,7 @@ function path(value) {
 
 if (typeof module !== "undefined") {
   module.exports = {
-    bool: bool, toNumber: toNumber, int: int, real: real, asList: asList,
+    scalar: scalar, BIDI: BIDI, bool: bool, toNumber: toNumber, int: int, real: real, asList: asList,
     text: text, choice: choice, subset: subset, path: path
   }
 }

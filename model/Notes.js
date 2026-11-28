@@ -13,7 +13,7 @@ var MAX_FILE = 64 * 1024
 function clean(text) {
   return String(text === undefined || text === null ? "" : text)
     .replace(/\r\n?/g, "\n")
-    .replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, "")
+    .replace(/[\u0000-\u0008\u000B-\u001F\u007F\u202A-\u202E\u2066-\u2069]/g, "")
     .slice(0, MAX_CHARS)
 }
 

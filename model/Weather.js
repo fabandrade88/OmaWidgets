@@ -12,7 +12,7 @@ var UNITS = ["metric", "imperial"]
 
 // "52.52, 13.41" as { lat, lon } rounded to two decimals, or null.
 function location(text) {
-  var m = /^[ \t]*(-?\d{1,2}(?:\.\d{1,8})?)[ \t]*[,; \t][ \t]*(-?\d{1,3}(?:\.\d{1,8})?)[ \t]*$/.exec(String(text || ""))
+  var m = /^[ \t]*(-?\d{1,2}(?:\.\d{1,8})?)[ \t]*[,; \t][ \t]*(-?\d{1,3}(?:\.\d{1,8})?)[ \t]*$/.exec(typeof text === "string" ? text : "")
   if (!m) return null
   var lat = Math.round(+m[1] * 100) / 100, lon = Math.round(+m[2] * 100) / 100
   if (!(lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180)) return null

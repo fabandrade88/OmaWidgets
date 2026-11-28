@@ -24,7 +24,7 @@ function zones(raw) {
   var list = raw && typeof raw.length === "number" && typeof raw !== "string" ? raw : []
   var out = []
   for (var i = 0; i < list.length && i < 64 && out.length < MAX_ZONES; i++) {
-    var name = String(list[i] === undefined || list[i] === null ? "" : list[i]).trim()
+    var name = (typeof list[i] === "string" ? list[i] : "").trim()
     if (isZone(name) && out.indexOf(name) === -1) out.push(name)
   }
   return out
