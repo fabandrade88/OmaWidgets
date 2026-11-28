@@ -25,6 +25,8 @@ Item {
   // A card asking for one of its options to change. Only the bar widget
   // writes settings, so this is passed on, and it checks the key again.
   signal optionRequested(string key, var value)
+  // The card whose options are showing, so that opening one closes another.
+  property string optionsCard: ""
   function requestOption(key, value) { root.optionRequested(key, value) }
 
   function showing(id) {

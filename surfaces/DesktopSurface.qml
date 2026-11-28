@@ -42,8 +42,14 @@ Item {
   // desktop widget stealing keys from the window you are working in. It asks for
   // it only while something on it is being typed into, and gives it straight
   // back. OnDemand rather than Exclusive, so the compositor hands focus over on
-  // a click rather than seizing it.
-  property bool composing: false
+  // a click rather than seizing it. Counted, not a flag: a note being edited
+  // and a card showing its options are two askers, and one letting go must not
+  // take the keyboard from the other.
+  property int composers: 0
+  readonly property bool composing: composers > 0
+  function compose(active) { composers = Math.max(0, composers + (active ? 1 : -1)) }
+  // Hidden cards are typed into by nobody.
+  onShowCardsChanged: if (!showCards) composers = 0
 
   readonly property var placement: Layout.anchorsFor(config.position)
   readonly property bool grid: Layout.usesGrid(config)
@@ -133,7 +139,7 @@ Item {
         onSelectRequested: function (id) { root.selectRequested(id) }
         onOrderRequested: function (ids) { root.orderRequested(ids) }
         onHideRequested: function (id) { root.hideRequested(id) }
-        onComposingChanged: function (active) { root.composing = active }
+        onComposingChanged: function (active) { root.compose(active) }
       }
     }
   }
@@ -158,7 +164,7 @@ Item {
       onTilesRequested: function (tiles, sizes) { root.tilesRequested(tiles, sizes) }
       onHideRequested: function (id) { root.hideRequested(id) }
       onProfileRequested: function (profile) { root.profileRequested(profile) }
-      onComposingRequested: function (active) { root.composing = active }
+      onComposingRequested: function (active) { root.compose(active) }
     }
   }
 }

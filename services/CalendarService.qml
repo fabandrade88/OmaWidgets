@@ -22,7 +22,8 @@ Item {
   readonly property string home: Quickshell.env("HOME") || ""
   readonly property var folders: {
     var chosen = String(config.calendarPath || "")
-    if (chosen !== "") return [chosen.indexOf("~/") === 0 ? home + chosen.slice(1) : chosen]
+    // "~/" is stored as "~", which is the home folder too.
+    if (chosen !== "") return [chosen === "~" || chosen.indexOf("~/") === 0 ? home + chosen.slice(1) : chosen]
     return [home + "/.local/share/calendars", home + "/.calendars",
       home + "/.local/share/khal", home + "/.local/share/evolution/calendar"]
   }

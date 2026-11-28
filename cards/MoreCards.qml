@@ -42,8 +42,21 @@ Loader {
     target: root.item
     ignoreUnknownSignals: true
     function onOptionRequested(key, value) { if (root.hub) root.hub.requestOption(key, value) }
-    function onConfiguringChanged() { root.composingChanged(root.item.configuring) }
+    function onConfiguringChanged() {
+      root.composingChanged(root.item.configuring)
+      if (root.item.configuring && root.hub) root.hub.optionsCard = root.cardId
+    }
   }
+  // One card's options at a time: opening another turns this one back, with
+  // what was typed saved.
+  Connections {
+    target: root.hub
+    ignoreUnknownSignals: true
+    function onOptionsCardChanged() {
+      if (root.item && root.item.configuring && root.hub.optionsCard !== root.cardId) root.item.toggleOptions()
+    }
+  }
+  Component.onDestruction: if (item && item.configuring) root.composingChanged(false)
 
   Component {
     id: calendarComponent
