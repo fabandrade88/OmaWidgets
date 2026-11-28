@@ -32,7 +32,13 @@ Item {
   property bool loaded: false
   property int clock: 0
   readonly property int days: config.calendarDays || 7
-  readonly property var items: { clock; return Calendar.agenda(events, Date.now(), days, 40) }
+  // Expanding repeat rules is the costly part, and it runs on the shell's own
+  // thread, so it happens only when the files or the day change. The minute
+  // tick just drops what has ended.
+  property real today: Calendar.startOfDay(Date.now())
+  property string lastText: ""
+  readonly property var expanded: Calendar.agenda(events, today, days, 200)
+  readonly property var items: { clock; return Calendar.remaining(expanded, Date.now(), 40) }
   readonly property var next: { clock; return Calendar.upNext(items, Date.now()) }
 
   // Same rule as HardwareProbe: the script's path comes from this file's own
@@ -56,6 +62,10 @@ Item {
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: {
+        root.loaded = true
+        // A sync that changed nothing changes nothing here either.
+        if (text === root.lastText) return
+        root.lastText = text
         root.events = Ical.parse(text)
         root.loaded = true
         root.clock++
@@ -76,7 +86,11 @@ Item {
     interval: 60000
     repeat: true
     running: root.active
-    onTriggered: root.clock++
+    onTriggered: {
+      var day = Calendar.startOfDay(Date.now())
+      if (day !== root.today) root.today = day
+      root.clock++
+    }
   }
 
   Component.onCompleted: if (active) refresh()
