@@ -46,7 +46,11 @@ Three things follow from that:
 The exceptions are stated plainly: one `bash` invocation at startup to discover
 where this machine keeps its sensors, one `busctl` call (about 6ms) when the
 power profile could have changed, and — on NVIDIA only, and only while a card is
-on screen — `nvidia-smi`, because NVIDIA publishes nothing in sysfs.
+on screen — `nvidia-smi`, because NVIDIA publishes nothing in sysfs. The cards
+added since 1.10 bring their own, each only while its card is switched on and
+on screen: `df` once a minute for disks, the calendar helper every five
+minutes, the time zone helper once an hour, and the photo helper every thirty
+minutes plus one copy per picture shown. Each runs under a timeout.
 
 ## Running someone else's code
 
@@ -59,9 +63,9 @@ file, and MPRIS metadata over the session bus. If you switch on the cards that
 need them: `/proc/net/dev` and `df` for disks and network, `.ics` files for the
 calendar, and the pictures in your photo folder. All of it read-only.
 
-**Everything it writes is yours, and there are six of them.** Its own to-do
+**Everything it writes is yours, and there are seven of them.** Its own to-do
 list, at `$XDG_STATE_HOME/omawidgets/todos.json`, in the plugin's own directory,
-created on first run. When it last checked for a new version, at
+created on first run with mode 0700. When it last checked for a new version, at
 `$XDG_STATE_HOME/omawidgets/update.json`. Fetched covers, forecasts, photo copies and manifests, under
 `$XDG_RUNTIME_DIR/omawidgets/`, pruned by age and by count. The notes card's
 text, at `$XDG_STATE_HOME/omawidgets/notes.txt`. Its own entry in
@@ -99,12 +103,14 @@ weather card, if you switch it on and give it a place, asks Open-Meteo every
 thirty minutes while it is on screen. `updateCheck: false` stops the daily
 check; `albumArt: false` stops art entirely, local files included; the weather
 card is off by default, sends nothing without `weatherLocation`, and sends
-only that latitude and longitude, rounded to about a kilometre, and the units. Neither setting disables an explicit request:
+only that latitude and longitude, rounded to about a kilometre, and the units.
+Open-Meteo, like any server, also sees your IP address and curl's default
+`User-Agent`, and is asked to give times in the zone it places you in. Neither setting disables an explicit request:
 the popup's **Check now** button and the `checkForUpdate` IPC verb both ask
 outright, which any process on this machine can call — asking on a timer and
 asking because someone asked are different things.
 
-**Neither happens inside the shell process.** Nothing in QML can bound a
+**None of them happens inside the shell process.** Nothing in QML can bound a
 response: Quickshell's `XMLHttpRequest` exposes no timeout, and its size can
 only be inspected once Qt has buffered it — with `responseType =
 "arraybuffer"` not until the body is complete, and even for text not until the
@@ -121,7 +127,7 @@ where curl can stop at the socket:
 | `head -c` | cuts an undeclared or chunked body at the cap, killing curl with `SIGPIPE`, so the producer stops at cap + 1 |
 | `--max-time` | bounds a server that sends slowly, or not at all |
 | size == cap | the file is discarded: a truncated answer is not a short one |
-| `--proto` and `--proto-redir` | http(s) only, on the first request and on every redirect |
+| `--proto` and `--proto-redir` | http(s) only, on the first request and on every redirect; a request that began on https may only be redirected to https |
 
 The caps are 64 KB for the manifest, 32 KB for a forecast, 1 MB for a cover and 16 MB for a local photo. The URL and the
 destination are arguments, never a shell string; both are validated in the
@@ -151,6 +157,14 @@ served as `image/png` never reaches one. SVG is refused as a document with
 scripting rather than a picture. Decoding is bounded again at 256 pixels a
 side, and beyond that by Qt's own allocation limit.
 
+Photos are the exception on two counts, by choice. A copy is not re-read in
+QML: pulling up to 16 MB through a `FileView` to check bytes the helper has
+already checked would cost more than it protects, so the helper's magic-byte
+and dimension checks are the gate. And a photo is decoded at the size the card
+draws it, about one and a half times its width, rather than at 256 pixels.
+Only the two newest copies are kept, since each can be 16 MB of a tmpfs that
+lives in RAM.
+
 **Where those URLs may point is not a privilege boundary.** A cover URL comes
 from a process on your own session bus, and the fetch runs as you — a process
 that can publish an MPRIS URL can already make the request itself. What matters
@@ -158,7 +172,7 @@ is that the answer cannot cost the shell unbounded memory or time, and cannot
 become anything but a picture.
 
 **Measured, not asserted.** `tests/fetch.sh` stands up a server written to be
-hostile and runs 29 cases against the helper on every test run: a 256 MB
+hostile and runs 32 cases against the helper on every test run: a 256 MB
 chunked flood, a declared 50 MB body, a body exactly at the cap, headers
 followed by silence, a redirect loop, a redirect off http(s), an HTML page
 served as `image/png`, a PNG declaring 20000×20000, a `file://` URL, a command
@@ -166,7 +180,8 @@ substitution and a backtick in a URL, a cap that is not a number and one above
 the hard ceiling, destinations outside the runtime directory and ones that try
 to climb out of it, a local FIFO, a local directory, a character device, twelve
 fetches in a row to check the pruning, and a cancellation to check that the
-download dies with it.
+download dies with it. `tests/prune.sh` checks that photo copies are pruned
+harder than the rest.
 
 Through the real components in a running shell, each hostile case renders
 nothing and leaves the shell's RSS unchanged, 200 artwork changes in two
@@ -181,7 +196,7 @@ guarantee the installer makes, and a plugin that quietly replaced its own code
 would be taking it away. The id is re-validated against the same shape
 `omarchy-plugin-validate` enforces before it reaches a command line.
 
-The second is album art. Art from a streaming player is a URL on that service's
+Of the three network contacts, album art needs a word more. Art from a streaming player is a URL on that service's
 CDN, and showing it means fetching it — Spotify's art lives at `i.scdn.co`. Set
 `albumArt` to `false` and no art is loaded from anywhere; local players'
 `file://` art is unaffected by that request either way. The URL's scheme is
@@ -197,16 +212,20 @@ leaving this on adds no exposure your shell did not already have.
 **It has been attacked on purpose.** `tests/security.test.js` and
 `tests/hostile.test.js` push command substitutions, shell separators, option-
 looking strings, path traversal, oversized values, prototype-pollution keys and
-bidirectional overrides through every input the plugin reads — 330 assertions
-across the profile allowlist, the probe's paths, MPRIS metadata, the librepods
-file, the to-do file and `shell.json`. The same payloads were then written to the
+bidirectional overrides through every input the plugin reads — over 500
+assertions across the profile allowlist, the probe's paths, MPRIS metadata, the
+librepods file, the to-do file, calendar invites, notes, picture names, mount
+points and `shell.json`, every setting included. The same payloads were then written to the
 real files on a running shell: nothing executed, nothing crashed, and `<b>bold</b>`
 rendered as the six characters it is.
 
 Two findings came out of it. Bidirectional override characters
 (U+202A–202E, U+2066–2069) were being rendered: a to-do reading `GNIHTEMOS`
 displayed as `SOMETHING`, which is the Trojan Source trick. They are stripped
-now, everywhere foreign text is accepted. And a file large enough to matter is
+now, everywhere foreign text is accepted — including, since the cards added in
+1.11, calendar titles and places, notes, picture names, mount points and the
+weather's place name — and a path containing one is refused rather than
+cleaned into a different path. And a file large enough to matter is
 refused before it is turned into a string — Quickshell's `FileView` has no way to
 bound a read, so an oversized file is detected by its byte length and then not
 re-read on every change, which stops a daemon rewriting a huge file from
@@ -217,26 +236,43 @@ another process — a kernel that renamed a field, a daemon caught mid-write, a
 `shell.json` edited by hand, an AirPods name chosen on someone's phone, its own
 to-do file after someone edited it. Each one
 goes through a typed parser that clamps ranges, strips control characters, caps
-lengths, and falls back rather than throwing. Device names are rendered as
+lengths, and falls back rather than throwing — a setting holding an object
+where text or a number belongs included.
+
+**The calendar cannot stall the shell.** Repeat rules are expanded in the
+shell's own JavaScript, so their cost is the shell's. Rules are skipped ahead
+by arithmetic rather than walked from their start, every event in a file shares
+one budget of 20,000 periods, and the expansion runs only when the files or the
+day change — the minute tick only drops what has ended. Five thousand monthly
+rules from 1900 took about 45 seconds before this and take about 135 ms now,
+once; `tests/calendar-limits.test.js` holds it there.
+
+**A card's options are written by the bar widget, not by the card.** Calendar,
+Clock, Weather, Photos and Shortcuts can show their options on the card itself.
+The desktop never writes settings: a card asks the bar widget, the plugin's
+only writer, which accepts only the keys those cards own — never `cards`, the
+position or the update check — and normalises the value like any other.
+`tests/options.test.js` asserts the allowlist against prototype names. Device names are rendered as
 `Text.PlainText` and never interpreted.
 
-**It ships six helper scripts, and what each one accepts is bounded.**
+**It ships seven helper scripts, and what each one accepts is bounded.**
 `scripts/omawidgets-probe` runs once per session to find where your sensors
 live: it accepts no input, pins `PATH`, resolves every path it reports and
 refuses any that does not land inside `/sys` or `/proc` — which the plugin
 checks again before opening one. `scripts/omawidgets-probe-gpu` is the GPU half
-of it, sourced rather than run. `scripts/omawidgets-fetch` is the only one that
-takes arguments — a source, a destination, a byte cap and a mode — and it
-validates all four, as described above. `scripts/omawidgets-calendar` takes
+of it, sourced rather than run. `scripts/omawidgets-fetch` takes a source, a destination, a byte cap and a
+mode, and validates all four, as described above. `scripts/omawidgets-calendar` takes
 one to four absolute folders, refuses `..` and newlines, and reads `.ics` files
 under a count, size, depth and time ceiling. `scripts/omawidgets-zones` takes
 up to eight time zone names, looks each up only if it is shaped like an IANA
 name and is a file under `/usr/share/zoneinfo`, passes it to `date` only as
 `TZ=`, and never echoes it back. `scripts/omawidgets-photos` takes one absolute
-folder, refuses `..` and newlines, follows no symlink below it, and lists at
-most 2000 pictures three levels deep, skipping any name with a control
-character; each picture shown is then copied by `omawidgets-fetch
+folder, refuses `..` and newlines, follows no symlink below it while listing,
+and lists at most 2000 pictures three levels deep, skipping any name with a
+control character; each picture shown is then copied by `omawidgets-fetch
 local-image`, which allows local files up to 16 MB and keeps remote ones at
-1 MB. `scripts/omawidgets-dev-sync` is a
+1 MB. That copy does follow a symlink swapped in after the listing, but only a
+picture can come out of it. The calendar and photo helpers check their folders
+under a timeout too, so a network mount that stopped answering cannot hang them. `scripts/omawidgets-dev-sync` is a
 development convenience that copies a checkout into the plugin directory;
 nothing runs it during `omarchy plugin add`, `enable`, `update` or `remove`.
