@@ -22,9 +22,10 @@ export LC_ALL
 folder=$1
 [[ $folder == /* && $folder != *$'\n'* ]] || exit 2
 [[ /$folder/ != */../* ]] || exit 2
-[[ -d $folder ]] || exit 0
+# Under a timeout: a network mount that stopped answering hangs a plain test.
+timeout 5 test -d "$folder" || exit 0
 
-timeout 10 find -H "$folder" -maxdepth 3 -type f -size -16M \
+timeout 10 find -H "$folder" -maxdepth 3 -type f -size -16777216c \
   \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.gif' -o -iname '*.bmp' \) \
   ! -name '.*' ! -path '*/.*/*' -print0 2>/dev/null |
   head -z -n 2000 |

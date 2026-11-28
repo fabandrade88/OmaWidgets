@@ -192,6 +192,22 @@ else
   status=1
 fi
 
+# Pictures can be 16 MB each in a tmpfs that is RAM, so only the newest two
+# photo copies are kept; other prefixes keep seven.
+python3 -c 'import sys; sys.stdout.buffer.write(bytes.fromhex("89504e470d0a1a0a0000000d494844520000000100000001080600'\
+'00001f15c4890000000a49444154789c6360000002000100ffff03000006000557bfabd40000000049454e44ae426082"))' > "$OUT_DIR/tiny.png"
+for i in 1 2 3 4 5; do
+  $SCRIPT "$OUT_DIR/tiny.png" "$OUT_DIR/photo-$i.img" 65536 local-image >/dev/null 2>&1
+  touch -d "-$((10 - i)) minutes" "$OUT_DIR/photo-$i.img" 2>/dev/null
+done
+photos=$(find "$OUT_DIR" -maxdepth 1 -name 'photo-*.img' | wc -l)
+if (( photos <= 3 )); then
+  passed=$((passed + 1))
+else
+  printf '     %-46s %s copies left\n' "old photo copies are pruned to two" "$photos"
+  status=1
+fi
+
 if ((status == 0)); then
   echo "ok   fetch — $passed hostile cases refused or served as specified"
 else

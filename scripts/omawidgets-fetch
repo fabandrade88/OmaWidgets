@@ -104,12 +104,16 @@ find "$dir" -maxdepth 1 -type f \( -name '*.img' -o -name '.fetch.*' \) \
   -mmin +60 -delete 2>/dev/null
 # And by count, for the same reason from the other direction: a player that
 # rewrites its artwork URL in a loop would otherwise fill a tmpfs an hour at a
-# time. Keep the newest eight of whatever this call is fetching.
+# time. Keep the newest seven of whatever this call is fetching — two for
+# pictures, which can be 16 MB each in a tmpfs that is RAM: the one on screen
+# and the one before it.
 prefix=$(basename -- "$out"); prefix=${prefix%%-*}
+keep=7
+[[ $prefix == photo ]] && keep=2
 # ls for its mtime order. Every name here is one this script wrote, so none can
 # carry a newline, and the prefix stays a literal rather than becoming a pattern.
 # shellcheck disable=SC2012
-ls -1t "$dir/$prefix-"*.img 2>/dev/null | tail -n +8 | while IFS= read -r stale; do
+ls -1t "$dir/$prefix-"*.img 2>/dev/null | tail -n +$((keep + 1)) | while IFS= read -r stale; do
   rm -f -- "$stale"
 done
 
@@ -139,10 +143,13 @@ if [[ $kind == local-image ]]; then
   wait "$job" || exit 5
 else
   # --proto-redir as well as --proto: without it a redirect can leave http(s)
-  # for a scheme curl would not have started with.
+  # for a scheme curl would not have started with. And never downgrade: a
+  # request that began on https may only be redirected to https.
+  redir='=http,https'
+  [[ $source == https://* ]] && redir='=https'
   {
     curl --silent --show-error --fail --location --max-redirs 2 \
-      --proto '=http,https' --proto-redir '=http,https' \
+      --proto '=http,https' --proto-redir "$redir" \
       --max-time "$MAX_SECONDS" --max-filesize "$cap" \
       --output - -- "$source" 2>/dev/null | head -c "$cap" > "$tmp"
     exit "${PIPESTATUS[0]}"

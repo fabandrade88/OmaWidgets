@@ -10,7 +10,7 @@
 #
 #   -maxdepth 4       a calendar folder is a folder of calendars of events
 #   -type f           regular files only: a FIFO would block `cat` for good
-#   -size -512k       one event, or a whole exported calendar, but not a backup
+#   -size -524288c       one event, or a whole exported calendar, but not a backup
 #   head -z -n 4000   at most this many files
 #   head -c 4194304   at most 4 MB in all, whatever the files declared
 #   timeout 10        a folder on a network mount that has stopped answering
@@ -38,11 +38,13 @@ done
 
 existing=()
 for folder in "$@"; do
-  [[ -d $folder ]] && existing+=("$folder")
+  # Under a timeout too: a folder on a network mount that stopped answering
+  # would otherwise hang the test itself.
+  timeout 5 test -d "$folder" && existing+=("$folder")
 done
 (( ${#existing[@]} > 0 )) || exit 0
 
-timeout 10 find -H "${existing[@]}" -maxdepth 4 -type f -name '*.ics' -size -512k -print0 2>/dev/null |
+timeout 10 find -H "${existing[@]}" -maxdepth 4 -type f -name '*.ics' -size -524288c -print0 2>/dev/null |
   head -z -n 4000 |
   timeout 10 xargs -0 -r cat -- 2>/dev/null |
   head -c 4194304
