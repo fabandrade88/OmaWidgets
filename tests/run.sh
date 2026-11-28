@@ -71,6 +71,7 @@ step "image-check"
 
 step "fetch"
 ./tests/fetch.sh || status=1
+./tests/prune.sh || status=1
 
 step "calendar-helper"
 ./tests/calendar.sh || status=1

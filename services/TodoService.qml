@@ -122,7 +122,9 @@ Item {
   // this plugin makes outside its own state file.
   Process {
     id: mkdirProcess
-    command: ["mkdir", "-p", root.stateDir]
+    // 0700, and tightened if it already exists: notes and to-dos are nobody
+    // else's business. install -d sets the mode on an existing folder too.
+    command: ["install", "-d", "-m", "700", "--", root.stateDir]
     onExited: stateFile.reload()
   }
 
