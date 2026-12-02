@@ -46,11 +46,21 @@ t.eq(Calendar.agenda(many, now, 31, 200).length, 200, "the file still gives an a
 // --- thousands of dates on one EXDATE line ----------------------------------
 
 var dates = []
-for (var k = 0; k < 20000; k++) dates.push(stamp(new Date(2027, 0, 1 + k % 3000)))
+for (var k = 0; k < 1900; k++) dates.push(stamp(new Date(2027, 0, 1 + k % 3000)))
 var ex = Ical.parse(wrap("BEGIN:VEVENT\r\nUID:e\r\nDTSTART:20261201T090000\r\nRRULE:FREQ=DAILY\r\nEXDATE:" +
   dates.join(",") + "\r\nEXDATE:" + stamp(new Date(2026, 11, 3)) + "\r\nEND:VEVENT\r\n"))
 t.eq(ex[0].exdates.length, 500, "the EXDATE ceiling counts dates, not lines")
-t.eq(Sets.timeSet(ex[0].exdates.concat([1, 2, 3])) !== null, true, "a set of them")
+var huge = []
+for (var h = 0; h < 20000; h++) huge.push(stamp(new Date(2027, 0, 1 + h % 3000)))
+t.eq(Ical.parse(wrap("BEGIN:VEVENT\r\nUID:h\r\nDTSTART:20261201T090000\r\nEXDATE:" + huge.join(",") +
+  "\r\nEND:VEVENT\r\n"))[0].exdates.length, 0, "an EXDATE line longer than 500 dates could need is skipped")
+var window = Sets.timeSet(ex[0].exdates, new Date(2027, 0, 1).getTime(), new Date(2027, 0, 11).getTime())
+t.eq(Object.keys(window).length, 10, "a skip set holds only dates in the window")
+
+var flood = ""
+for (var f = 0; f < 60; f++) flood += "BEGIN:VEVENT\r\nUID:f" + f + "\r\nDTSTART:20261201T090000\r\nEXDATE:" + dates.slice(0, 500).join(",") + "\r\nEND:VEVENT\r\n"
+var kept = Ical.parse(wrap(flood)).reduce(function (n, e) { return n + e.exdates.length }, 0)
+t.eq(kept, 10000, "skipped dates are capped across the whole read too")
 
 // --- property lines too long to be real -------------------------------------
 

@@ -44,7 +44,7 @@ services/         everything that reads the machine
   TodoService       the to-do file, the Pomodoro countdown, and the alarm
   WidgetServices    the samplers of the cards added since: the `hub` cards read
   CalendarService   runs scripts/omawidgets-calendar and keeps the agenda
-  NotesService      the notes folder, one .md per note, saved after typing stops
+  NotesService      the notes shown and typed; NotesFolder lists, NoteSaver writes
   StorageService    df once a minute, /proc/net/dev on the sampling interval
   ClockService      the time, on the minute or second; zone offsets on the hour
   WeatherService    Open-Meteo through Fetcher, every thirty minutes while shown
@@ -112,7 +112,7 @@ scripts/omawidgets-probe-gpu  the GPU half of it, sourced rather than run
 scripts/omawidgets-calendar   lists and reads .ics files under hard ceilings
 scripts/omawidgets-zones      each IANA zone's UTC offset from tzdata, names checked twice
 scripts/omawidgets-photos     lists one folder's pictures, bounded, one clean path a line
-scripts/omawidgets-notes      lists the notes folder: name, time and first line, bounded
+scripts/omawidgets-notes      lists the notes folder (name, time, first line) and saves a note, bounded
 scripts/omawidgets-dev-sync
 ```
 

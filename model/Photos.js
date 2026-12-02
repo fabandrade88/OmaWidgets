@@ -47,7 +47,7 @@ function shuffle(count, random) {
 function name(path) {
   var parts = String(path || "").split("/")
   // A file name is anyone's text: shown without the characters that reorder it.
-  return parts[parts.length - 1].replace(/[\u0000-\u001F\u007F\u202A-\u202E\u2066-\u2069]/g, "")
+  return parts[parts.length - 1].replace(/[\u0000-\u001F\u007F\u202A-\u202E\u2066-\u2069\u200B-\u200F\u061C\uFEFF\u00AD\u0080-\u009F\u2028\u2029]/g, "")
 }
 
 if (typeof module !== "undefined") {

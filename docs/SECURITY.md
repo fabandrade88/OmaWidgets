@@ -264,7 +264,21 @@ by arithmetic rather than walked from their start, every event in a file shares
 one budget of 20,000 periods, and the expansion runs only when the files or the
 day change — the minute tick only drops what has ended. Five thousand monthly
 rules from 1900 took about 45 seconds before this and take about 135 ms now,
-once; `tests/calendar-limits.test.js` holds it there.
+once; `tests/calendar-limits.test.js` holds it there. The dates a series skips
+and the occurrences edited into events of their own are looked up in sets
+rather than scanned, only those near the window are kept, at most 500 per
+event or UID and 10,000 skipped dates in all, and a property line over 8 KB
+(32 KB for EXDATE) is not read. Files built from these — one UID shared by
+thousands of series and edits, hundreds of events skipping hundreds of dates
+each, megabytes of long lines — take about 100 ms each under the shell's own
+engine; `tests/calendar-overrides.test.js` holds the sizes.
+
+**Opening a note never writes it.** Only what is typed in the card is saved,
+and only into the note it was typed in: if another note is opened under the
+editor, editing stops. A note longer than 20,000 characters, or over 64 KB, is
+shown and never written over, since saving would cut it short. `appendNote`
+and `newNote` wait while a note is being typed into, and `newNote` refuses once
+a hundred notes are listed.
 
 **A card's options are written by the bar widget, not by the card.** Calendar,
 Clock, Weather, Photos and Shortcuts can show their options on the card itself.
@@ -295,8 +309,14 @@ local-image`, which allows local files up to 16 MB and keeps remote ones at
 1 MB. That copy does follow a symlink swapped in after the listing, but only a
 picture can come out of it. `scripts/omawidgets-notes` takes one absolute folder, refuses `..` and
 newlines, lists at most a hundred regular `.md` files directly in it with
-plain names, follows no symlink, and reads only the first 2 KB of each, under a
-one-second timeout, for a first line it cuts to 200 bytes. The calendar and
+plain names (read NUL-separated, so a name holding a newline cannot forge a
+line), checks each again to be a plain file and not a link, and reads only the
+first 2 KB of each, under a one-second timeout, for a first line it cuts to 200
+bytes. It is also the notes card's only way to write: `--save` takes at most
+64 KB on stdin, writes a new file in the folder and renames it into place,
+which never follows a link, refuses a name that is a link or not a plain file,
+and creates a new note with a hard link, which fails rather than replace a file
+already there. The calendar and
 photo helpers check their folders under a timeout too, so a network mount that stopped answering cannot hang them. `scripts/omawidgets-dev-sync` is a
 development convenience that copies a checkout into the plugin directory;
 nothing runs it during `omarchy plugin add`, `enable`, `update` or `remove`.

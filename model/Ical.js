@@ -23,12 +23,17 @@ function unfold(text) {
 // property is not looked at at all, except EXDATE, which can list many dates.
 var TIMED = { "DTSTART": true, "DTEND": true, "EXDATE": true, "RECURRENCE-ID": true }
 var MAX_LINE = 8192
+// 500 dates, the most an event keeps, with room for a time zone each.
+var MAX_EXDATE_LINE = 32768
+var MAX_EXDATES = 10000
 
 // NAME;PARAM=x;PARAM=y:VALUE, with the parameters as a map of upper-case keys.
 function contentLine(line) {
-  if (line.length > MAX_LINE && !/^EXDATE[;:]/i.test(line)) return null
-  var colon = -1, quoted = false
-  for (var i = 0; i < line.length; i++) {
+  if (line.length > (/^EXDATE[;:]/i.test(line) ? MAX_EXDATE_LINE : MAX_LINE)) return null
+  // Most lines quote nothing, and indexOf is far cheaper than walking them.
+  var plain = line.indexOf("\"") === -1
+  var colon = plain ? line.indexOf(":") : -1, quoted = false
+  for (var i = 0; !plain && i < line.length; i++) {
     var ch = line.charAt(i)
     if (ch === "\"") quoted = !quoted
     else if (ch === ":" && !quoted) { colon = i; break }
@@ -106,6 +111,9 @@ function parse(text) {
   var lines = unfold(text)
   var events = []
   var ev = null, depth = 0
+  // Skipped dates across everything read at once. A real calendar has a few
+  // hundred; parsing each costs, so a folder built of them stops counting.
+  var exdatesLeft = MAX_EXDATES
   for (var i = 0; i < lines.length && events.length < MAX_EVENTS; i++) {
     var line = contentLine(lines[i])
     if (!line) continue
@@ -137,7 +145,7 @@ function parse(text) {
     else if (line.name === "EXDATE") {
       // The ceiling is per date, not per line: one line can list thousands.
       var parts = line.value.split(",", 500)
-      for (var p = 0; p < parts.length && ev.exdates.length < 500; p++) {
+      for (var p = 0; p < parts.length && ev.exdates.length < 500 && exdatesLeft-- > 0; p++) {
         var x = timeValue(parts[p], line.params)
         if (x) ev.exdates.push(x.at)
       }

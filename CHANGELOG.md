@@ -31,7 +31,8 @@ numbers are the ones in `manifest.json`.
   pencil is pressed, which asks for the keyboard the way adding a to-do does;
   the check, Escape or a click elsewhere gives it back. Each note is a Markdown
   file in `$XDG_STATE_HOME/omawidgets/notes/`, saved a moment after typing
-  stops, cleaned and bounded to 8,000 characters whichever way it was written.
+  stops, cleaned and bounded to 20,000 characters; opening a note writes nothing,
+  and a longer one is shown but never written over.
   IPC verbs `note`, `notes`, `newNote` and `appendNote`.
 - **Disks & network card**, off by default: how full each real disk is, with
   what is free, and download and upload with a short history. Disks come from

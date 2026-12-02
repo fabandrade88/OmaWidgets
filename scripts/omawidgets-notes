@@ -1,17 +1,29 @@
 #!/usr/bin/env bash
 #
-# Lists the notes card's notes, for the list on the card: one line per note,
-# "<name>\t<modified, seconds>\t<first line>", most recently changed first.
+# The notes card's folder: listing it, and saving one note into it.
 #
 # Usage: omawidgets-notes <folder>
+#        omawidgets-notes --save <folder> <name> <new|replace>   (text on stdin)
 #
-# The folder must be absolute and free of newlines and `..`. Only regular
-# files directly inside it are looked at (find does not follow links), only
-# names made of letters, digits, spaces, dots, dashes and underscores ending in
-# .md, at most a hundred of them. Of each, only the first 2 KB is read, under a
-# one-second timeout, to find its first line with something on it; that line
-# is cut to 200 bytes and its tabs turned into spaces. The caller cleans it
-# again before showing it, as text and only as text.
+# The folder must be absolute and free of newlines and `..`; a name must be
+# plain letters, digits, spaces, dots, dashes and underscores ending in .md.
+#
+# Listing prints one line per note, "<name>\t<modified, seconds>\t<first
+# line>", most recently changed first, at most a hundred. Names are read from
+# find NUL-separated, so a name holding a newline cannot forge a line, and
+# each is checked again to be a regular file and not a link right before the
+# first 2 KB of it are read, under a one-second timeout, for a first line with
+# something on it, cut to 200 bytes, tabs turned into spaces.
+#
+# Saving writes stdin, at most 64 KB, to a new file in the folder and then puts
+# it in place by rename, which replaces a directory entry and never follows
+# one: a note cannot be made to write through a symlink. A name that is a link,
+# or anything but a regular file, is refused. With `new` the note must not
+# exist yet (a hard link, which fails rather than replacing), so a new note can
+# never overwrite one already there.
+#
+# Exit codes: 0 done, 2 bad arguments, 3 a new note's name is taken, 4 the
+# name is not a plain file, 5 could not write, 6 more than 64 KB.
 set -uo pipefail
 
 PATH=/usr/bin:/bin
@@ -19,16 +31,40 @@ export PATH
 LC_ALL=C
 export LC_ALL
 
+name_shape='^[A-Za-z0-9][A-Za-z0-9 ._-]{0,80}\.md$'
+folder_ok() { [[ $1 == /* && $1 != *$'\n'* && $1 != *..* ]]; }
+name_ok() { [[ $1 =~ $name_shape && $1 != *..* ]]; }
+
+if [[ ${1-} == --save ]]; then
+  (( $# == 4 )) || exit 2
+  folder=$2 name=$3 mode=$4
+  folder_ok "$folder" && name_ok "$name" && [[ $mode == new || $mode == replace ]] || exit 2
+  [[ -d $folder ]] || exit 5
+  target=$folder/$name
+  [[ ! -L $target && ( ! -e $target || -f $target ) ]] || exit 4
+  tmp=$(mktemp "$folder/.saving.XXXXXXXX") || exit 5
+  trap 'rm -f -- "$tmp"' EXIT
+  head -c 65537 >"$tmp" || exit 5
+  (( $(stat -c %s -- "$tmp") <= 65536 )) || exit 6
+  if [[ $mode == new ]]; then
+    ln -T -- "$tmp" "$target" 2>/dev/null || exit 3
+  else
+    mv -fT -- "$tmp" "$target" || exit 5
+    trap - EXIT
+  fi
+  exit 0
+fi
+
 (( $# == 1 )) || exit 2
 folder=$1
-[[ $folder == /* && $folder != *$'\n'* && $folder != *..* ]] || exit 2
+folder_ok "$folder" || exit 2
 [[ -d $folder ]] || exit 0
 
-name_shape='^[A-Za-z0-9][A-Za-z0-9 ._-]{0,80}\.md$'
-
-timeout 3 find "$folder" -mindepth 1 -maxdepth 1 -type f -name '*.md' -printf '%T@\t%f\n' 2>/dev/null \
-  | head -n 1000 | sort -rn | while IFS=$'\t' read -r stamp name; do
-      [[ $name =~ $name_shape && $name != *..* ]] || continue
+# "$folder/" so a notes folder that is itself a link is followed, as a folder
+# the user chose; nothing inside it is.
+timeout 3 find "$folder/" -mindepth 1 -maxdepth 1 -type f -name '*.md' -printf '%T@\t%f\0' 2>/dev/null \
+  | head -z -n 1000 | sort -z -rn | while IFS=$'\t' read -r -d '' stamp name; do
+      name_ok "$name" && [[ -f $folder/$name && ! -L $folder/$name ]] || continue
       first=$(timeout 1 head -c 2048 -- "$folder/$name" 2>/dev/null \
         | grep -a -m1 -v '^[[:space:]]*$' | head -c 200 | tr '\t\r' '  ')
       printf '%s\t%s\t%s\n' "$name" "${stamp%%.*}" "$first"

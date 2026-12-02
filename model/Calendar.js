@@ -111,7 +111,7 @@ function agenda(events, now, days, limit) {
       // set of overrides rather than each carrying its own copy.
       var own = moved["u:" + ev.uid] ? moved["u:" + ev.uid].times : null
       var series = { title: ev.title, location: ev.location, start: ev.start, end: ev.end, allDay: ev.allDay,
-        rule: ev.rule, skip: Sets.timeSet(ev.exdates), moved: own }
+        rule: ev.rule, skip: Sets.timeSet(ev.exdates, now - (ev.end - ev.start) - DAY, to), moved: own }
       var found = occurrences(series, now, to, max, budget)
       for (var k = 0; k < found.length; k++) out.push(found[k])
     } else if (ev.end > now && ev.start < to) {

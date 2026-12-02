@@ -84,17 +84,22 @@ Item {
     // to the one shown without opening anything.
     function note(): string { return root.service.widgets.notes.text }
     function notes(): string { return root.service.widgets.notes.names.join("\n") }
+    // Neither interrupts a note being typed into; a new one also waits while
+    // a hundred are listed, so a loop on this verb cannot fill the disk.
     function newNote(text: string): string {
       var notes = root.service.widgets.notes
       if (!notes.usable) return "unavailable"
+      if (notes.editing) return "busy"
+      if (notes.names.length >= 100) return "full"
       notes.newNote(text)
       return notes.current
     }
     function appendNote(text: string): string {
       var notes = root.service.widgets.notes
-      if (!notes.loaded || notes.oversized) return "unavailable"
+      if (notes.editing) return "busy"
+      if (notes.current !== "" && (!notes.loaded || notes.oversized)) return "unavailable"
       var before = notes.text
-      notes.append(text)
+      if (!notes.append(text)) return "unavailable"
       return notes.text === before ? "empty" : "ok"
     }
 

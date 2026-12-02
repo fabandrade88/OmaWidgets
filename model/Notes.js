@@ -7,14 +7,14 @@
 // characters other than newline and tab removed, and the length bounded, so a
 // note can never become the shell's problem.
 
-var MAX_CHARS = 8000
+var MAX_CHARS = 20000
 // GuardedFile's cap: a file this size is not a note anyone typed here.
 var MAX_FILE = 64 * 1024
 
 function clean(text) {
   return String(text === undefined || text === null ? "" : text)
     .replace(/\r\n?/g, "\n")
-    .replace(/[\u0000-\u0008\u000B-\u001F\u007F\u202A-\u202E\u2066-\u2069]/g, "")
+    .replace(/[\u0000-\u0008\u000B-\u001F\u007F\u202A-\u202E\u2066-\u2069\u200B-\u200F\u061C\uFEFF\u00AD\u0080-\u009F\u2028\u2029]/g, "")
     .slice(0, MAX_CHARS)
 }
 

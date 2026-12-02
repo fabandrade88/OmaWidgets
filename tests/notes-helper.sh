@@ -43,6 +43,44 @@ check "a huge note gives 200 bytes at most" "$(grep '^huge.md' <<<"$out" | cut -
 check "seconds are a number" "$(grep -c -P '^[^\t]+\t\d+\t' <<<"$out")" "4"
 check "follows no symlink" "$(grep -c secret <<<"$out")" "0"
 
+# A name with a newline in it must not forge a line for a link beside it.
+printf 'secret\n' >"$work/outside/victim.txt"
+ln -s "$work/outside/victim.txt" "$n/zz.md"
+printf 'x\n' >"$n/a"$'\n'"1999999999"$'\t'"zz.md"
+out=$(timeout 15 bash "$script" "$n")
+check "a newline in a name forges nothing" "$(grep -c 'zz.md' <<<"$out")" "0"
+
+# Saving.
+s="$work/save"
+mkdir -p "$s"
+printf 'hello\n' | bash "$script" --save "$s" new.md new
+check "saves a new note" "$?:$(cat "$s/new.md")" "0:hello"
+printf 'again\n' | bash "$script" --save "$s" new.md new
+check "a new note never replaces one" "$?:$(cat "$s/new.md")" "3:hello"
+printf 'edited\n' | bash "$script" --save "$s" new.md replace
+check "replaces an existing note" "$?:$(cat "$s/new.md")" "0:edited"
+check "private" "$(stat -c %a "$s/new.md")" "600"
+printf 'keep\n' >"$work/outside/target.txt"
+ln -s "$work/outside/target.txt" "$s/link.md"
+printf 'evil\n' | bash "$script" --save "$s" link.md replace
+check "never writes through a link" "$?:$(cat "$work/outside/target.txt")" "4:keep"
+mkfifo "$s/pipe.md"
+printf 'x' | timeout 5 bash "$script" --save "$s" pipe.md replace
+check "refuses a FIFO" "$?" "4"
+head -c 70000 /dev/zero | bash "$script" --save "$s" big.md new
+check "refuses more than 64 KB" "$?:$(test -e "$s/big.md" && echo there || echo absent)" "6:absent"
+printf 'x' | bash "$script" --save "$s" ../escape.md new
+check "refuses a path in the name" "$?" "2"
+printf 'x' | bash "$script" --save "$s" new.md overwrite
+check "refuses an unknown mode" "$?" "2"
+check "leaves no temporary files" "$(find "$s" -name '.saving.*' | wc -l)" "0"
+
+# A notes folder that is itself a link is followed.
+mkdir -p "$work/real"
+printf 'linked\n' >"$work/real/r.md"
+ln -s "$work/real" "$work/linked"
+check "a linked folder is listed" "$(timeout 5 bash "$script" "$work/linked" | cut -f1)" "r.md"
+
 for i in $(seq 1 150); do printf 'n\n' >"$n/n$i.md"; done
 check "at most a hundred" "$(timeout 15 bash "$script" "$n" | wc -l)" "100"
 

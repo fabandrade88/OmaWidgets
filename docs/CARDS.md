@@ -348,8 +348,9 @@ first line, without the `#`. Up to 100 notes are listed. The single
 `notes.txt` of earlier versions is moved into the folder as `notes.md` the
 first time. Whatever is in a note is shown as plain text, Markdown included: line endings
 are normalised, control characters other than newline and tab are dropped, and
-a note is at most 8,000 characters. A file over 64 KB is shown as too large and
-never written over.
+a note is at most 20,000 characters. A longer one, or a file over 64 KB, is
+shown but not editable on the card, and never written over. Opening a note and
+going back writes nothing: only what you type is saved.
 
 `omarchy-shell omawidgets appendNote "Call the dentist"` adds a line to the note
 shown without opening anything, `newNote "text"` starts one, `note` prints the

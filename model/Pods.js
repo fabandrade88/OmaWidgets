@@ -136,7 +136,7 @@ function text_(raw) {
   if (typeof raw !== "string") return ""
   // Bidirectional overrides go too: a device name is chosen on someone's phone,
   // and one that reorders what follows it can disguise the whole line.
-  return raw.replace(/[\u202A-\u202E\u2066-\u2069]/g, "")
+  return raw.replace(/[\u202A-\u202E\u2066-\u2069\u200B-\u200F\u061C\uFEFF\u00AD\u0080-\u009F\u2028\u2029]/g, "")
     .replace(/[\u0000-\u001F\u007F]/g, "").slice(0, 64)
 }
 

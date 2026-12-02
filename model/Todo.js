@@ -31,7 +31,7 @@ var URGENT_MS = 2 * 60 * 60 * 1000
 // them, so a to-do can be made to read as something other than what it says.
 // Text this plugin shows should say what it is.
 var UNSAFE_TEXT = /[\u0000-\u001F\u007F]/g
-var BIDI_OVERRIDE = /[\u202A-\u202E\u2066-\u2069]/g
+var BIDI_OVERRIDE = /[\u202A-\u202E\u2066-\u2069\u200B-\u200F\u061C\uFEFF\u00AD\u0080-\u009F\u2028\u2029]/g
 
 function text(raw, cap) {
   if (typeof raw !== "string") return ""

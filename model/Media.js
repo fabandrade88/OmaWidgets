@@ -15,7 +15,7 @@ var MAX_TEXT = 120
 // Bidirectional overrides are dropped as well as control characters: they
 // reorder what is around them, so a track title can be made to read as
 // something else.
-var BIDI_OVERRIDE = /[\u202A-\u202E\u2066-\u2069]/g
+var BIDI_OVERRIDE = /[\u202A-\u202E\u2066-\u2069\u200B-\u200F\u061C\uFEFF\u00AD\u0080-\u009F\u2028\u2029]/g
 
 function cleanText(raw, cap) {
   if (typeof raw !== "string") return ""

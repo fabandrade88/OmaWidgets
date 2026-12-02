@@ -31,18 +31,28 @@ Card {
   readonly property bool listing: !opened && !editing && count > 0
   onCountChanged: if (count === 0) opened = false
 
+  // The note being typed into. What the editor sends is for this note only,
+  // and if another one is opened under it the editing stops.
+  property string editingName: ""
+
   function startEditing() {
+    editingName = notes.current
     noteEditor.begin(root.body)
     root.opened = true
     root.editing = true
   }
+
   readonly property real lineHeight: Math.ceil(Style.font.bodySmall * 1.45)
 
   onEditingChanged: {
     root.composingChanged(editing)
+    if (notes) notes.editing = editing
     if (!editing && notes) notes.saveNow()
   }
-  Component.onDestruction: if (editing) root.composingChanged(false)
+  Component.onDestruction: if (editing) {
+    root.composingChanged(false)
+    if (notes) notes.editing = false
+  }
 
   title: "Notes"
   glyph: "󰎚"
@@ -89,7 +99,7 @@ Card {
     lineHeight: root.lineHeight
     foreground: root.foreground
     fontFamily: root.fontFamily
-    onEdited: function (text) { if (root.notes) root.notes.setText(text) }
+    onEdited: function (text) { if (root.notes) root.notes.setText(text, root.editingName) }
     onFinished: root.editing = false
   }
 
@@ -100,6 +110,10 @@ Card {
 
     // Inside the row: a card's own children must all be items.
     Timer { id: disarm; interval: 3000; onTriggered: root.armed = false }
+    Connections {
+      target: root.notes
+      function onCurrentChanged() { if (root.editing && root.notes.current !== root.editingName) root.editing = false }
+    }
 
     PanelActionButton {
       visible: root.opened && !root.editing

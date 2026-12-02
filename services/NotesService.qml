@@ -1,12 +1,13 @@
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import "../model/Notes.js" as Notes
 
 // The notes card's notes: one Markdown file each, in
 // $XDG_STATE_HOME/omawidgets/notes/, next to the to-do list and never in
 // shell.json. One note is open at a time; typing is saved a moment after it
 // stops, not on every key, and a new note is only written once it has words.
+// Only what was typed is ever written: opening a note and leaving it again
+// leaves its file exactly as it was.
 Item {
   id: root
 
@@ -17,11 +18,8 @@ Item {
     || (Quickshell.env("HOME") + "/.local/state")
   readonly property string stateDir: stateHome + "/omawidgets"
   readonly property string notesDir: stateDir + "/notes"
-  // Where the single note lived before 1.11; moved into the folder once.
   readonly property string legacyPath: stateDir + "/notes.txt"
-  // Only an absolute folder is ever handed to a command, so no part of it can
-  // be read as an option.
-  readonly property bool usable: notesDir.charAt(0) === "/"
+  readonly property bool usable: folder.usable
 
   // { name, modified, title } for each note, most recently changed first.
   property var entries: []
@@ -33,8 +31,16 @@ Item {
   property bool fresh: false
   property string text: ""
   property bool loaded: false
-  readonly property bool oversized: current !== "" && noteFile.oversized
-  property bool migrated: false
+  // Typed and not yet saved. Nothing else is ever written.
+  property bool dirty: false
+  // A note longer than the card edits is shown and never written over, like
+  // one too large to read: saving it would cut it short.
+  property bool tooLong: false
+  readonly property bool oversized: current !== "" && (noteFile.oversized || tooLong)
+  // The card has the note open for typing; `appendNote` waits for it.
+  property bool editing: false
+  // Bumped by every save that lands (see NotesFolder.generation).
+  property int writes: 0
 
   // The folder, as the user would write it, for the card's tooltip.
   readonly property string shownDir: {
@@ -42,29 +48,34 @@ Item {
     return home !== "" && notesDir.indexOf(home + "/") === 0 ? "~" + notesDir.substring(home.length) : notesDir
   }
 
-  function setText(next) {
+  // What the editor typed into `forName`: dropped if another note has been
+  // opened since, so words can only ever land in the note they were typed in.
+  function setText(next, forName) {
+    if (forName !== undefined && forName !== current) return
     var body = Notes.clean(next)
     if (body === text) return
     text = body
+    dirty = true
     saveLater.restart()
   }
 
   // One more line on the note shown, or on a new one when there is none.
   function append(line) {
     if (current === "") newNote("")
+    if (!loaded || oversized || editing) return false
     setText(Notes.append(text, line))
     saveNow()
+    return true
   }
 
   function saveNow() {
     saveLater.stop()
     // Refusing to write over a file that could not be read keeps a note nobody
     // could see from being replaced by an empty one.
-    if (!loaded || oversized || current === "" || (fresh && text === "")) return
-    writer.setText(text)
+    if (!dirty || !loaded || oversized || current === "" || (fresh && text === "")) return
+    saver.save(current, text, fresh)
     fresh = false
-    // The list shows each note's first line and when it changed.
-    relist()
+    dirty = false
   }
 
   function show(name) {
@@ -81,19 +92,22 @@ Item {
     loaded = name === ""
     text = ""
     fresh = false
+    dirty = false
+    tooLong = false
     current = name
   }
 
   function newNote(body) {
     // Through show, so an untouched new note before this one is let go.
     show("")
-    var name = Notes.newName(new Date(), names)
+    var name = Notes.newName(new Date(), names.concat(saver.queue.map(function (j) { return j.name })))
     entries = [{ name: name, modified: Date.now(), title: "" }].concat(entries).slice(0, Notes.MAX_NOTES)
     current = name
     text = Notes.clean(body || "")
     fresh = true
     loaded = true
-    if (text !== "") saveNow()
+    dirty = text !== ""
+    saveNow()
   }
 
   // Back to the list: a new note left without a word is not kept, anything
@@ -107,77 +121,63 @@ Item {
   function removeCurrent() {
     if (current === "" || !usable) return
     saveLater.stop()
-    var at = index, path = currentPath, written = !fresh
+    var at = index, path = currentPath, written = !fresh || saver.writing(current)
     var gone = current
+    saver.drop(gone)
     entries = entries.filter(function (e) { return e.name !== gone })
     var rest = names
     fresh = false
     loaded = false
     current = ""
-    if (written) {
-      trasher.command = ["gio", "trash", "--", path]
-      trasher.running = true
-    }
+    // After a save of it still being written, or that save would bring it back.
+    if (written && saver.writing(gone)) trashAfter = path
+    else if (written) folder.trash(path)
     show(rest.length > 0 ? rest[Math.min(at, rest.length - 1)] : "")
   }
 
-  function relist() { if (usable && !lister.running) lister.running = true }
+  property string trashAfter: ""
 
-  function openFolder() { if (usable) Quickshell.execDetached(["xdg-open", notesDir]) }
+  function relist() { folder.relist() }
+  function openFolder() { folder.open() }
 
   onActiveChanged: if (active) relist()
 
   Timer { id: saveLater; interval: 800; onTriggered: root.saveNow() }
   Timer { interval: 30000; repeat: true; running: root.active; onTriggered: root.relist() }
 
-  FileView {
-    id: writer
-    path: root.currentPath
-    printErrors: false
-    atomicWrites: true
-    // Written before the path can move on to the next note.
-    blockWrites: true
-  }
-
-  Process {
-    id: mkdirProcess
-    // 0700, and tightened if they already exist: notes and to-dos are nobody
-    // else's business. install -d sets the mode on an existing folder too.
-    command: ["install", "-d", "-m", "700", "--", root.stateDir, root.notesDir]
-    onExited: root.relist()
-  }
-
-  // The folder's notes with their first lines, from a bounded helper: regular
-  // files only, one level, under timeouts and a count.
-  Process {
-    id: lister
-    command: ["bash", "--", decodeURIComponent(String(Qt.resolvedUrl("../scripts/omawidgets-notes")).substring(7)),
-      root.notesDir]
-    stdout: StdioCollector {
-      onStreamFinished: {
-        var found = Notes.parseListing(text)
-        // The single note of older versions becomes the first note here.
-        if (found.length === 0 && !root.migrated) {
-          root.migrated = true
-          migrator.running = true
-          return
-        }
-        var names = found.map(function (e) { return e.name })
-        if (root.fresh && names.indexOf(root.current) === -1)
-          found = [{ name: root.current, modified: Date.now(), title: "" }].concat(found)
-        root.entries = found
-        if (root.names.indexOf(root.current) === -1) root.show(found.length > 0 ? found[0].name : "")
-      }
+  NoteSaver {
+    id: saver
+    folder: root.notesDir
+    onSaved: function (name) {
+      root.writes++
+      if (root.trashAfter === root.notesDir + "/" + name) { folder.trash(root.trashAfter); root.trashAfter = "" }
+      // The list shows each note's first line and when it changed.
+      root.relist()
+    }
+    // Another file already has the new note's name: it takes the next one.
+    onTaken: function (name, text) {
+      var next = Notes.newName(new Date(), root.names.concat([name]))
+      root.entries = root.entries.map(function (e) { return e.name === name ? { name: next, modified: e.modified, title: e.title } : e })
+      if (root.current === name) root.current = next
+      save(next, text, true)
     }
   }
 
-  Process {
-    id: migrator
-    command: ["mv", "-n", "--", root.legacyPath, root.notesDir + "/notes.md"]
-    onExited: root.relist()
+  NotesFolder {
+    id: folder
+    stateDir: root.stateDir
+    folder: root.notesDir
+    legacyPath: root.legacyPath
+    generation: root.writes
+    holding: saver.busy
+    onListed: function (found) {
+      var names = found.map(function (e) { return e.name })
+      if (root.fresh && names.indexOf(root.current) === -1)
+        found = [{ name: root.current, modified: Date.now(), title: "" }].concat(found)
+      root.entries = found
+      if (root.names.indexOf(root.current) === -1) root.show(found.length > 0 ? found[0].name : "")
+    }
   }
-
-  Process { id: trasher; onExited: root.relist() }
 
   GuardedFile {
     id: noteFile
@@ -187,12 +187,12 @@ Item {
     // that lands mid-typing does not take the words back.
     onTextLoaded: function (body) {
       if (root.current === "") return
-      if (!saveLater.running) root.text = Notes.clean(body)
+      root.tooLong = body.length > Notes.MAX_CHARS
+      if (!root.dirty) root.text = Notes.clean(body)
       root.loaded = true
     }
     onMissing: root.loaded = true
   }
 
-  Component.onCompleted: if (usable) mkdirProcess.running = true
   Component.onDestruction: if (saveLater.running) saveNow()
 }

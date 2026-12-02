@@ -6,10 +6,15 @@ var YEAR = 366 * 86400000
 // Overrides kept per UID: the same ceiling as EXDATE.
 var MAX_OVERRIDES = 500
 
-// A set of times, as keys on an object with no prototype.
-function timeSet(times) {
+// A set of times, as keys on an object with no prototype: only those in
+// [from, to), when given, since a date outside the window skips nothing shown.
+// Building keys is the costly part under the shell's engine, so a file of
+// hundreds of series, each skipping hundreds of dates, builds next to none.
+function timeSet(times, from, to) {
   var set = Object.create(null)
-  for (var i = 0; i < times.length && i < MAX_OVERRIDES; i++) set["t:" + times[i]] = true
+  var lo = from > 0 ? from : -Infinity, hi = to > 0 ? to : Infinity
+  for (var i = 0; i < times.length && i < MAX_OVERRIDES; i++)
+    if (times[i] >= lo && times[i] < hi) set["t:" + times[i]] = true
   return set
 }
 
