@@ -327,10 +327,12 @@ next event for a status line.
 
 ### Notes
 
-Sticky notes: free text on the desktop, one note at a time, with arrows to the
-others. **+** starts a new one, the pencil edits the one shown, the folder
-button opens where they are kept, and the bin moves the one shown to the Trash
-(it asks for a second press first). A note is read-only until you press the
+Sticky notes: free text on the desktop. The card lists your notes by their
+first line, with when each last changed, the most recent at the top; a press
+opens one, and the arrow goes back to the list. **+** starts a new one and puts
+you straight into it, the pencil edits the one open, the folder button opens
+where they are kept, and the bin moves the one open to the Trash (it asks for a
+second press first). A note is read-only until you press the
 pencil; writing needs the keyboard, which the desktop layer only takes while
 something asks for it, so the pencil asks and the check, Escape or a click
 anywhere else gives it back to the window you were in. What you type is saved a
@@ -339,7 +341,7 @@ moment after you stop, and a new note that never gets a word is not kept.
 Each note is a Markdown file in `$XDG_STATE_HOME/omawidgets/notes/`, next to
 the to-do list and never in `shell.json`, so they can be edited, synced or
 backed up like any text files. New ones are named by when they were made
-(`note-20261202-143005.md`) and shown newest first; a `.md` file you put there
+(`note-20261202-143005.md`); a `.md` file you put there
 yourself shows up too, within half a minute, if its name is plain letters,
 digits, spaces, dots, dashes and underscores. The card titles a note by its
 first line, without the `#`. Up to 100 notes are listed. The single

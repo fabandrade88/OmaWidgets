@@ -51,8 +51,8 @@ added since 1.10 bring their own, each only while its card is switched on and
 on screen: `df` once a minute for disks, the calendar helper every five
 minutes, the time zone helper once an hour, and the photo helper every thirty
 minutes plus one copy per picture shown. Each runs under a timeout. The notes
-card lists its folder with `find` (one level, regular files, under a timeout
-and a count) at startup and every thirty seconds while it is on screen, and
+card lists its folder with its own helper (one level, regular files, the first
+2 KB of each, under timeouts and a count) at startup and every thirty seconds while it is on screen, and
 runs `gio trash` or `xdg-open` only when you press its buttons, with the path
 as an argument and only when it is absolute. Following a power profile changed
 elsewhere is one `gdbus monitor` on the system bus, idle until the daemon
@@ -266,7 +266,7 @@ position or the update check — and normalises the value like any other.
 `tests/options.test.js` asserts the allowlist against prototype names. Device names are rendered as
 `Text.PlainText` and never interpreted.
 
-**It ships seven helper scripts, and what each one accepts is bounded.**
+**It ships eight helper scripts, and what each one accepts is bounded.**
 `scripts/omawidgets-probe` runs once per session to find where your sensors
 live: it accepts no input, pins `PATH`, resolves every path it reports and
 refuses any that does not land inside `/sys` or `/proc` — which the plugin
@@ -285,7 +285,10 @@ and lists at most 2000 pictures three levels deep, skipping any name with a
 control character; each picture shown is then copied by `omawidgets-fetch
 local-image`, which allows local files up to 16 MB and keeps remote ones at
 1 MB. That copy does follow a symlink swapped in after the listing, but only a
-picture can come out of it. The calendar and photo helpers check their folders
-under a timeout too, so a network mount that stopped answering cannot hang them. `scripts/omawidgets-dev-sync` is a
+picture can come out of it. `scripts/omawidgets-notes` takes one absolute folder, refuses `..` and
+newlines, lists at most a hundred regular `.md` files directly in it with
+plain names, follows no symlink, and reads only the first 2 KB of each, under a
+one-second timeout, for a first line it cuts to 200 bytes. The calendar and
+photo helpers check their folders under a timeout too, so a network mount that stopped answering cannot hang them. `scripts/omawidgets-dev-sync` is a
 development convenience that copies a checkout into the plugin directory;
 nothing runs it during `omarchy plugin add`, `enable`, `update` or `remove`.

@@ -76,6 +76,9 @@ step "fetch"
 step "calendar-helper"
 ./tests/calendar.sh || status=1
 
+step "notes-helper"
+./tests/notes-helper.sh || status=1
+
 step "size"
 # The limit is a design constraint, not a style preference: a file that outgrows
 # it is doing more than one job. Enforced so it cannot drift.

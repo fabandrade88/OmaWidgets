@@ -29,7 +29,7 @@ PanelWindow {
   property var hub: null
   property bool showCards: true
   property string selectedId: ""
-  property bool composing: false
+  property int keyboardMode: WlrKeyboardFocus.None
 
   signal selectRequested(string id)
   signal tilesRequested(var tiles, var sizes)
@@ -45,7 +45,7 @@ PanelWindow {
 
   WlrLayershell.namespace: "omawidgets-desktop"
   WlrLayershell.layer: WlrLayer.Bottom
-  WlrLayershell.keyboardFocus: composing ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+  WlrLayershell.keyboardFocus: keyboardMode
   exclusionMode: ExclusionMode.Normal
   exclusiveZone: 0
 

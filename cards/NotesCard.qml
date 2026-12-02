@@ -4,7 +4,7 @@ import qs.Ui
 import "../model/Notes.js" as Notes
 
 // Sticky notes: free text on the desktop, one Markdown file per note in the
-// plugin's own notes folder, one shown at a time with arrows to the others.
+// plugin's own notes folder. The card lists them; a press opens one.
 //
 // Read-only until the pencil is pressed. Writing needs the keyboard, which the
 // desktop layer only takes while something asks for it, so editing is asked
@@ -21,41 +21,57 @@ Card {
   signal composingChanged(bool active)
 
   property bool editing: false
+  // A note is open; otherwise the list is shown.
+  property bool opened: false
   // Deleting takes a second press within a few seconds; the first only arms it.
   property bool armed: false
   readonly property string body: notes ? notes.text : ""
   readonly property int count: notes ? notes.names.length : 0
   readonly property bool hasNote: !!notes && notes.current !== ""
+  readonly property bool listing: !opened && !editing && count > 0
+  onCountChanged: if (count === 0) opened = false
 
   function startEditing() {
-    editor.hadFocus = false
-    editor.text = root.body
+    noteEditor.begin(root.body)
+    root.opened = true
     root.editing = true
   }
   readonly property real lineHeight: Math.ceil(Style.font.bodySmall * 1.45)
 
   onEditingChanged: {
     root.composingChanged(editing)
-    if (editing) Qt.callLater(function () { editor.forceActiveFocus() })
-    else if (notes) notes.saveNow()
+    if (!editing && notes) notes.saveNow()
   }
   Component.onDestruction: if (editing) root.composingChanged(false)
 
   title: "Notes"
   glyph: "󰎚"
-  meta: notes && notes.oversized ? "file too large to edit"
-    : count === 0 ? "no notes"
-    : (notes.index + 1) + " of " + count + (Notes.title(body) !== "" ? " · " + Notes.title(body) : "")
+  meta: opened && notes && notes.oversized ? "file too large to edit"
+    : opened ? (Notes.title(body) || "untitled")
+    : count === 0 ? "no notes" : count + (count === 1 ? " note" : " notes")
+
+  NoteList {
+    width: parent.width
+    visible: root.listing
+    entries: root.notes ? root.notes.entries : []
+    maxRows: root.maxLines
+    foreground: root.foreground
+    dim: root.dim
+    fontFamily: root.fontFamily
+    onPicked: function (name) {
+      root.notes.show(name)
+      root.opened = true
+    }
+  }
 
   Text {
     textFormat: Text.PlainText
     width: parent.width
-    visible: !root.editing
+    visible: !root.editing && (root.opened || root.count === 0)
     // Whatever is in the file is shown as text and only as text.
-    text: root.body !== "" ? root.body
-      : root.hasNote ? "Empty. Press the pencil to write."
+    text: root.opened ? (root.body !== "" ? root.body : "Empty. Press the pencil to write.")
       : "No notes yet. Press + to start one. Each is saved as a .md file in the folder the folder button opens."
-    color: root.body !== "" ? root.foreground : root.dim
+    color: root.opened && root.body !== "" ? root.foreground : root.dim
     font.family: root.fontFamily
     font.pixelSize: Style.font.bodySmall
     lineHeight: root.lineHeight
@@ -65,57 +81,16 @@ Card {
     elide: Text.ElideRight
   }
 
-  Rectangle {
+  NoteEditor {
+    id: noteEditor
     width: parent.width
-    height: root.maxLines * root.lineHeight + 2 * Style.spacing.sm
-    visible: root.editing
-    radius: Style.cornerRadius
-    color: Util.alpha(Color.popups.text, 0.05)
-    border.color: Util.alpha(Color.accent, 0.6)
-    border.width: Math.max(1, Style.space(1))
-
-    Flickable {
-      id: scroller
-      anchors.fill: parent
-      anchors.margins: Style.spacing.sm
-      contentWidth: width
-      contentHeight: editor.implicitHeight
-      clip: true
-      boundsBehavior: Flickable.StopAtBounds
-
-      TextEdit {
-        id: editor
-        width: scroller.width
-        textFormat: TextEdit.PlainText
-        wrapMode: TextEdit.Wrap
-        color: root.foreground
-        selectionColor: Util.alpha(Color.accent, 0.4)
-        font.family: root.fontFamily
-        font.pixelSize: Style.font.bodySmall
-        // Filled when editing starts, and pushed back to the service as it
-        // changes; the service saves after a pause.
-        onTextChanged: if (root.editing && root.notes) root.notes.setText(text)
-        onCursorRectangleChanged: {
-          if (cursorRectangle.y < scroller.contentY) scroller.contentY = cursorRectangle.y
-          else if (cursorRectangle.y + cursorRectangle.height > scroller.contentY + scroller.height)
-            scroller.contentY = cursorRectangle.y + cursorRectangle.height - scroller.height
-        }
-        Keys.onEscapePressed: root.editing = false
-        // Clicking away is "done", once the editor has actually held focus: the
-        // desktop layer is given the keyboard a moment after it asks.
-        property bool hadFocus: false
-        onActiveFocusChanged: {
-          if (activeFocus) hadFocus = true
-          else if (hadFocus) focusWatch.restart()
-        }
-      }
-    }
-
-    Timer {
-      id: focusWatch
-      interval: 150
-      onTriggered: if (root.editing && editor.hadFocus && !editor.activeFocus) root.editing = false
-    }
+    editing: root.editing
+    maxLines: root.maxLines
+    lineHeight: root.lineHeight
+    foreground: root.foreground
+    fontFamily: root.fontFamily
+    onEdited: function (text) { if (root.notes) root.notes.setText(text) }
+    onFinished: root.editing = false
   }
 
   Row {
@@ -127,16 +102,21 @@ Card {
     Timer { id: disarm; interval: 3000; onTriggered: root.armed = false }
 
     PanelActionButton {
-      visible: !root.editing && root.count > 1
-      iconText: "󰅁"
-      tooltipText: "Newer note"
+      visible: root.opened && !root.editing
+      iconText: "󰁍"
+      tooltipText: "All notes"
       foreground: root.foreground
-      onClicked: { root.armed = false; root.notes.step(-1) }
+      bordered: true
+      onClicked: {
+        root.armed = false
+        root.notes.release()
+        root.opened = false
+      }
     }
 
     PanelActionButton {
       // A file too large to edit can still be opened from its folder.
-      visible: root.hasNote && !root.notes.oversized
+      visible: root.opened && root.hasNote && root.notes.loaded && !root.notes.oversized
       iconText: root.editing ? "󰄬" : "󰏫"
       tooltipText: root.editing ? "Done" : "Edit this note"
       foreground: root.foreground
@@ -158,7 +138,7 @@ Card {
     }
 
     PanelActionButton {
-      visible: !root.editing
+      visible: !root.editing && !root.opened
       iconText: "󰉋"
       tooltipText: "Open the folder: " + root.notes.shownDir
       foreground: root.foreground
@@ -167,7 +147,7 @@ Card {
     }
 
     PanelActionButton {
-      visible: !root.editing && root.hasNote
+      visible: root.opened && !root.editing && root.hasNote
       iconText: "󰩺"
       tooltipText: root.armed ? "Press again to move it to the Trash" : "Delete this note"
       foreground: root.armed ? Color.urgent : root.foreground
@@ -176,15 +156,8 @@ Card {
         if (!root.armed) { root.armed = true; disarm.restart(); return }
         root.armed = false
         root.notes.removeCurrent()
+        root.opened = false
       }
-    }
-
-    PanelActionButton {
-      visible: !root.editing && root.count > 1
-      iconText: "󰅂"
-      tooltipText: "Older note"
-      foreground: root.foreground
-      onClicked: { root.armed = false; root.notes.step(1) }
     }
   }
 }

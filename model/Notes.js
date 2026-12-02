@@ -63,15 +63,31 @@ function newName(date, taken) {
   return name
 }
 
-// The folder's listing, one name per line, as the notes to show: valid names
-// only, each once, newest first (the names carry their date), and bounded.
+// The helper's listing as the notes to show: one "<name>\t<seconds>\t<first
+// line>" per line, kept only with a valid name, each name once, most recently
+// changed first, and bounded. Each entry is { name, modified, title }.
 function parseListing(text) {
-  var seen = {}
-  return String(text || "").split("\n").filter(function (name) {
-    if (!isName(name) || seen["n:" + name]) return false
+  var seen = {}, out = []
+  String(text || "").split("\n").forEach(function (line) {
+    var parts = line.split("\t")
+    var name = parts[0]
+    if (!isName(name) || seen["n:" + name]) return
     seen["n:" + name] = true
-    return true
-  }).sort().reverse().slice(0, MAX_NOTES)
+    var stamp = /^\d{1,12}$/.test(parts[1] || "") ? +parts[1] * 1000 : 0
+    out.push({ name: name, modified: stamp, title: title(parts.slice(2).join(" ")).slice(0, 80) })
+  })
+  return out.sort(function (a, b) { return b.modified - a.modified }).slice(0, MAX_NOTES)
+}
+
+// When a note was last changed, briefly: "14:30" today, "Yesterday", "2 Dec".
+function when(ms, now) {
+  if (!(ms > 0)) return ""
+  var d = new Date(ms), n = new Date(now > 0 ? now : Date.now())
+  var day = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime()
+  if (ms >= day) return pad(d.getHours()) + ":" + pad(d.getMinutes())
+  if (ms >= day - 86400000) return "Yesterday"
+  return d.getDate() + " " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getMonth()]
+    + (d.getFullYear() !== n.getFullYear() ? " " + d.getFullYear() : "")
 }
 
 // What a note is called on the card: its first line, without Markdown's #.
@@ -83,6 +99,6 @@ if (typeof module !== "undefined") {
   module.exports = {
     MAX_CHARS: MAX_CHARS, MAX_FILE: MAX_FILE, clean: clean, lines: lines,
     firstLine: firstLine, append: append, MAX_NOTES: MAX_NOTES, isName: isName,
-    newName: newName, parseListing: parseListing, title: title
+    newName: newName, parseListing: parseListing, title: title, when: when
   }
 }

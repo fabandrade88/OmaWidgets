@@ -23,7 +23,9 @@ Item {
   // be read as an option.
   readonly property bool usable: notesDir.charAt(0) === "/"
 
-  property var names: []
+  // { name, modified, title } for each note, most recently changed first.
+  property var entries: []
+  readonly property var names: entries.map(function (e) { return e.name })
   property string current: ""
   readonly property int index: names.indexOf(current)
   readonly property string currentPath: current === "" ? "" : notesDir + "/" + current
@@ -61,6 +63,8 @@ Item {
     if (!loaded || oversized || current === "" || (fresh && text === "")) return
     writer.setText(text)
     fresh = false
+    // The list shows each note's first line and when it changed.
+    relist()
   }
 
   function show(name) {
@@ -68,7 +72,7 @@ Item {
     // A new note left without a word is not kept.
     if (fresh && text === "" && name !== current) {
       var gone = current
-      names = names.filter(function (n) { return n !== gone })
+      entries = entries.filter(function (e) { return e.name !== gone })
     }
     if (name === current) {
       if (name === "") loaded = true
@@ -80,16 +84,11 @@ Item {
     current = name
   }
 
-  // Older and newer notes, round and round.
-  function step(delta) {
-    if (names.length < 2) return
-    show(names[(Math.max(0, index) + delta + names.length) % names.length])
-  }
-
   function newNote(body) {
-    saveNow()
+    // Through show, so an untouched new note before this one is let go.
+    show("")
     var name = Notes.newName(new Date(), names)
-    names = [name].concat(names).slice(0, Notes.MAX_NOTES)
+    entries = [{ name: name, modified: Date.now(), title: "" }].concat(entries).slice(0, Notes.MAX_NOTES)
     current = name
     text = Notes.clean(body || "")
     fresh = true
@@ -97,13 +96,21 @@ Item {
     if (text !== "") saveNow()
   }
 
+  // Back to the list: a new note left without a word is not kept, anything
+  // else stays the one `appendNote` adds to.
+  function release() {
+    if (fresh && text === "") show("")
+    else saveNow()
+  }
+
   // To the desktop's Trash rather than gone, so a slip can be undone.
   function removeCurrent() {
     if (current === "" || !usable) return
     saveLater.stop()
     var at = index, path = currentPath, written = !fresh
-    var rest = names.filter(function (n) { return n !== root.current })
-    names = rest
+    var gone = current
+    entries = entries.filter(function (e) { return e.name !== gone })
+    var rest = names
     fresh = false
     loaded = false
     current = ""
@@ -114,13 +121,9 @@ Item {
     show(rest.length > 0 ? rest[Math.min(at, rest.length - 1)] : "")
   }
 
-  function relist() {
-    if (usable && !lister.running) lister.running = true
-  }
+  function relist() { if (usable && !lister.running) lister.running = true }
 
-  function openFolder() {
-    if (usable) Quickshell.execDetached(["xdg-open", notesDir])
-  }
+  function openFolder() { if (usable) Quickshell.execDetached(["xdg-open", notesDir]) }
 
   onActiveChanged: if (active) relist()
 
@@ -144,12 +147,12 @@ Item {
     onExited: root.relist()
   }
 
-  // The folder's .md files, by name only: regular files (find does not follow
-  // links), one level, under a timeout and a count.
+  // The folder's notes with their first lines, from a bounded helper: regular
+  // files only, one level, under timeouts and a count.
   Process {
     id: lister
-    command: ["bash", "-c", "timeout 3 find \"$1\" -maxdepth 1 -type f -name '*.md' -printf '%f\\n' | head -n 1000",
-      "omawidgets-notes", root.notesDir]
+    command: ["bash", "--", decodeURIComponent(String(Qt.resolvedUrl("../scripts/omawidgets-notes")).substring(7)),
+      root.notesDir]
     stdout: StdioCollector {
       onStreamFinished: {
         var found = Notes.parseListing(text)
@@ -159,9 +162,11 @@ Item {
           migrator.running = true
           return
         }
-        if (root.fresh && found.indexOf(root.current) === -1) found = [root.current].concat(found)
-        root.names = found
-        if (found.indexOf(root.current) === -1) root.show(found.length > 0 ? found[0] : "")
+        var names = found.map(function (e) { return e.name })
+        if (root.fresh && names.indexOf(root.current) === -1)
+          found = [{ name: root.current, modified: Date.now(), title: "" }].concat(found)
+        root.entries = found
+        if (root.names.indexOf(root.current) === -1) root.show(found.length > 0 ? found[0].name : "")
       }
     }
   }

@@ -18,15 +18,29 @@ t.eq(Notes.newName(d, ["note-20261202-090507.md", "note-20261202-090507-2.md"]),
   "note-20261202-090507-3.md", "and again")
 t.ok(Notes.isName(Notes.newName(new Date(NaN), [])), "a bad date still gives a good name")
 
-t.deep(Notes.parseListing("note-20261201-100000.md\nnote-20261202-100000.md\nbad name?.md\n.x.md\n\n"),
-  ["note-20261202-100000.md", "note-20261201-100000.md"], "newest first, bad names left out")
-t.deep(Notes.parseListing("a.md\na.md\nb.md"), ["b.md", "a.md"], "each once")
+function names(list) { return list.map(function (e) { return e.name }) }
+var listing = Notes.parseListing("old.md\t1000\tfirst\nnew.md\t2000\t# Shopping\nbad name?.md\t3000\tx\n.x.md\t1\t\n\n")
+t.deep(names(listing), ["new.md", "old.md"], "most recent first, bad names left out")
+t.eq(listing[0].title, "Shopping", "titled by the first line, without #")
+t.eq(listing[0].modified, 2000000, "seconds become milliseconds")
+t.deep(names(Notes.parseListing("a.md\t5\tx\na.md\t9\ty\nb.md\t1\tz")), ["a.md", "b.md"], "each once")
+t.eq(Notes.parseListing("a.md\tsoon\tx")[0].modified, 0, "a bad time is no time")
+t.eq(Notes.parseListing("a.md\t1\t\u202eevil\u0007 " + "y".repeat(300))[0].title.length, 80, "title cleaned and bounded")
+t.eq(Notes.parseListing("a.md\t1\t\u202eevil")[0].title, "evil", "bidi dropped")
+t.eq(Notes.parseListing("a.md\t1\tone\ttwo")[0].title, "one two", "a stray tab")
 var many = []
-for (var i = 0; i < 500; i++) many.push("n" + i + ".md")
+for (var i = 0; i < 500; i++) many.push("n" + i + ".md\t" + i + "\tx")
 t.eq(Notes.parseListing(many.join("\n")).length, Notes.MAX_NOTES, "bounded")
-t.deep(Notes.parseListing("toString.md\n__proto__.md\nconstructor.md"),
+t.deep(names(Notes.parseListing("toString.md\t2\t\n__proto__.md\t3\t\nconstructor.md\t1\t")),
   ["toString.md", "constructor.md"], "names that are also object keys; _ cannot start one")
 t.deep(Notes.parseListing(null), [], "nothing")
+
+var now = new Date(2026, 11, 2, 15, 0).getTime()
+t.eq(Notes.when(new Date(2026, 11, 2, 9, 5).getTime(), now), "09:05", "today: the time")
+t.eq(Notes.when(new Date(2026, 11, 1, 23, 0).getTime(), now), "Yesterday", "yesterday")
+t.eq(Notes.when(new Date(2026, 10, 20).getTime(), now), "20 Nov", "this year")
+t.eq(Notes.when(new Date(2025, 0, 3).getTime(), now), "3 Jan 2025", "another year")
+t.eq(Notes.when(0, now), "", "unknown")
 
 t.eq(Notes.title("# Shopping\n- milk"), "Shopping", "a Markdown heading")
 t.eq(Notes.title("\n\n  ## Plan  \nmore"), "Plan", "after blank lines")

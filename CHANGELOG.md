@@ -24,9 +24,10 @@ numbers are the ones in `manifest.json`.
   The files are read by a new helper, `scripts/omawidgets-calendar`, under hard
   ceilings: four levels deep, regular files only, 512 KB a file, 4,000 files,
   4 MB and ten seconds in all. IPC verb `nextEvent`.
-- **Notes card**, off by default: sticky notes on the desktop, one shown at a
-  time with arrows to the others, a button for a new one, one that opens their
-  folder, and one that moves the note shown to the Trash. Read-only until the
+- **Notes card**, off by default: sticky notes on the desktop, listed by first
+  line and the time each last changed, one opened with a press; a button for a
+  new one, one that opens their folder, and one that moves the note open to
+  the Trash. Read-only until the
   pencil is pressed, which asks for the keyboard the way adding a to-do does;
   the check, Escape or a click elsewhere gives it back. Each note is a Markdown
   file in `$XDG_STATE_HOME/omawidgets/notes/`, saved a moment after typing
@@ -85,6 +86,11 @@ numbers are the ones in `manifest.json`.
 
 ### Fixed
 
+- Typing into a card on the desktop — adding a to-do, now also a note or a
+  card's options — works on the first press. The desktop layer asked for the
+  keyboard on demand, which the compositor only grants on the next click, so
+  the first keys went nowhere until the field was clicked again; it now holds
+  the keyboard for a moment to take it, then goes back to on demand.
 - The Power profile card now follows a profile chosen somewhere else, such as
   the battery menu in the Omarchy bar. It used to re-read the profile only at
   startup, on an AC change and after its own write, so a change made elsewhere

@@ -50,6 +50,18 @@ Item {
   function compose(active) { composers = Math.max(0, composers + (active ? 1 : -1)) }
   // Hidden cards are typed into by nobody.
   onShowCardsChanged: if (!showCards) composers = 0
+  // OnDemand only hands the keyboard over on the next click, and the click
+  // that asked for it has already happened, so the first keys went nowhere.
+  // The layer holds it exclusively for a moment to take it, then goes back to
+  // OnDemand, which keeps it until a click lands elsewhere.
+  property bool grabbing: false
+  onComposingChanged: {
+    grabbing = composing
+    if (composing) grabEnd.restart()
+  }
+  Timer { id: grabEnd; interval: 250; onTriggered: root.grabbing = false }
+  readonly property int keyboardMode: !composing ? WlrKeyboardFocus.None
+    : grabbing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
 
   readonly property var placement: Layout.anchorsFor(config.position)
   readonly property bool grid: Layout.usesGrid(config)
@@ -88,8 +100,7 @@ Item {
       WlrLayershell.layer: WlrLayer.Bottom
       // The cards are clickable but never take the keyboard: a desktop widget
       // that stole focus from the focused window would be a bug, not a feature.
-      WlrLayershell.keyboardFocus: root.composing
-        ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+      WlrLayershell.keyboardFocus: root.keyboardMode
       // Reserve no space of our own, but respect everyone else's.
       //
       // ExclusionMode.Ignore sets a layer-shell exclusive zone of -1, which asks
@@ -159,7 +170,7 @@ Item {
       config: root.config
       showCards: root.showCards
       selectedId: root.selectedId
-      composing: root.composing
+      keyboardMode: root.keyboardMode
       onSelectRequested: function (id) { root.selectRequested(id) }
       onTilesRequested: function (tiles, sizes) { root.tilesRequested(tiles, sizes) }
       onHideRequested: function (id) { root.hideRequested(id) }

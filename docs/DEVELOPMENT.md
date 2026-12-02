@@ -112,6 +112,7 @@ scripts/omawidgets-probe-gpu  the GPU half of it, sourced rather than run
 scripts/omawidgets-calendar   lists and reads .ics files under hard ceilings
 scripts/omawidgets-zones      each IANA zone's UTC offset from tzdata, names checked twice
 scripts/omawidgets-photos     lists one folder's pictures, bounded, one clean path a line
+scripts/omawidgets-notes      lists the notes folder: name, time and first line, bounded
 scripts/omawidgets-dev-sync
 ```
 

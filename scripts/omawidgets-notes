@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+#
+# Lists the notes card's notes, for the list on the card: one line per note,
+# "<name>\t<modified, seconds>\t<first line>", most recently changed first.
+#
+# Usage: omawidgets-notes <folder>
+#
+# The folder must be absolute and free of newlines and `..`. Only regular
+# files directly inside it are looked at (find does not follow links), only
+# names made of letters, digits, spaces, dots, dashes and underscores ending in
+# .md, at most a hundred of them. Of each, only the first 2 KB is read, under a
+# one-second timeout, to find its first line with something on it; that line
+# is cut to 200 bytes and its tabs turned into spaces. The caller cleans it
+# again before showing it, as text and only as text.
+set -uo pipefail
+
+PATH=/usr/bin:/bin
+export PATH
+LC_ALL=C
+export LC_ALL
+
+(( $# == 1 )) || exit 2
+folder=$1
+[[ $folder == /* && $folder != *$'\n'* && $folder != *..* ]] || exit 2
+[[ -d $folder ]] || exit 0
+
+name_shape='^[A-Za-z0-9][A-Za-z0-9 ._-]{0,80}\.md$'
+
+timeout 3 find "$folder" -mindepth 1 -maxdepth 1 -type f -name '*.md' -printf '%T@\t%f\n' 2>/dev/null \
+  | head -n 1000 | sort -rn | while IFS=$'\t' read -r stamp name; do
+      [[ $name =~ $name_shape && $name != *..* ]] || continue
+      first=$(timeout 1 head -c 2048 -- "$folder/$name" 2>/dev/null \
+        | grep -a -m1 -v '^[[:space:]]*$' | head -c 200 | tr '\t\r' '  ')
+      printf '%s\t%s\t%s\n' "$name" "${stamp%%.*}" "$first"
+    done | head -n 100
+exit 0
