@@ -56,7 +56,8 @@ Card {
 
   title: "Notes"
   glyph: "󰎚"
-  meta: opened && notes && notes.oversized ? "file too large to edit"
+  meta: opened && notes && notes.saveFailed ? "could not save, kept here"
+    : opened && notes && notes.oversized ? "file too large to edit"
     : opened ? (Notes.title(body) || "untitled")
     : count === 0 ? "no notes" : count + (count === 1 ? " note" : " notes")
 

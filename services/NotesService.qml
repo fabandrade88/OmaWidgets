@@ -11,8 +11,7 @@ import "../model/Notes.js" as Notes
 Item {
   id: root
 
-  // The card is on screen: look now and then for notes added from outside.
-  property bool active: false
+  property bool active: false // the card is on screen: look for notes added outside
 
   readonly property string stateHome: Quickshell.env("XDG_STATE_HOME")
     || (Quickshell.env("HOME") + "/.local/state")
@@ -27,26 +26,16 @@ Item {
   property string current: ""
   readonly property int index: names.indexOf(current)
   readonly property string currentPath: current === "" ? "" : notesDir + "/" + current
-  // A note made here and not written yet: it has no file until it has words.
-  property bool fresh: false
+  property bool fresh: false // made here, no file until it has words
   property string text: ""
   property bool loaded: false
-  // Typed and not yet saved. Nothing else is ever written.
-  property bool dirty: false
-  // A note longer than the card edits is shown and never written over, like
-  // one too large to read: saving it would cut it short.
+  property bool dirty: false // typed and not yet saved; nothing else is written
+  // Longer than the card edits: shown, never written over, which would cut it.
   property bool tooLong: false
   readonly property bool oversized: current !== "" && (noteFile.oversized || tooLong)
-  // The card has the note open for typing; `appendNote` waits for it.
-  property bool editing: false
-  // Bumped by every save that lands (see NotesFolder.generation).
-  property int writes: 0
-
-  // The folder, as the user would write it, for the card's tooltip.
-  readonly property string shownDir: {
-    var home = Quickshell.env("HOME") || ""
-    return home !== "" && notesDir.indexOf(home + "/") === 0 ? "~" + notesDir.substring(home.length) : notesDir
-  }
+  property bool editing: false // the card is typing into it; `appendNote` waits
+  property int writes: 0 // bumped by every save that lands (NotesFolder.generation)
+  readonly property string shownDir: folder.shownDir
 
   // What the editor typed into `forName`: dropped if another note has been
   // opened since, so words can only ever land in the note they were typed in.
@@ -89,13 +78,19 @@ Item {
       if (name === "") loaded = true
       return
     }
-    loaded = name === ""
-    text = ""
+    // A note whose save has not landed yet says what that save says, not
+    // what the file it is replacing still does.
+    var waiting = name === "" ? null : saver.pending(name)
+    loaded = name === "" || waiting !== null
+    holdRead = waiting !== null
+    text = waiting !== null ? waiting : ""
     fresh = false
     dirty = false
     tooLong = false
     current = name
   }
+  property bool holdRead: false
+  property bool saveFailed: false // kept typed, to try again
 
   function newNote(body) {
     // Through show, so an untouched new note before this one is let go.
@@ -121,25 +116,20 @@ Item {
   function removeCurrent() {
     if (current === "" || !usable) return
     saveLater.stop()
-    var at = index, path = currentPath, written = !fresh || saver.writing(current)
+    var at = index, path = currentPath
     var gone = current
-    saver.drop(gone)
+    // A file there now is trashed now; one still being written, when it lands.
+    if (saver.cancel(gone, !fresh) === "trash") folder.trash(path)
     entries = entries.filter(function (e) { return e.name !== gone })
     var rest = names
     fresh = false
     loaded = false
     current = ""
-    // After a save of it still being written, or that save would bring it back.
-    if (written && saver.writing(gone)) trashAfter = path
-    else if (written) folder.trash(path)
     show(rest.length > 0 ? rest[Math.min(at, rest.length - 1)] : "")
   }
 
-  property string trashAfter: ""
-
   function relist() { folder.relist() }
   function openFolder() { folder.open() }
-
   onActiveChanged: if (active) relist()
 
   Timer { id: saveLater; interval: 800; onTriggered: root.saveNow() }
@@ -150,16 +140,26 @@ Item {
     folder: root.notesDir
     onSaved: function (name) {
       root.writes++
-      if (root.trashAfter === root.notesDir + "/" + name) { folder.trash(root.trashAfter); root.trashAfter = "" }
+      if (name === root.current) { root.holdRead = false; root.saveFailed = false }
       // The list shows each note's first line and when it changed.
       root.relist()
     }
-    // Another file already has the new note's name: it takes the next one.
-    onTaken: function (name, text) {
+    onFailed: function (name, code, isNew) {
+      if (name !== root.current) return
+      root.holdRead = false
+      root.saveFailed = true
+      root.dirty = true
+      root.fresh = isNew
+    }
+    onCancelledWrote: function (name) { folder.trash(root.notesDir + "/" + name) }
+    // Another file already has the new note's name: it takes the next one,
+    // ten times at most.
+    onTaken: function (name, text, tries) {
+      if (tries >= 10) { failed(name, 3, true); return }
       var next = Notes.newName(new Date(), root.names.concat([name]))
       root.entries = root.entries.map(function (e) { return e.name === name ? { name: next, modified: e.modified, title: e.title } : e })
       if (root.current === name) root.current = next
-      save(next, text, true)
+      save(next, text, true, tries)
     }
   }
 
@@ -186,12 +186,14 @@ Item {
     // Edits made here are newer than the file until they are saved, so a read
     // that lands mid-typing does not take the words back.
     onTextLoaded: function (body) {
-      if (root.current === "") return
+      if (root.current === "" || root.holdRead) return
       root.tooLong = body.length > Notes.MAX_CHARS
       if (!root.dirty) root.text = Notes.clean(body)
       root.loaded = true
     }
-    onMissing: root.loaded = true
+    // Only a note made here may start from nothing: a listed one that cannot
+    // be read is not shown as empty, or saving it would replace it.
+    onMissing: if (root.fresh || root.holdRead) root.loaded = true
   }
 
   Component.onDestruction: if (saveLater.running) saveNow()

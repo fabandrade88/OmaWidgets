@@ -278,7 +278,13 @@ and only into the note it was typed in: if another note is opened under the
 editor, editing stops. A note longer than 20,000 characters, or over 64 KB, is
 shown and never written over, since saving would cut it short. `appendNote`
 and `newNote` wait while a note is being typed into, and `newNote` refuses once
-a hundred notes are listed.
+a hundred notes are listed. A note deleted while it is being saved is sent to
+the Trash once that save lands, so it cannot come back; a save that fails is
+kept on the card, said so, and tried again, never retried in a loop. Saved
+notes are mode 0600, and a save replaces the file, so a hard link to a note
+does not follow its edits. Saving writes the note as the card holds it, with
+the same cleaning as reading: carriage returns, control and invisible
+characters are dropped.
 
 **A card's options are written by the bar widget, not by the card.** Calendar,
 Clock, Weather, Photos and Shortcuts can show their options on the card itself.

@@ -73,6 +73,12 @@ printf 'x' | bash "$script" --save "$s" ../escape.md new
 check "refuses a path in the name" "$?" "2"
 printf 'x' | bash "$script" --save "$s" new.md overwrite
 check "refuses an unknown mode" "$?" "2"
+if command -v gcc >/dev/null; then
+  printf '#include <errno.h>\nint link(const char *a, const char *b) { errno = EPERM; return -1; }\nint linkat(int a, const char *b, int c, const char *d, int e) { errno = EPERM; return -1; }\n' >"$work/nolink.c"
+  gcc -shared -fPIC -o "$work/nolink.so" "$work/nolink.c"
+  printf 'x' | LD_PRELOAD="$work/nolink.so" bash "$script" --save "$s" nolink.md new
+  check "a folder without hard links is a failure, not a taken name" "$?" "5"
+fi
 check "leaves no temporary files" "$(find "$s" -name '.saving.*' | wc -l)" "0"
 
 # A notes folder that is itself a link is followed.

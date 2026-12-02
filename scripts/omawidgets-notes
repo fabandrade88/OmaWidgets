@@ -47,7 +47,9 @@ if [[ ${1-} == --save ]]; then
   head -c 65537 >"$tmp" || exit 5
   (( $(stat -c %s -- "$tmp") <= 65536 )) || exit 6
   if [[ $mode == new ]]; then
-    ln -T -- "$tmp" "$target" 2>/dev/null || exit 3
+    # Taken only if the name is really there now; a folder without hard links
+    # (vfat, some FUSE mounts) or a full disk is a failure to write instead.
+    ln -T -- "$tmp" "$target" 2>/dev/null || { [[ -e $target || -L $target ]] && exit 3; exit 5; }
   else
     mv -fT -- "$tmp" "$target" || exit 5
     trap - EXIT
@@ -59,6 +61,9 @@ fi
 folder=$1
 folder_ok "$folder" || exit 2
 [[ -d $folder ]] || exit 0
+
+# What a save cut short by the shell exiting left behind.
+timeout 2 find "$folder/" -mindepth 1 -maxdepth 1 -type f -name '.saving.*' -mmin +10 -delete 2>/dev/null
 
 # "$folder/" so a notes folder that is itself a link is followed, as a folder
 # the user chose; nothing inside it is.

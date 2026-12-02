@@ -20,6 +20,11 @@ Item {
   // A save is under way, so any listing now could be stale.
   property bool holding: false
   readonly property bool usable: folder.charAt(0) === "/"
+  // The folder, as the user would write it, for the card's tooltip.
+  readonly property string shownDir: {
+    var home = Quickshell.env("HOME") || ""
+    return home !== "" && folder.indexOf(home + "/") === 0 ? "~" + folder.substring(home.length) : folder
+  }
   property bool migrated: false
 
   signal listed(var entries)
