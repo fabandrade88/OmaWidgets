@@ -69,9 +69,10 @@ timeout 2 find "$folder/" -mindepth 1 -maxdepth 1 -type f -name '.saving.*' -mmi
 # the user chose; nothing inside it is.
 timeout 3 find "$folder/" -mindepth 1 -maxdepth 1 -type f -name '*.md' -printf '%T@\t%f\0' 2>/dev/null \
   | head -z -n 1000 | sort -z -rn | while IFS=$'\t' read -r -d '' stamp name; do
-      name_ok "$name" && [[ -f $folder/$name && ! -L $folder/$name ]] || continue
+      if ! name_ok "$name" || [[ ! -f $folder/$name || -L $folder/$name ]]; then continue; fi
       first=$(timeout 1 head -c 2048 -- "$folder/$name" 2>/dev/null \
         | grep -a -m1 -v '^[[:space:]]*$' | head -c 200 | tr '\t\r' '  ')
-      printf '%s\t%s\t%s\n' "$name" "${stamp%%.*}" "$first"
+      # Stops once the hundred are read, rather than writing into a closed pipe.
+      printf '%s\t%s\t%s\n' "$name" "${stamp%%.*}" "$first" 2>/dev/null || break
     done | head -n 100
 exit 0
