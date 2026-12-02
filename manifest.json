@@ -6,7 +6,7 @@
   "author": "Fabricio Oliveira de Andrade",
   "license": "MIT",
   "repository": "https://github.com/fabandrade88/OmaWidgets",
-  "description": "Desktop widget cards for Omarchy, in the spirit of the macOS desktop: CPU, memory and GPU load and temperature, now playing with transport controls, a to-do list with a Pomodoro timer, AirPods battery, battery status, and a one-click power profile switch. Optional cards add a calendar from local .ics files, notes, disks and network, a clock with world time zones, weather from Open-Meteo, a photo frame and Omarchy shortcuts. Drag them into place on a tile grid, or switch to compact rounded tiles. Themed entirely from the active Omarchy theme.",
+  "description": "Desktop widget cards for Omarchy, in the spirit of the macOS desktop: CPU, memory and GPU load and temperature, now playing with controls, to-dos with a Pomodoro timer, AirPods, battery and a one-click power profile switch. Optional cards add a calendar from local .ics files, notes, disks and network, world clocks, Open-Meteo weather, a photo frame and Omarchy shortcuts. Arrange them on a tile grid or as compact tiles, themed from the active Omarchy theme.",
   "kinds": [
     "service",
     "bar-widget",

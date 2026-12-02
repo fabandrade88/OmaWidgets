@@ -27,6 +27,16 @@ if command -v omarchy-plugin-validate >/dev/null 2>&1; then
 else
   jq -e . manifest.json >/dev/null && echo "ok   manifest — valid JSON (omarchy-plugin-validate not on PATH)"
 fi
+# The marketplace's own limits for community manifests, which the shell's
+# validator does not apply: 1.11.0's first description was 547 characters and
+# the verification bot refused it as "update-compatibility-invalid".
+if jq -e '(.id|length) <= 128 and (.name|length) <= 120 and (.version|length) <= 64
+    and (.author|length) <= 120 and (.description|length) <= 500 and (.license|length) <= 120' \
+    manifest.json >/dev/null; then
+  echo "ok   manifest — within the marketplace's field limits"
+else
+  echo "FAIL manifest — a field is over the marketplace's limits (description 500, name 120, …)"; status=1
+fi
 
 step "model"
 for test in tests/*.test.js; do
