@@ -115,10 +115,16 @@ Item {
 
   // The daemon announces every change, whoever made it. gdbus rather than
   // busctl monitor, which needs privileges on the system bus. It sits idle
-  // between changes, and is started again a little later if it ever exits.
+  // between changes, and is started again if it ever exits — after 5 s, then
+  // 30 s, then 5 min, then not at all: with no system bus to reach, gdbus
+  // exits at once, and a watcher that cannot watch must not spawn forever. One
+  // that ran for a minute before exiting starts the count again.
+  property int watchFailures: 0
+  property real watchStarted: 0
   Process {
     id: watchProcess
     running: true
+    onRunningChanged: if (running) root.watchStarted = Date.now()
     command: ["gdbus", "monitor", "--system", "--dest", "net.hadess.PowerProfiles",
       "--object-path", "/net/hadess/PowerProfiles"]
     stdout: SplitParser {
@@ -127,12 +133,17 @@ Item {
         if (name !== "") root.activeProfile = name
       }
     }
-    onExited: restartWatch.restart()
+    onExited: {
+      root.watchFailures = Date.now() - root.watchStarted > 60000 ? 1 : root.watchFailures + 1
+      if (root.watchFailures <= 3) {
+        restartWatch.interval = [5000, 30000, 300000][root.watchFailures - 1]
+        restartWatch.restart()
+      }
+    }
   }
 
   Timer {
     id: restartWatch
-    interval: 5000
     onTriggered: watchProcess.running = true
   }
 

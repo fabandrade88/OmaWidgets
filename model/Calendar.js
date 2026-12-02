@@ -1,4 +1,5 @@
 .import "DateTime.js" as DateTime
+.import "CalendarSets.js" as Sets
 
 // What is coming up: the events Ical.js read, repeats expanded, in order, and
 // said the way the calendar card shows them.
@@ -71,6 +72,7 @@ function skipTo(ev, from) {
 // thousand rules costs no more than one long one.
 function occurrences(ev, from, to, limit, budget) {
   var r = ev.rule, length = ev.end - ev.start, out = []
+  var skip = ev.skip || Sets.timeSet(ev.exdates || [])
   var start = skipTo(ev, from - length) || { n: 0, seen: 0 }
   var n = start.n, seen = start.seen
   if (r.count > 0 && seen >= r.count) return out
@@ -83,7 +85,7 @@ function occurrences(ev, from, to, limit, budget) {
       if (r.until > 0 && at > r.until) return out
       if (r.count > 0 && ++seen > r.count) return out
       if (at >= to) return out
-      if (at + length > from && ev.exdates.indexOf(at) === -1) {
+      if (at + length > from && !skip["t:" + at] && !(ev.moved && ev.moved["t:" + at])) {
         out.push({ title: ev.title, location: ev.location, start: at, end: at + length, allDay: ev.allDay })
         if (out.length >= limit) return out
       }
@@ -100,24 +102,16 @@ function agenda(events, now, days, limit) {
   var today = new Date(now)
   var to = new Date(today.getFullYear(), today.getMonth(), today.getDate() + Math.max(1, days)).getTime()
   var budget = { left: MAX_TOTAL_STEPS }
-  // An edited occurrence is its own event, with a RECURRENCE-ID naming the one
-  // it replaces, so that one is taken out of the series. Keyed with a prefix:
-  // a UID is text from the file, and "__proto__" or "toString" is a valid one.
-  var moved = {}
-  for (var i = 0; i < list.length; i++) {
-    if (list[i].recurrenceId > 0 && list[i].uid !== "") {
-      var key = "u:" + list[i].uid
-      if (!Object.prototype.hasOwnProperty.call(moved, key)) moved[key] = []
-      moved[key].push(list[i].recurrenceId)
-    }
-  }
+  var moved = Sets.overrides(list, now - Sets.YEAR, to)
   var out = []
   for (var j = 0; j < list.length; j++) {
     var ev = list[j]
     if (ev.rule && ev.recurrenceId === 0) {
-      var own = Object.prototype.hasOwnProperty.call(moved, "u:" + ev.uid) ? moved["u:" + ev.uid] : []
+      // Looked up, never copied: a thousand series sharing one UID share one
+      // set of overrides rather than each carrying its own copy.
+      var own = moved["u:" + ev.uid] ? moved["u:" + ev.uid].times : null
       var series = { title: ev.title, location: ev.location, start: ev.start, end: ev.end, allDay: ev.allDay,
-        rule: ev.rule, exdates: ev.exdates.concat(own) }
+        rule: ev.rule, skip: Sets.timeSet(ev.exdates), moved: own }
       var found = occurrences(series, now, to, max, budget)
       for (var k = 0; k < found.length; k++) out.push(found[k])
     } else if (ev.end > now && ev.start < to) {

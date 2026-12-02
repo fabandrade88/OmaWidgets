@@ -414,8 +414,8 @@ Where is up to `weatherLocation`, which takes one of three things:
   `Springfield, US`. The code is optional: `Porto` alone works, but picks the
   best-known place of that name, so a name shared by several cities needs it.
   It is looked up once with Open-Meteo's geocoding, and the card's title shows
-  the place found, with its country. It is looked up again
-  only when you change it.
+  the place found, with its country. The answer is kept in memory, so the
+  name is looked up again after the shell restarts or when you change it.
 - **A latitude and longitude**, such as `52.52,13.41`, used as they are.
 
 The forecast comes from [Open-Meteo](https://open-meteo.com), which needs no

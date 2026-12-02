@@ -86,6 +86,9 @@ numbers are the ones in `manifest.json`.
 
 ### Fixed
 
+- Following a power profile changed elsewhere no longer restarts its watcher
+  every five seconds forever when the system bus cannot be reached: it backs
+  off to 30 seconds and 5 minutes, then stops.
 - Typing into a card on the desktop — adding a to-do, now also a note or a
   card's options — works on the first press. The desktop layer asked for the
   keyboard on demand, which the compositor only grants on the next click, so

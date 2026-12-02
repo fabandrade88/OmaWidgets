@@ -140,7 +140,7 @@ Card {
     PanelActionButton {
       visible: !root.editing && !root.opened
       iconText: "󰉋"
-      tooltipText: "Open the folder: " + root.notes.shownDir
+      tooltipText: "Open the folder: " + (root.notes ? root.notes.shownDir : "")
       foreground: root.foreground
       bordered: true
       onClicked: root.notes.openFolder()

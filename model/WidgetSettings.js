@@ -17,8 +17,9 @@ var DEFAULTS = {
   // seconds show, which costs a redraw a second while the card is up.
   clockZones: [],
   clockSeconds: false,
-  // Weather: "latitude,longitude", typed by the user and never guessed. Empty
-  // means the card asks nothing of anyone. The place name is only a label.
+  // Weather: "latitude,longitude" or a city name. Empty means the city of the
+  // system's time zone, read on this machine; never guessed from the IP
+  // address. The place name is only a label.
   weatherLocation: "",
   weatherPlace: "",
   weatherUnits: "metric",

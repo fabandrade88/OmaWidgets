@@ -67,4 +67,14 @@ t.eq(Weather.urlAt({ lat: 47.38, lon: 8.53 }, "metric"), Weather.url("47.38, 8.5
 t.eq(Weather.urlAt(null, "metric"), "", "nowhere, no URL")
 t.eq(Weather.urlAt({ lat: "1", lon: 2 }, "metric"), "", "only numbers")
 
+// --- a name cut inside an emoji ---------------------------------------------
+
+var cut = Settings.normalize({ weatherLocation: "a".repeat(59) + "\ud83d\ude00" }).weatherLocation
+t.ok(!/[\ud800-\udfff]/.test(cut.replace(/[\ud800-\udbff][\udc00-\udfff]/g, "")), "no half an emoji is stored")
+t.ok(Place.geocodeUrl(cut).indexOf(Place.GEOCODE) === 0, "and it can still be asked about")
+t.eq(Place.cleanName("ab\ud83d"), "ab", "a lone high half")
+t.eq(Place.cleanName("\ude00ab"), "ab", "a lone low half")
+t.eq(Place.cleanName("ab\ud83d\ude00"), "ab\ud83d\ude00", "a whole emoji is kept")
+t.eq(Place.cleanName("Ber\u200blin\u200f"), "Berlin", "invisible characters dropped")
+
 process.exit(t.report("place"))

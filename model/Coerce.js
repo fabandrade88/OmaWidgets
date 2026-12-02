@@ -18,6 +18,9 @@ function scalar(value) {
 // around them, so a calendar invite or a file name could display as something
 // other than what it is. Dropped wherever foreign text is accepted.
 var BIDI = /[\u202A-\u202E\u2066-\u2069]/g
+// And what is there without being seen: directional marks, zero-width
+// characters, soft hyphens, C1 controls and Unicode line separators.
+var INVISIBLE = /[\u200B-\u200F\u061C\uFEFF\u00AD\u0080-\u009F\u2028\u2029]/g
 
 function bool(value, fallback) {
   if (value === true || value === false) return value
@@ -67,7 +70,7 @@ function asList(value) {
 // One line of text: no control characters, trimmed, and bounded. What reaches a
 // screen matcher, a label or a path check, never a shell.
 function text(value, max) {
-  return scalar(value).replace(BIDI, "")
+  return scalar(value).replace(BIDI, "").replace(INVISIBLE, "")
     .replace(/[\u0000-\u001F\u007F]/g, "").trim().slice(0, max > 0 ? max : 64)
 }
 

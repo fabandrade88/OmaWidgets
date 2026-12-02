@@ -22,8 +22,25 @@ var NAME = /^[^\x00-\x1f\x7f0-9!"#$%&*+\/:;<=>?@\[\\\]^_`{|}~]+$/
 // A letter: ASCII ones, or anything past ASCII (accents, other scripts).
 var LETTER = /[A-Za-z]|[^\x00-\x7f]/
 
+// Cutting to length can split an emoji in two, and half of one is not text
+// encodeURIComponent will take: the stray half is dropped.
+function wholeCharacters(text) {
+  var out = ""
+  for (var i = 0; i < text.length; i++) {
+    var c = text.charCodeAt(i)
+    if (c >= 0xD800 && c <= 0xDBFF) {
+      var next = text.charCodeAt(i + 1)
+      if (next >= 0xDC00 && next <= 0xDFFF) { out += text.charAt(i) + text.charAt(i + 1); i++ }
+    } else if (c < 0xDC00 || c > 0xDFFF) {
+      out += text.charAt(i)
+    }
+  }
+  return out
+}
+
 function cleanName(text) {
-  var t = Coerce.text(typeof text === "string" ? text : "", MAX_NAME).replace(/\s+/g, " ").trim()
+  var t = wholeCharacters(Coerce.text(typeof text === "string" ? text : "", MAX_NAME))
+    .replace(/\s+/g, " ").trim()
   return t.length >= 2 && NAME.test(t) && LETTER.test(t) ? t : ""
 }
 
@@ -38,6 +55,7 @@ function query(text) {
 function geocodeUrl(text) {
   var q = query(text)
   if (!q) return ""
+  try { encodeURIComponent(q.name) } catch (e) { return "" }
   return GEOCODE + "?name=" + encodeURIComponent(q.name) + "&count=1&language=en&format=json"
     + (q.country !== "" ? "&countryCode=" + q.country : "")
 }

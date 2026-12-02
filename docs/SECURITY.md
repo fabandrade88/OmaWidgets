@@ -34,14 +34,17 @@ blocks the UI thread and no reading is ever taken from a stale cache.
 
 Three things follow from that:
 
-- **Nothing visible, nothing running.** Every timer is gated on a surface
-  actually showing a card. Turn the desktop cards off and the plugin does
-  nothing at all until you summon it.
+- **Nothing visible, nothing sampled.** Every timer is gated on a surface
+  actually showing a card. Turn the desktop cards off and the plugin samples
+  nothing until you summon it. Two things do stay running, both idle until
+  something happens: the power-profile watcher below, and the notes service,
+  which has a file to save to when `appendNote` is called.
 - **One instance, one set of timers.** The bar widget, the desktop cards and the
   overlay all read from a single service, however many of them are open.
 - **Event-driven where possible.** AirPods state arrives by inotify, battery by
-  UPower signals, and the power profile is re-read only on an AC transition or
-  our own write. None of it is polled.
+  UPower signals, and the power profile is re-read on an AC transition, on our
+  own write, and when the daemon announces a change made elsewhere. None of it
+  is polled.
 
 The exceptions are stated plainly: one `bash` invocation at startup to discover
 where this machine keeps its sensors, one `busctl` call (about 6ms) when the
@@ -49,14 +52,18 @@ power profile could have changed, and — on NVIDIA only, and only while a card 
 on screen — `nvidia-smi`, because NVIDIA publishes nothing in sysfs. The cards
 added since 1.10 bring their own, each only while its card is switched on and
 on screen: `df` once a minute for disks, the calendar helper every five
-minutes, the time zone helper once an hour, and the photo helper every thirty
+minutes, the time zone helper once an hour (for the clock's zones, and for the
+weather's place when none is typed), and the photo helper every thirty
 minutes plus one copy per picture shown. Each runs under a timeout. The notes
 card lists its folder with its own helper (one level, regular files, the first
 2 KB of each, under timeouts and a count) at startup and every thirty seconds while it is on screen, and
 runs `gio trash` or `xdg-open` only when you press its buttons, with the path
 as an argument and only when it is absolute. Following a power profile changed
-elsewhere is one `gdbus monitor` on the system bus, idle until the daemon
-announces a change.
+elsewhere is one `gdbus monitor` on the system bus, always running and idle
+until the daemon announces a change. It is started again if it exits — after
+5 s, 30 s and 5 minutes, then no more — and the profile it reports is one of
+the three known names or nothing. A spoofed announcement does not reach it:
+`--dest` filters by sender, and only root may own the daemon's bus name.
 
 ## Running someone else's code
 
@@ -113,8 +120,9 @@ card is off by default and sends only a latitude and longitude, rounded to
 about a kilometre, and the units. With `weatherLocation` empty, that place is
 the city tzdata names for your time zone, read on this machine; typed
 coordinates are sent as they are; a city name is sent once, to Open-Meteo's
-geocoding service, to find its coordinates, and looked up again only when you
-change it. The place is never guessed from your IP address.
+geocoding service, to find its coordinates. The answer is kept in memory, so
+the name is sent again after the shell restarts, when you change it, and when
+an earlier lookup failed. The place is never guessed from your IP address.
 Open-Meteo, like any server, also sees your IP address and curl's default
 `User-Agent`, and is asked to give times in the zone it places you in. Neither setting disables an explicit request:
 the popup's **Check now** button and the `checkForUpdate` IPC verb both ask

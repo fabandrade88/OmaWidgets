@@ -18,8 +18,15 @@ function unfold(text) {
   return String(text || "").replace(/\r\n?/g, "\n").replace(/\n[ \t]/g, "").split("\n")
 }
 
+// The properties whose parameters are read (TZID, VALUE=DATE); every other
+// line's parameters are skipped unparsed. And a line longer than any real
+// property is not looked at at all, except EXDATE, which can list many dates.
+var TIMED = { "DTSTART": true, "DTEND": true, "EXDATE": true, "RECURRENCE-ID": true }
+var MAX_LINE = 8192
+
 // NAME;PARAM=x;PARAM=y:VALUE, with the parameters as a map of upper-case keys.
 function contentLine(line) {
+  if (line.length > MAX_LINE && !/^EXDATE[;:]/i.test(line)) return null
   var colon = -1, quoted = false
   for (var i = 0; i < line.length; i++) {
     var ch = line.charAt(i)
@@ -27,9 +34,9 @@ function contentLine(line) {
     else if (ch === ":" && !quoted) { colon = i; break }
   }
   if (colon <= 0) return null
-  var head = line.slice(0, colon).split(";")
+  var head = line.slice(0, colon).split(";", 17)
   var params = {}
-  for (var j = 1; j < head.length; j++) {
+  for (var j = 1; j < head.length && TIMED[head[0].toUpperCase()] === true; j++) {
     var eq = head[j].indexOf("=")
     if (eq > 0) params[head[j].slice(0, eq).toUpperCase()] = head[j].slice(eq + 1).replace(/"/g, "")
   }
@@ -40,7 +47,8 @@ function contentLine(line) {
 function textValue(value) {
   return String(value).replace(/\\[nN]/g, " ").replace(/\\([,;\\])/g, "$1")
     .replace(/[\u202A-\u202E\u2066-\u2069]/g, "")
-    .replace(/[\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim().slice(0, MAX_TEXT)
+    .replace(/[\u200B-\u200F\u061C\uFEFF\u00AD]/g, "")
+    .replace(/[\u0000-\u001F\u007F-\u009F\u2028\u2029]/g, " ").replace(/\s+/g, " ").trim().slice(0, MAX_TEXT)
 }
 
 // A DATE or DATE-TIME as { at: ms, allDay }, or null for anything else.
@@ -126,11 +134,13 @@ function parse(text) {
     else if (line.name === "DURATION") ev.duration = durationValue(line.value)
     else if (line.name === "RRULE") ev.rule = ruleValue(line.value)
     else if (line.name === "RECURRENCE-ID") ev.recurrenceId = timeValue(line.value, line.params)
-    else if (line.name === "EXDATE" && ev.exdates.length < 500) {
-      line.value.split(",").forEach(function (part) {
-        var x = timeValue(part, line.params)
+    else if (line.name === "EXDATE") {
+      // The ceiling is per date, not per line: one line can list thousands.
+      var parts = line.value.split(",", 500)
+      for (var p = 0; p < parts.length && ev.exdates.length < 500; p++) {
+        var x = timeValue(parts[p], line.params)
         if (x) ev.exdates.push(x.at)
-      })
+      }
     }
   }
   return events
