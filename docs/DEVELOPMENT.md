@@ -44,7 +44,7 @@ services/         everything that reads the machine
   TodoService       the to-do file, the Pomodoro countdown, and the alarm
   WidgetServices    the samplers of the cards added since: the `hub` cards read
   CalendarService   runs scripts/omawidgets-calendar and keeps the agenda
-  NotesService      the notes file, saved a moment after typing stops
+  NotesService      the notes folder, one .md per note, saved after typing stops
   StorageService    df once a minute, /proc/net/dev on the sampling interval
   ClockService      the time, on the minute or second; zone offsets on the hour
   WeatherService    Open-Meteo through Fetcher, every thirty minutes while shown

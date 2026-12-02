@@ -1,6 +1,7 @@
 // The notes card's text: what may be stored, and what is shown of it.
 //
-// The note is a plain-text file in the plugin's own state folder. Anything may
+// Each note is a Markdown file in the plugin's own notes folder,
+// $XDG_STATE_HOME/omawidgets/notes/, one file per note. Anything may
 // have been written there by hand or by another program, so what is read back
 // is cleaned the same way as what is typed: line breaks normalised, control
 // characters other than newline and tab removed, and the length bounded, so a
@@ -37,9 +38,51 @@ function append(text, addition) {
   return clean(body === "" ? line : body + "\n" + line)
 }
 
+// How many notes the card keeps track of, and which file names count as one:
+// a .md file whose name is plain letters, digits, spaces, dots, dashes and
+// underscores. Anything else in the folder is left alone and not shown.
+var MAX_NOTES = 100
+var NAME = /^[A-Za-z0-9][A-Za-z0-9 ._-]{0,80}\.md$/
+
+function isName(name) {
+  return typeof name === "string" && NAME.test(name) && name.indexOf("..") === -1
+}
+
+function pad(n) {
+  return (n < 10 ? "0" : "") + n
+}
+
+// A new note's file: note-20261202-143005.md, made unique against `taken`.
+function newName(date, taken) {
+  var d = date instanceof Date && !isNaN(date.getTime()) ? date : new Date()
+  var base = "note-" + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate())
+    + "-" + pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds())
+  var list = Array.isArray(taken) ? taken : []
+  var name = base + ".md"
+  for (var i = 2; list.indexOf(name) !== -1 && i < 1000; i++) name = base + "-" + i + ".md"
+  return name
+}
+
+// The folder's listing, one name per line, as the notes to show: valid names
+// only, each once, newest first (the names carry their date), and bounded.
+function parseListing(text) {
+  var seen = {}
+  return String(text || "").split("\n").filter(function (name) {
+    if (!isName(name) || seen["n:" + name]) return false
+    seen["n:" + name] = true
+    return true
+  }).sort().reverse().slice(0, MAX_NOTES)
+}
+
+// What a note is called on the card: its first line, without Markdown's #.
+function title(text) {
+  return firstLine(text).replace(/^#+\s*/, "")
+}
+
 if (typeof module !== "undefined") {
   module.exports = {
     MAX_CHARS: MAX_CHARS, MAX_FILE: MAX_FILE, clean: clean, lines: lines,
-    firstLine: firstLine, append: append
+    firstLine: firstLine, append: append, MAX_NOTES: MAX_NOTES, isName: isName,
+    newName: newName, parseListing: parseListing, title: title
   }
 }

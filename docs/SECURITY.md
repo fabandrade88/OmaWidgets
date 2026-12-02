@@ -50,7 +50,13 @@ on screen — `nvidia-smi`, because NVIDIA publishes nothing in sysfs. The cards
 added since 1.10 bring their own, each only while its card is switched on and
 on screen: `df` once a minute for disks, the calendar helper every five
 minutes, the time zone helper once an hour, and the photo helper every thirty
-minutes plus one copy per picture shown. Each runs under a timeout.
+minutes plus one copy per picture shown. Each runs under a timeout. The notes
+card lists its folder with `find` (one level, regular files, under a timeout
+and a count) at startup and every thirty seconds while it is on screen, and
+runs `gio trash` or `xdg-open` only when you press its buttons, with the path
+as an argument and only when it is absolute. Following a power profile changed
+elsewhere is one `gdbus monitor` on the system bus, idle until the daemon
+announces a change.
 
 ## Running someone else's code
 
@@ -68,7 +74,8 @@ list, at `$XDG_STATE_HOME/omawidgets/todos.json`, in the plugin's own directory,
 created on first run with mode 0700. When it last checked for a new version, at
 `$XDG_STATE_HOME/omawidgets/update.json`. Fetched covers, forecasts, photo copies and manifests, under
 `$XDG_RUNTIME_DIR/omawidgets/`, pruned by age and by count. The notes card's
-text, at `$XDG_STATE_HOME/omawidgets/notes.txt`. Its own entry in
+notes, as `.md` files in `$XDG_STATE_HOME/omawidgets/notes/` (also 0700); a
+deleted note goes to the desktop's Trash through `gio trash`, never `rm`. Its own entry in
 `~/.config/omarchy/shell.json` when you change one of its settings — never the
 file itself: the write goes through the host's `updateEntryInline`, which owns
 the file and re-imposes the entry's `id`. And playback, when you press

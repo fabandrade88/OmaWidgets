@@ -48,9 +48,11 @@ Item {
   }
 
   // Always loaded, because it costs one watched file and `appendNote` should
-  // work whether the card is showing or not.
+  // work whether the card is showing or not; it only looks for notes added
+  // from outside while the card is on screen.
   NotesService {
     id: notesService
+    active: root.sampling && root.showing("notes")
   }
 
   StorageService {

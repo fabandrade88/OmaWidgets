@@ -24,12 +24,14 @@ numbers are the ones in `manifest.json`.
   The files are read by a new helper, `scripts/omawidgets-calendar`, under hard
   ceilings: four levels deep, regular files only, 512 KB a file, 4,000 files,
   4 MB and ten seconds in all. IPC verb `nextEvent`.
-- **Notes card**, off by default: a sticky note on the desktop, with a button that opens its folder. Read-only until
-  the pencil is pressed, which asks for the keyboard the way adding a to-do
-  does; the check, Escape or a click elsewhere gives it back. Saved a moment
-  after typing stops to `$XDG_STATE_HOME/omawidgets/notes.txt`, cleaned and
-  bounded to 8,000 characters whichever way it was written. IPC verbs `note`
-  and `appendNote`.
+- **Notes card**, off by default: sticky notes on the desktop, one shown at a
+  time with arrows to the others, a button for a new one, one that opens their
+  folder, and one that moves the note shown to the Trash. Read-only until the
+  pencil is pressed, which asks for the keyboard the way adding a to-do does;
+  the check, Escape or a click elsewhere gives it back. Each note is a Markdown
+  file in `$XDG_STATE_HOME/omawidgets/notes/`, saved a moment after typing
+  stops, cleaned and bounded to 8,000 characters whichever way it was written.
+  IPC verbs `note`, `notes`, `newNote` and `appendNote`.
 - **Disks & network card**, off by default: how full each real disk is, with
   what is free, and download and upload with a short history. Disks come from
   `df` once a minute, local filesystems only and under a timeout, with btrfs

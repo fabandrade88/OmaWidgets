@@ -80,8 +80,16 @@ Item {
       return next.title + "\t" + new Date(next.start).toISOString() + "\t" + (next.allDay ? "all day" : "timed")
     }
 
-    // The notes card: read it, or add a line without opening anything.
+    // The notes card: read the note shown, list them, start one, or add a line
+    // to the one shown without opening anything.
     function note(): string { return root.service.widgets.notes.text }
+    function notes(): string { return root.service.widgets.notes.names.join("\n") }
+    function newNote(text: string): string {
+      var notes = root.service.widgets.notes
+      if (!notes.usable) return "unavailable"
+      notes.newNote(text)
+      return notes.current
+    }
     function appendNote(text: string): string {
       var notes = root.service.widgets.notes
       if (!notes.loaded || notes.oversized) return "unavailable"

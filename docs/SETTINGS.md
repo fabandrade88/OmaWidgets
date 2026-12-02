@@ -67,8 +67,10 @@ omarchy-shell omawidgets moveSelectedRight    # also Up and Down; prints ok, blo
 omarchy-shell omawidgets resizeSelected       # tile grid: the next size; prints it, blocked or why not
 
 omarchy-shell omawidgets nextEvent            # "title  start (ISO 8601)  timed", or "nothing"
-omarchy-shell omawidgets appendNote "Buy milk"  # one more line on the notes card
-omarchy-shell omawidgets note                   # the whole note
+omarchy-shell omawidgets appendNote "Buy milk"  # one more line on the note shown
+omarchy-shell omawidgets newNote "# Ideas"      # a new note; prints its file name
+omarchy-shell omawidgets note                   # the note shown
+omarchy-shell omawidgets notes                  # every note's file, newest first
 omarchy-shell omawidgets disks                  # one line a disk: mount, used and total bytes
 omarchy-shell omawidgets network                # bytes a second, down and up
 omarchy-shell omawidgets worldClock             # each other place and its offset in minutes

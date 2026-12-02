@@ -62,7 +62,7 @@ Loader {
       readonly property string body: root.hub && root.hub.notes ? root.hub.notes.text : ""
       glyph: "󰎚"
       value: String(Notes.lines(body).length)
-      caption: Notes.firstLine(body) || "empty"
+      caption: Notes.title(body) || "empty"
     }
   }
 

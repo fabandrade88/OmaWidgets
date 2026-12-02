@@ -327,22 +327,32 @@ next event for a status line.
 
 ### Notes
 
-A sticky note: free text on the desktop. It is read-only until you press the
+Sticky notes: free text on the desktop, one note at a time, with arrows to the
+others. **+** starts a new one, the pencil edits the one shown, the folder
+button opens where they are kept, and the bin moves the one shown to the Trash
+(it asks for a second press first). A note is read-only until you press the
 pencil; writing needs the keyboard, which the desktop layer only takes while
 something asks for it, so the pencil asks and the check, Escape or a click
 anywhere else gives it back to the window you were in. What you type is saved a
-moment after you stop.
+moment after you stop, and a new note that never gets a word is not kept.
 
-The note lives in `$XDG_STATE_HOME/omawidgets/notes.txt`, next to the to-do
-list and never in `shell.json`, so it can be edited, synced or backed up like
-any text file. Whatever is in that file is shown as plain text: line endings
+Each note is a Markdown file in `$XDG_STATE_HOME/omawidgets/notes/`, next to
+the to-do list and never in `shell.json`, so they can be edited, synced or
+backed up like any text files. New ones are named by when they were made
+(`note-20261202-143005.md`) and shown newest first; a `.md` file you put there
+yourself shows up too, within half a minute, if its name is plain letters,
+digits, spaces, dots, dashes and underscores. The card titles a note by its
+first line, without the `#`. Up to 100 notes are listed. The single
+`notes.txt` of earlier versions is moved into the folder as `notes.md` the
+first time. Whatever is in a note is shown as plain text, Markdown included: line endings
 are normalised, control characters other than newline and tab are dropped, and
 a note is at most 8,000 characters. A file over 64 KB is shown as too large and
 never written over.
 
-`omarchy-shell omawidgets appendNote "Call the dentist"` adds a line without
-opening anything, and `note` prints the whole note. On the grid it is 4 × 4,
-2 × 2 small (how many lines, and the first) or 4 × 7 large.
+`omarchy-shell omawidgets appendNote "Call the dentist"` adds a line to the note
+shown without opening anything, `newNote "text"` starts one, `note` prints the
+note shown and `notes` lists their files. On the grid it is 4 × 4, 2 × 2 small
+(how many lines, and the title) or 4 × 7 large.
 
 ### Disks & network
 
