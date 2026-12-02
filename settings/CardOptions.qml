@@ -85,10 +85,11 @@ Loader {
         id: where
         label: "City, or latitude and longitude"
         placeholderText: "Automatic, from your time zone"
-        description: "Empty uses your time zone's city, found on this machine. A city "
-          + "such as Porto, PT is looked up once with Open-Meteo; coordinates are sent "
-          + "rounded to about a kilometre."
-        problem: "A city name, such as Porto or Porto, PT; or two numbers, such as 52.52, 13.41."
+        description: "Empty uses your time zone's city. Or type a city and its two-letter "
+          + "country code, such as Porto, PT or Springfield, US: the code is optional, but "
+          + "without it the best-known place of that name is used. Or a latitude and "
+          + "longitude, such as 52.52, 13.41."
+        problem: "A city and country code, such as Porto, PT; or two numbers, such as 52.52, 13.41."
         value: root.config.weatherLocation || ""
         accepts: CardOptions.locationOk
         onCommitted: function (text) { root.optionChanged("weatherLocation", text) }

@@ -113,7 +113,7 @@ typo costs you one setting rather than the widget.
 | `calendarDays` | `7` | 1–31 days ahead |
 | `clockZones` | `[]` | Up to four IANA zones such as `Asia/Tokyo`, shown beside the local time |
 | `clockSeconds` | `false` | Show seconds on the clock, redrawing it every second |
-| `weatherLocation` | `""` | Where the weather card asks about: empty for your time zone's city, found on this machine; a city name such as `Porto` or `Porto, PT`, looked up once with Open-Meteo; or `latitude,longitude` such as `52.52,13.41`. What reaches Open-Meteo's forecast is two numbers rounded to two decimals |
+| `weatherLocation` | `""` | Where the weather card asks about: empty for your time zone's city, found on this machine; a city with its two-letter country code such as `Porto, PT` (the code is optional, but without it the best-known place of that name wins), looked up once with Open-Meteo; or `latitude,longitude` such as `52.52,13.41`. What reaches Open-Meteo's forecast is two numbers rounded to two decimals |
 | `weatherPlace` | `""` | The weather card's title, instead of the city found. Never sent anywhere |
 | `weatherUnits` | `"metric"` | `metric` (°C, km/h) or `imperial` (°F, mph) |
 | `photosPath` | `""` | The folder the photo frame shows: an absolute path or one starting `~/`. Empty is `~/Pictures` |

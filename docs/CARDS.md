@@ -398,9 +398,11 @@ Where is up to `weatherLocation`, which takes one of three things:
   tzdata — `Europe/Lisbon` is Lisbon. Nothing is asked of anyone to find it,
   and the place is never guessed from your IP address. A zone with no city,
   such as `UTC`, asks you to type one.
-- **A city name**, such as `Porto`, or `Porto, PT` to keep to one country. It
-  is looked up once with Open-Meteo's geocoding and the first match is used;
-  the card's title shows which one, with its country. It is looked up again
+- **A city and its two-letter country code**, such as `Porto, PT` or
+  `Springfield, US`. The code is optional: `Porto` alone works, but picks the
+  best-known place of that name, so a name shared by several cities needs it.
+  It is looked up once with Open-Meteo's geocoding, and the card's title shows
+  the place found, with its country. It is looked up again
   only when you change it.
 - **A latitude and longitude**, such as `52.52,13.41`, used as they are.
 

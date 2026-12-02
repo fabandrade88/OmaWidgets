@@ -24,8 +24,8 @@ Card {
     textFormat: Text.PlainText
     width: parent.width
     visible: !root.weather || (!root.weather.configured && !root.weather.locating)
-    text: "Press the gear, or right-click, to say where: a city, such as Lisbon, "
-      + "or a latitude and longitude, such as 52.52, 13.41."
+    text: "Press the gear, or right-click, to say where: a city and its country "
+      + "code, such as Lisbon, PT, or a latitude and longitude, such as 52.52, 13.41."
     color: root.dim
     font.family: root.fontFamily
     font.pixelSize: Style.font.caption
