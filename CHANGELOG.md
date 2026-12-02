@@ -78,6 +78,14 @@ numbers are the ones in `manifest.json`.
   `hub`, so a new card is not one more property threaded through each of them.
   A fresh install still shows the first six cards; new ones start off.
 
+### Fixed
+
+- The Power profile card now follows a profile chosen somewhere else, such as
+  the battery menu in the Omarchy bar. It used to re-read the profile only at
+  startup, on an AC change and after its own write, so a change made elsewhere
+  left the card showing the old one. It now listens for the daemon's own change
+  announcement.
+
 ## [1.10.0] — 2026-11-22
 
 ### Added
