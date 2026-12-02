@@ -4,6 +4,24 @@ All notable changes to this plugin are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the version
 numbers are the ones in `manifest.json`.
 
+## [Unreleased]
+
+### Fixed
+
+- **Theme colours under Qt 6.12.** Qt 6.12, shipped with Omarchy 4.5 and
+  later, has a `Color` type of its own that can shadow the theme's. Every card,
+  tile and setting now reads the theme as `Commons.Color`, as Omarchy's own
+  shell does, and the tests refuse a bare one. The marketplace had flagged it
+  as `qt612-unqualified-color`.
+- **Notes on a slow disk.** Saving twice in quick succession could show the
+  first save's text again for a moment once it landed, and words typed just
+  then replaced the second. The note now keeps showing the newest text until
+  every save of it has landed.
+- **Note names.** A new note never takes the name of one still being saved,
+  just deleted, or kept after a failed save. Deleting a new note that never got
+  its own file relists the folder at once. Words a failed save keeps last until
+  the shell restarts, as the security notes now say.
+
 ## [1.11.0] — 2026-12-02
 
 ### Added

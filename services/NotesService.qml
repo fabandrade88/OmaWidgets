@@ -87,12 +87,11 @@ Item {
     tooLong = false
     current = name
   }
-  property bool holdRead: false // the text shown is a save's, not the file's
-  property bool saveFailed: false // kept typed, to try again
+  property bool holdRead: false; property bool saveFailed: false // a save's text shown; kept after failing
   function newNote(body) {
     // Through show, so an untouched new note before this one is let go.
     show("")
-    var name = Notes.newName(new Date(), names.concat(saver.queue.map(function (j) { return j.name }), Object.keys(saver.unsaved)))
+    var name = Notes.newName(new Date(), names.concat(saver.names(), Object.keys(folder.leaving)))
     entries = [{ name: name, modified: Date.now(), title: "" }].concat(entries).slice(0, Notes.MAX_NOTES)
     current = name
     text = Notes.clean(body || "")
@@ -119,6 +118,7 @@ Item {
     var left = saver.cancel(gone, !fresh)
     if (left === "trash") folder.trash(path)
     else if (left === "later") folder.hide(gone, true)
+    else relist()
     entries = entries.filter(function (e) { return e.name !== gone })
     var rest = names
     fresh = false
@@ -138,9 +138,9 @@ Item {
     folder: root.notesDir
     onSaved: function (name) {
       root.writes++
-      if (name === root.current) { root.holdRead = false; root.saveFailed = false; root.fresh = false }
-      // The list shows each note's first line and when it changed.
-      root.relist()
+      // The text shown stays the newest save's while another is still waiting.
+      if (name === root.current) { root.saveFailed = false; root.fresh = false; root.holdRead = saver.pending(name) !== null }
+      root.relist() // the list shows each note's first line and when it changed
     }
     onFailed: function (name, code, isNew) {
       if (name !== root.current) return
@@ -154,7 +154,7 @@ Item {
     // yet, ten at most, and never reads the file that had the name.
     onTaken: function (name, text, tried) {
       if (tried.length >= 10) { fail(name, text, true, 3); return }
-      var next = Notes.newName(new Date(), root.names.concat(tried, queue.map(function (j) { return j.name })))
+      var next = Notes.newName(new Date(), root.names.concat(tried, saver.names(), Object.keys(folder.leaving)))
       root.entries = root.entries.map(function (e) { return e.name === name ? { name: next, modified: e.modified, title: e.title } : e })
       if (root.current === name) { root.holdRead = true; root.current = next }
       save(next, text, true, tried)
@@ -187,7 +187,7 @@ Item {
     maxBytes: Notes.MAX_FILE
     // Words typed here are newer than the file until saved: a read cannot undo them.
     onTextLoaded: function (body) {
-      if (root.current === "" || root.holdRead) return
+      if (root.current === "" || root.holdRead || saver.pending(root.current) !== null) return
       root.tooLong = body.length > Notes.MAX_CHARS
       if (!root.dirty) root.text = Notes.clean(body)
       root.loaded = true

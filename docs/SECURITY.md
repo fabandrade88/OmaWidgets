@@ -280,7 +280,7 @@ shown and never written over, since saving would cut it short. `appendNote`
 and `newNote` wait while a note is being typed into, and `newNote` refuses once
 a hundred notes are listed. A note deleted while it is being saved is sent to
 the Trash once that save lands, so it cannot come back, and deletes go to the
-Trash one after another. A save that fails keeps its words, whichever note is
+Trash one after another. A save that fails keeps its words until the shell restarts, whichever note is
 open by then: the note shows them, says it could not save, and tries again
 when it is left or typed in, never in a loop. A new note whose name another
 file already has is never read from that file; it takes a name not tried yet,

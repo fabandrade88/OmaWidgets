@@ -93,6 +93,12 @@ Item {
     return writing(name) ? process.job.text : null
   }
 
+  // Every name a save holds: queued, being written, or kept after failing.
+  function names() {
+    return queue.map(function (j) { return j.name })
+      .concat(process.job ? [process.job.name] : [], Object.keys(unsaved))
+  }
+
   function writing(name) {
     return process.running && process.job && process.job.name === name
   }
