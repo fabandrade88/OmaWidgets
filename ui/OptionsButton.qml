@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 // The small gear that appears on a card with options when you hover it, and
@@ -18,9 +19,9 @@ BorderSurface {
   width: diameter
   height: diameter
   radius: diameter / 2
-  color: mouse.containsMouse || open ? Color.accent : Util.alpha(Color.popups.background, 0.92)
-  borderSpec: Border.flat(mouse.containsMouse || open ? Color.accent
-    : Util.alpha(Color.popups.text, 0.35), 1)
+  color: mouse.containsMouse || open ? Commons.Color.accent : Util.alpha(Commons.Color.popups.background, 0.92)
+  borderSpec: Border.flat(mouse.containsMouse || open ? Commons.Color.accent
+    : Util.alpha(Commons.Color.popups.text, 0.35), 1)
 
   opacity: shown || open ? 1 : 0
   visible: opacity > 0
@@ -30,7 +31,7 @@ BorderSurface {
     anchors.centerIn: parent
     textFormat: Text.PlainText
     text: root.open ? "󰄬" : "󰒓"
-    color: mouse.containsMouse || root.open ? Color.popups.background : Color.popups.text
+    color: mouse.containsMouse || root.open ? Commons.Color.popups.background : Commons.Color.popups.text
     font.family: Style.font.family
     font.pixelSize: root.diameter * 0.62
   }

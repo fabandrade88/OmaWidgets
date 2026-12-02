@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 
 // A settings section that folds away: a title, a one-line summary of what is
 // inside, and a chevron that turns when you open it.
@@ -16,7 +17,7 @@ Column {
 
   default property alias content: holder.children
 
-  readonly property color foreground: Color.popups.text
+  readonly property color foreground: Commons.Color.popups.text
   readonly property color dim: Qt.darker(foreground, 1.45)
 
   spacing: expanded ? Style.spacing.md : 0
@@ -62,7 +63,7 @@ Column {
       anchors.verticalCenter: parent.verticalCenter
       textFormat: Text.PlainText
       text: "󰅂"
-      color: hover.hovered ? Color.accent : root.dim
+      color: hover.hovered ? Commons.Color.accent : root.dim
       font.family: Style.font.family
       font.pixelSize: Style.font.icon
       rotation: root.expanded ? 90 : 0

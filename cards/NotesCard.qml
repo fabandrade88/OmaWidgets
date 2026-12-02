@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "../model/Notes.js" as Notes
 
@@ -165,7 +166,7 @@ Card {
       visible: root.opened && !root.editing && root.hasNote
       iconText: "󰩺"
       tooltipText: root.armed ? "Press again to move it to the Trash" : "Delete this note"
-      foreground: root.armed ? Color.urgent : root.foreground
+      foreground: root.armed ? Commons.Color.urgent : root.foreground
       bordered: true
       onClicked: {
         if (!root.armed) { root.armed = true; disarm.restart(); return }

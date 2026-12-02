@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 // The small X that appears on a widget when you hover it.
@@ -20,10 +21,10 @@ BorderSurface {
   height: diameter
   radius: diameter / 2
   color: mouse.containsMouse
-    ? Color.urgent
-    : Util.alpha(Color.popups.background, 0.92)
-  borderSpec: Border.flat(mouse.containsMouse ? Color.urgent
-    : Util.alpha(Color.popups.text, 0.35), 1)
+    ? Commons.Color.urgent
+    : Util.alpha(Commons.Color.popups.background, 0.92)
+  borderSpec: Border.flat(mouse.containsMouse ? Commons.Color.urgent
+    : Util.alpha(Commons.Color.popups.text, 0.35), 1)
 
   // Fades rather than appearing, so a pointer crossing the desktop does not
   // make every widget flicker a button.
@@ -35,7 +36,7 @@ BorderSurface {
     anchors.centerIn: parent
     textFormat: Text.PlainText
     text: "󰅖"
-    color: mouse.containsMouse ? Color.popups.background : Color.popups.text
+    color: mouse.containsMouse ? Commons.Color.popups.background : Commons.Color.popups.text
     font.family: Style.font.family
     font.pixelSize: root.diameter * 0.62
   }

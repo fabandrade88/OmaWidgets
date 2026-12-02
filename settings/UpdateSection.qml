@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "../model/Update.js" as Update
 
@@ -34,7 +35,7 @@ Column {
     return installed
   }
 
-  readonly property color foreground: Color.popups.text
+  readonly property color foreground: Commons.Color.popups.text
 
   spacing: Style.spacing.md
 
@@ -51,7 +52,7 @@ Column {
       return "This is version " + root.installed + "."
     }
     color: root.outcome === Update.AVAILABLE && root.config.updateCheck
-      ? Color.accent : Qt.darker(root.foreground, 1.45)
+      ? Commons.Color.accent : Qt.darker(root.foreground, 1.45)
     font.family: Style.font.family
     font.pixelSize: Style.font.caption
     wrapMode: Text.WordWrap

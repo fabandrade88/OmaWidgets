@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import "../model/Shortcuts.js" as Shortcuts
 
 // A few buttons for the things people reach for: a terminal, a screenshot,
@@ -32,7 +33,7 @@ Card {
         width: (grid.width - grid.spacing * (grid.columns - 1)) / grid.columns
         height: Style.space(52)
         radius: Style.cornerRadius
-        color: mouse.containsMouse ? Util.alpha(Color.accent, 0.22) : Util.alpha(root.foreground, 0.06)
+        color: mouse.containsMouse ? Util.alpha(Commons.Color.accent, 0.22) : Util.alpha(root.foreground, 0.06)
         border.color: Util.alpha(root.foreground, 0.14)
         border.width: Math.max(1, Style.space(1))
 
@@ -45,7 +46,7 @@ Card {
             textFormat: Text.PlainText
             anchors.horizontalCenter: parent.horizontalCenter
             text: button.action ? button.action.glyph : ""
-            color: mouse.containsMouse ? Color.accent : root.foreground
+            color: mouse.containsMouse ? Commons.Color.accent : root.foreground
             font.family: root.fontFamily
             font.pixelSize: Style.font.title
           }

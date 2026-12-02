@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import "../ui"
 import "../model/Format.js" as Format
 import "../model/Gpu.js" as Gpu
@@ -81,7 +82,7 @@ Card {
       width: root.compact ? Style.space(58) : Style.space(72)
       height: width
       value: root.cpuLoad
-      fill: root.cpuHot ? Color.urgent : Color.accent
+      fill: root.cpuHot ? Commons.Color.urgent : Commons.Color.accent
       text: Format.isKnown(root.cpuLoad) ? Format.percent(root.cpuLoad) : "—"
       caption: Format.isKnown(root.cpuTemperature)
         ? Format.celsius(root.cpuTemperature) : "CPU"
@@ -106,7 +107,7 @@ Card {
         width: parent.width
         height: root.compact ? Style.space(20) : Style.space(26)
         series: root.cpuHistory
-        fill: root.cpuHot ? Color.urgent : Color.accent
+        fill: root.cpuHot ? Commons.Color.urgent : Commons.Color.accent
       }
 
       CoreBars {

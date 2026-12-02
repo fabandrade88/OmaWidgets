@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "../model/Power.js" as Power
 
@@ -19,7 +20,7 @@ Item {
 
   signal selected(string profile)
 
-  readonly property color foreground: Color.popups.text
+  readonly property color foreground: Commons.Color.popups.text
   readonly property color dim: Qt.darker(foreground, 1.45)
 
   visible: profiles.length > 0
@@ -47,7 +48,7 @@ Item {
         radius: Style.cornerRadius
         color: isActive ? Style.selectedAccentFill : (hot ? Style.hoverFill : Style.normalFill)
         borderSpec: Border.controlSpec(isActive ? "selected" : (hot ? "hover" : "normal"),
-          root.foreground, Color.accent, Color.urgent)
+          root.foreground, Commons.Color.accent, Commons.Color.urgent)
         opacity: root.busy ? 0.6 : 1
 
         Column {
@@ -59,7 +60,7 @@ Item {
             textFormat: Text.PlainText
             anchors.horizontalCenter: parent.horizontalCenter
             text: Power.profileIcon(modelData)
-            color: segment.isActive ? Color.accent : (segment.hot ? root.foreground : root.dim)
+            color: segment.isActive ? Commons.Color.accent : (segment.hot ? root.foreground : root.dim)
             font.family: Style.font.family
             font.pixelSize: Style.font.icon
           }

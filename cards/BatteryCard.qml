@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import "../ui"
 import "../model/Format.js" as Format
 import "../model/Power.js" as Power
@@ -54,7 +55,7 @@ Card {
       width: root.compact ? Style.space(58) : Style.space(72)
       height: width
       value: root.fraction
-      fill: root.low ? Color.urgent : Color.accent
+      fill: root.low ? Commons.Color.urgent : Commons.Color.accent
       text: Format.isKnown(root.fraction) ? Format.percent(root.fraction) : "—"
       caption: root.charging ? "charging" : (root.remaining !== "" ? "left" : "battery")
     }
@@ -70,7 +71,7 @@ Card {
         // The headline is the answer to "how long have I got", so it is the time
         // estimate when there is one and the state when there is not.
         text: root.remaining !== "" ? root.remaining : root.stateLabel
-        color: root.low ? Color.urgent : root.foreground
+        color: root.low ? Commons.Color.urgent : root.foreground
         font.family: root.fontFamily
         font.pixelSize: Style.font.title
         font.bold: true
@@ -105,7 +106,7 @@ Card {
     visible: root.present
     width: parent.width
     value: root.fraction
-    fill: root.low ? Color.urgent : Color.accent
+    fill: root.low ? Commons.Color.urgent : Commons.Color.accent
   }
 
   Text {

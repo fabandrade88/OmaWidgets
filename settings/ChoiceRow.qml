@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 // A labelled row of mutually exclusive options, for settings with a handful of
@@ -15,7 +16,7 @@ Column {
 
   signal picked(string value)
 
-  readonly property color foreground: Color.popups.text
+  readonly property color foreground: Commons.Color.popups.text
   readonly property color dim: Qt.darker(foreground, 1.45)
 
   spacing: Style.spacing.xs
@@ -60,7 +61,7 @@ Column {
         radius: Style.cornerRadius
         color: isCurrent ? Style.selectedAccentFill : (hot ? Style.hoverFill : Style.normalFill)
         borderSpec: Border.controlSpec(isCurrent ? "selected" : (hot ? "hover" : "normal"),
-          root.foreground, Color.accent, Color.urgent)
+          root.foreground, Commons.Color.accent, Commons.Color.urgent)
 
         Text {
           id: optionLabel

@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 
 // A left pod, a right pod, the case, or a headset — drawn rather than set in a
 // font, and drawn from rounded rectangles rather than from a path.
@@ -20,10 +21,10 @@ Item {
 
   // "left", "right", "case", or "headset"
   property string kind: "left"
-  property color color: Color.popups.text
+  property color color: Commons.Color.popups.text
   // The colour showing through the case's lid seam. Matching the surface behind
   // the mark is what makes a filled shape read as an outline.
-  property color cutout: Color.popups.background
+  property color cutout: Commons.Color.popups.background
   property real size: Style.space(20)
 
   readonly property bool isCase: kind === "case"

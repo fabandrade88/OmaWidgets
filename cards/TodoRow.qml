@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "../ui"
 import "../model/DateTime.js" as DateTime
@@ -62,14 +63,14 @@ Item {
     height: width
     radius: Style.cornerRadius > 0 ? Math.max(3, Style.space(4)) : 0
     color: root.done ? Util.alpha(root.accent, 0.9) : "transparent"
-    borderSpec: Border.flat(root.done ? root.accent : Util.alpha(Color.popups.text, 0.45), 1)
+    borderSpec: Border.flat(root.done ? root.accent : Util.alpha(Commons.Color.popups.text, 0.45), 1)
 
     Text {
       anchors.centerIn: parent
       textFormat: Text.PlainText
       visible: root.done
       text: "󰄬"
-      color: Color.popups.background
+      color: Commons.Color.popups.background
       font.family: Style.font.family
       font.pixelSize: parent.width * 0.78
     }
@@ -109,7 +110,7 @@ Item {
       // so it is plain text and never interpreted. Elided until it is clicked,
       // then wrapped — bounded, because a card is not a text editor.
       text: root.todo ? root.todo.text : ""
-      color: root.done ? Qt.darker(Color.popups.text, 1.6) : Color.popups.text
+      color: root.done ? Qt.darker(Commons.Color.popups.text, 1.6) : Commons.Color.popups.text
       font.family: Style.font.family
       font.pixelSize: Style.font.body
       font.strikeout: root.done
@@ -124,7 +125,7 @@ Item {
       visible: root.deadlineLabel !== "" || TodoColors.label(root.urgency) !== ""
       text: Format.joinMeta([root.deadlineLabel, TodoColors.label(root.urgency)])
       color: root.urgency === TodoList.NONE || root.done
-        ? Qt.darker(Color.popups.text, 1.5) : root.accent
+        ? Qt.darker(Commons.Color.popups.text, 1.5) : root.accent
       font.family: Style.font.family
       font.pixelSize: Style.font.caption
       elide: Text.ElideRight
@@ -141,7 +142,7 @@ Item {
       visible: root.archivable
       iconText: root.archived ? "󰦛" : "󱉙"
       tooltipText: root.archived ? "Bring back" : "Archive"
-      foreground: Qt.darker(Color.popups.text, 1.4)
+      foreground: Qt.darker(Commons.Color.popups.text, 1.4)
       fontSize: Style.font.bodySmall
       size: Style.space(20)
       onClicked: root.archiveToggled()
@@ -151,7 +152,7 @@ Item {
       visible: root.deletable
       iconText: "󰩹"
       tooltipText: "Delete for good"
-      foreground: Qt.darker(Color.popups.text, 1.4)
+      foreground: Qt.darker(Commons.Color.popups.text, 1.4)
       fontSize: Style.font.bodySmall
       size: Style.space(20)
       onClicked: root.deleteRequested()

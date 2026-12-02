@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import "../ui"
 import "../model/TodoList.js" as TodoList
 
@@ -25,7 +26,7 @@ Tile {
   // A break is a different activity, so it is a different colour — the same
   // pairing the card's dial uses.
   readonly property color ringColor: alert
-    ? Color.urgent : (focusing ? Color.accent : TodoColors.done)
+    ? Commons.Color.urgent : (focusing ? Commons.Color.accent : TodoColors.done)
 
   // Tile's own glyph-in-a-ring is replaced by the clock below.
   glyph: ""
@@ -53,7 +54,7 @@ Tile {
           textFormat: Text.PlainText
           anchors.horizontalCenter: parent.horizontalCenter
           text: root.todos ? root.todos.remainingLabel : "25:00"
-          color: root.alert ? Color.urgent : Color.popups.text
+          color: root.alert ? Commons.Color.urgent : Commons.Color.popups.text
           font.family: Style.font.family
           font.pixelSize: Style.font.subtitle
           font.bold: true
@@ -65,7 +66,7 @@ Tile {
           textFormat: Text.PlainText
           anchors.horizontalCenter: parent.horizontalCenter
           text: root.running ? "󰏤" : "󰐊"
-          color: Qt.darker(Color.popups.text, 1.5)
+          color: Qt.darker(Commons.Color.popups.text, 1.5)
           font.family: Style.font.family
           font.pixelSize: Style.font.caption
         }

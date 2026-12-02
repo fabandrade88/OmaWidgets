@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 
 // Thin horizontal fill. Used for load, memory and battery level.
 //
@@ -9,8 +10,8 @@ Item {
   id: root
 
   property real value: -1
-  property color fill: Color.accent
-  property color track: Util.alpha(Color.popups.text, 0.14)
+  property color fill: Commons.Color.accent
+  property color track: Util.alpha(Commons.Color.popups.text, 0.14)
   property real thickness: Math.max(3, Style.space(4))
   property bool animated: true
 

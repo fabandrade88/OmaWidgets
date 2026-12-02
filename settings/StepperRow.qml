@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 // A labelled number with minus and plus. For the few settings where a switch
@@ -17,7 +18,7 @@ Item {
 
   signal changed(int value)
 
-  readonly property color foreground: Color.popups.text
+  readonly property color foreground: Commons.Color.popups.text
   readonly property color dim: Qt.darker(foreground, 1.45)
 
   function nudge(direction) {

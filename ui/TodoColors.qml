@@ -1,6 +1,6 @@
 pragma Singleton
 import QtQuick
-import qs.Commons
+import qs.Commons as Commons
 import "../model/TodoList.js" as TodoList
 
 // The one place in this plugin with colours of its own.
@@ -20,12 +20,12 @@ QtObject {
   readonly property color done: "#3fae62"
 
   function forUrgency(level) {
-    if (level === TodoList.OVERDUE) return Color.urgent
+    if (level === TodoList.OVERDUE) return Commons.Color.urgent
     if (level === TodoList.URGENT) return root.urgent
     if (level === TodoList.SOON) return root.soon
     if (level === TodoList.DONE) return root.done
     if (level === TodoList.CALM) return root.calm
-    return Qt.darker(Color.popups.text, 1.45)
+    return Qt.darker(Commons.Color.popups.text, 1.45)
   }
 
   function label(level) {

@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "../model/DateTime.js" as DateTime
 import "../model/Todo.js" as Todo
@@ -90,7 +91,7 @@ Column {
     id: textField
     width: parent.width
     placeholderText: "Add a to-do"
-    foreground: Color.popups.text
+    foreground: Commons.Color.popups.text
     onAccepted: root.submit()
     Keys.onEscapePressed: {
       root.release()
@@ -106,7 +107,7 @@ Column {
       id: dayField
       width: (parent.width - addButton.width - parent.spacing * 2) * 0.58
       placeholderText: DateTime.datePlaceholder(root.dateFormat)
-      foreground: root.dayValid ? Color.popups.text : Color.urgent
+      foreground: root.dayValid ? Commons.Color.popups.text : Commons.Color.urgent
       onAccepted: root.submit()
     }
 
@@ -114,7 +115,7 @@ Column {
       id: timeField
       width: (parent.width - addButton.width - parent.spacing * 2) * 0.42
       placeholderText: DateTime.timePlaceholder(root.timeFormat)
-      foreground: root.timeValid ? Color.popups.text : Color.urgent
+      foreground: root.timeValid ? Commons.Color.popups.text : Commons.Color.urgent
       onAccepted: root.submit()
     }
 
@@ -123,7 +124,7 @@ Column {
       anchors.verticalCenter: parent.verticalCenter
       iconText: "󰐕"
       tooltipText: "Add"
-      foreground: Color.popups.text
+      foreground: Commons.Color.popups.text
       bordered: true
       enabled: root.canSubmit && !root.busy
       opacity: enabled ? 1 : 0.4
@@ -137,7 +138,7 @@ Column {
     visible: !root.dayValid || !root.timeValid
     text: "Date like " + DateTime.datePlaceholder(root.dateFormat)
       + ", time like " + DateTime.timePlaceholder(root.timeFormat) + "."
-    color: Color.urgent
+    color: Commons.Color.urgent
     font.family: Style.font.family
     font.pixelSize: Style.font.caption
     wrapMode: Text.WordWrap

@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 
 // The headline reading on a full-size card: a ring with the number inside it.
 //
@@ -24,7 +25,7 @@ IconRing {
       textFormat: Text.PlainText
       anchors.horizontalCenter: parent.horizontalCenter
       text: root.text
-      color: Color.popups.text
+      color: Commons.Color.popups.text
       font.family: Style.font.family
       font.pixelSize: Style.font.heading
       font.bold: true
@@ -35,7 +36,7 @@ IconRing {
       anchors.horizontalCenter: parent.horizontalCenter
       visible: root.caption !== ""
       text: root.caption
-      color: Qt.darker(Color.popups.text, 1.45)
+      color: Qt.darker(Commons.Color.popups.text, 1.45)
       font.family: Style.font.family
       font.pixelSize: Style.font.caption
       font.bold: true

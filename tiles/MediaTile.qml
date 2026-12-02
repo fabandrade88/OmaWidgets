@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 import qs.Commons
+import qs.Commons as Commons
 import "../ui"
 import "../model/Media.js" as Media
 
@@ -54,7 +55,7 @@ Tile {
       Rectangle {
         anchors.fill: parent
         radius: coverMask.radius
-        color: Util.alpha(Color.popups.text, 0.08)
+        color: Util.alpha(Commons.Color.popups.text, 0.08)
       }
 
       RemoteArt {
@@ -76,7 +77,7 @@ Tile {
         width: root.track.progress >= 0 ? parent.width * root.track.progress : 0
         height: Math.max(2, parent.height * 0.06)
         radius: height / 2
-        color: Color.accent
+        color: Commons.Color.accent
         Behavior on width { NumberAnimation { duration: 400 } }
       }
     }
@@ -99,7 +100,7 @@ Tile {
     anchors.centerIn: parent
     visible: !root.hasMedia
     text: "—"
-    color: Qt.darker(Color.popups.text, 1.45)
+    color: Qt.darker(Commons.Color.popups.text, 1.45)
     font.family: Style.font.family
     font.pixelSize: Style.font.display
   }

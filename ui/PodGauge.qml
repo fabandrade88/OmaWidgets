@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 
 // One pod, or the case: a ring with its mark inside and the level underneath.
 // The unit the AirPods card and the AirPods tile are both built from.
@@ -17,11 +18,11 @@ Item {
   readonly property bool inEar: !!pod && pod.inEar === true
   readonly property bool low: known && level <= 20 && !charging
 
-  readonly property color accent: low ? Color.urgent : Color.accent
+  readonly property color accent: low ? Commons.Color.urgent : Commons.Color.accent
   // An absent pod keeps its place in the row, drawn as an empty ring, so the
   // layout does not reshuffle when one is taken out of the case.
   readonly property color markColor: known
-    ? Color.popups.text : Util.alpha(Color.popups.text, 0.35)
+    ? Commons.Color.popups.text : Util.alpha(Commons.Color.popups.text, 0.35)
 
   implicitWidth: Math.max(ringSize, levelText.implicitWidth)
   implicitHeight: ringSize + (showLevel ? levelText.implicitHeight + Style.spacing.xs : 0)
@@ -39,7 +40,7 @@ Item {
       anchors.centerIn: parent
       kind: root.kind
       color: root.markColor
-      cutout: Color.popups.background
+      cutout: Commons.Color.popups.background
       size: parent.width
     }
   }
@@ -52,7 +53,7 @@ Item {
     anchors.topMargin: Style.spacing.xs
     anchors.horizontalCenter: parent.horizontalCenter
     text: root.known ? root.level + "%" : "—"
-    color: root.low ? Color.urgent : Color.popups.text
+    color: root.low ? Commons.Color.urgent : Commons.Color.popups.text
     font.family: Style.font.family
     font.pixelSize: Style.font.subtitle
     font.bold: true

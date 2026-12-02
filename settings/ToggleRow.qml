@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 // A labelled switch, for the on/off settings in the bar popup.
@@ -14,7 +15,7 @@ Item {
 
   signal toggled()
 
-  readonly property color foreground: Color.popups.text
+  readonly property color foreground: Commons.Color.popups.text
   readonly property color dim: Qt.darker(foreground, 1.45)
 
   width: parent ? parent.width : implicitWidth

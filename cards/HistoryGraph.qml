@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 
 // Sample history as a column of thin bars.
 //
@@ -12,7 +13,7 @@ Item {
   id: root
 
   property var series: []
-  property color fill: Color.accent
+  property color fill: Commons.Color.accent
   property real barWidth: Math.max(2, Style.space(2))
   property real gap: Math.max(1, Style.space(1))
 

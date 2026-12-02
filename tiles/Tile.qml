@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "../ui"
 
@@ -26,9 +27,9 @@ BorderSurface {
   property bool interactive: false
   property real backgroundOpacity: 0.92
 
-  readonly property color foreground: Color.popups.text
+  readonly property color foreground: Commons.Color.popups.text
   readonly property color dim: Qt.darker(foreground, 1.45)
-  readonly property color accent: alert ? Color.urgent : Color.accent
+  readonly property color accent: alert ? Commons.Color.urgent : Commons.Color.accent
   readonly property string fontFamily: Style.font.family
   readonly property bool hot: interactive && mouse.containsMouse
 
@@ -43,13 +44,13 @@ BorderSurface {
 
   signal activated()
 
-  color: Util.alpha(Color.popups.background, backgroundOpacity)
+  color: Util.alpha(Commons.Color.popups.background, backgroundOpacity)
   // Selection is drawn as a flat accent border rather than the theme's own
   // selected-control tokens: some themes give those zero width, and a selection
   // you cannot see is worse than one that does not match the palette exactly.
   borderSpec: selected
-    ? Border.flat(Color.accent, Math.max(2, Style.space(2)))
-    : Border.surfaceSpec("popups", "border", Color.popups.border, Math.max(1, Style.space(1)))
+    ? Border.flat(Commons.Color.accent, Math.max(2, Style.space(2)))
+    : Border.surfaceSpec("popups", "border", Commons.Color.popups.border, Math.max(1, Style.space(1)))
   // A square, so one number sizes it and the grid stays even.
   implicitWidth: height
   opacity: root.hot ? 1 : 0.97
@@ -103,7 +104,7 @@ BorderSurface {
       width: parent.width
       horizontalAlignment: Text.AlignHCenter
       text: root.value
-      color: root.alert ? Color.urgent : root.foreground
+      color: root.alert ? Commons.Color.urgent : root.foreground
       font.family: root.fontFamily
       font.pixelSize: root.valueSize
       font.bold: true

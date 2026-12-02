@@ -1,11 +1,11 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "../ui"
 import "../settings"
 
 // Chrome shared by every widget card.
-//
 // Colour, radius, border, type scale and spacing all come from the active
 // Omarchy theme's own singletons — the same ones the stock panels read — so a
 // theme switch restyles these cards in the same frame as the rest of the shell,
@@ -40,21 +40,21 @@ BorderSurface {
     configuring = optionsId !== "" && !configuring
   }
 
-  readonly property color foreground: Color.popups.text
+  readonly property color foreground: Commons.Color.popups.text
   readonly property color dim: Qt.darker(foreground, 1.45)
-  readonly property color accent: alert ? Color.urgent : Color.accent
+  readonly property color accent: alert ? Commons.Color.urgent : Commons.Color.accent
   readonly property string fontFamily: Style.font.family
 
   default property alias content: contentColumn.children
 
-  color: Util.alpha(Color.popups.background, backgroundOpacity)
+  color: Util.alpha(Commons.Color.popups.background, backgroundOpacity)
   radius: Style.cornerRadius
   // Selection is drawn as a flat accent border rather than the theme's own
   // selected-control tokens: some themes give those zero width, and a selection
   // you cannot see is worse than one that does not match the palette exactly.
   borderSpec: selected
-    ? Border.flat(Color.accent, Math.max(2, Style.space(2)))
-    : Border.surfaceSpec("popups", "border", Color.popups.border, Math.max(1, Style.space(1)))
+    ? Border.flat(Commons.Color.accent, Math.max(2, Style.space(2)))
+    : Border.surfaceSpec("popups", "border", Commons.Color.popups.border, Math.max(1, Style.space(1)))
   padding: compact ? Style.spacing.popupPadding : Style.spacing.panelPadding
 
   readonly property real chrome: contentTopInset + header.implicitHeight + gap + contentBottomInset

@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import "../ui"
 import "../model/Format.js" as Format
 import "../model/Power.js" as Power
@@ -77,7 +78,7 @@ Card {
     // Whatever the helper wrote to stderr, rendered as plain text and length
     // capped by the service that captured it.
     text: root.lastError
-    color: Color.urgent
+    color: Commons.Color.urgent
     font.family: root.fontFamily
     font.pixelSize: Style.font.caption
     wrapMode: Text.WordWrap

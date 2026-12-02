@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import "../model/Notes.js" as Notes
 
 // The notes card's list: each note's first line and when it last changed, the
@@ -9,7 +10,7 @@ Column {
 
   property var entries: []
   property int maxRows: 8
-  property color foreground: Color.popups.text
+  property color foreground: Commons.Color.popups.text
   property color dim: Qt.darker(foreground, 1.45)
   property string fontFamily: Style.font.family
 
@@ -26,7 +27,7 @@ Column {
       width: root.width
       height: label.implicitHeight + 2 * Style.spacing.sm
       radius: Style.cornerRadius
-      color: hover.hovered ? Util.alpha(Color.popups.text, 0.08) : "transparent"
+      color: hover.hovered ? Util.alpha(Commons.Color.popups.text, 0.08) : "transparent"
 
       Text {
         id: label

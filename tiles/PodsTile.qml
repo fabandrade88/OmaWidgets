@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import "../ui"
 import "../model/Pods.js" as Pods
 
@@ -74,7 +75,7 @@ Tile {
         width: root.ringSize
         height: root.ringSize
         value: -1
-        track: Util.alpha(Color.popups.text, 0.10)
+        track: Util.alpha(Commons.Color.popups.text, 0.10)
       }
     }
   }
@@ -86,7 +87,7 @@ Tile {
     visible: !root.hasReading
     text: root.pods && root.pods.absent ? "No daemon" : "No AirPods"
     horizontalAlignment: Text.AlignHCenter
-    color: Qt.darker(Color.popups.text, 1.45)
+    color: Qt.darker(Commons.Color.popups.text, 1.45)
     font.family: Style.font.family
     font.pixelSize: Style.font.caption
     wrapMode: Text.WordWrap

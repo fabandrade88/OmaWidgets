@@ -1,6 +1,7 @@
 import QtQuick
 import "../model/DateTime.js" as DateTime
 import qs.Commons
+import qs.Commons as Commons
 
 // The Pomodoro durations. 25/5/15 every four rounds is the convention this
 // starts from, and all four are editable because it is a convention.
@@ -22,7 +23,7 @@ Column {
     return out
   }
 
-  readonly property color foreground: Color.popups.text
+  readonly property color foreground: Commons.Color.popups.text
 
   spacing: Style.spacing.md
 

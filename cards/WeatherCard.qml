@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import "../model/Weather.js" as Weather
 
 // Now, and the days ahead, for one place: typed, named, or the time zone's.
@@ -41,7 +42,7 @@ Card {
       id: bigGlyph
       textFormat: Text.PlainText
       text: root.now ? Weather.glyph(root.now.code, root.now.day) : ""
-      color: Color.accent
+      color: Commons.Color.accent
       font.family: root.fontFamily
       font.pixelSize: Style.font.display * 1.4
       anchors.verticalCenter: parent.verticalCenter

@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "../ui"
 import "../model/Settings.js" as Settings
@@ -31,7 +32,7 @@ Column {
   signal updateCheckRequested()
   signal updateRequested()
 
-  readonly property color foreground: Color.popups.text
+  readonly property color foreground: Commons.Color.popups.text
   readonly property color dim: Qt.darker(foreground, 1.45)
 
   spacing: Style.spacing.md
@@ -46,7 +47,7 @@ Column {
       Text {
         textFormat: Text.PlainText
         text: "󰜫"
-        color: Color.accent
+        color: Commons.Color.accent
         font.family: Style.font.family
         font.pixelSize: Style.font.display
       }
@@ -189,7 +190,7 @@ Column {
     // readings are unavailable there. Saying so beats controls that quietly fail.
     text: "Live readings need the built-in Omarchy bar. A replacement bar gets no "
       + "access to this plugin's service."
-    color: Color.urgent
+    color: Commons.Color.urgent
     font.family: Style.font.family
     font.pixelSize: Style.font.caption
     wrapMode: Text.WordWrap

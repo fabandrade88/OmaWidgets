@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 
 // Per-core load as a row of vertical bars.
 //
@@ -9,12 +10,12 @@ Item {
   id: root
 
   property var loads: []
-  property color fill: Color.accent
+  property color fill: Commons.Color.accent
 
   // The track is barely there on purpose. At full-height 30% accent it read as a
   // row of solid blocks rather than as empty bars waiting for a reading, which
   // made an idle CPU look like a broken widget.
-  readonly property color track: Util.alpha(Color.popups.text, 0.12)
+  readonly property color track: Util.alpha(Commons.Color.popups.text, 0.12)
   readonly property int count: Array.isArray(loads) ? loads.length : 0
 
   // Anything hotter than this gets the theme's urgent colour, which is the same
@@ -54,7 +55,7 @@ Item {
           // reading rather than a gap where a bar should be.
           height: parent.load < 0 ? 0 : Math.max(1, parent.height * Math.min(1, parent.load))
           radius: Style.cornerRadius > 0 ? width / 2 : 0
-          color: parent.load >= root.hotFraction ? Color.urgent : root.fill
+          color: parent.load >= root.hotFraction ? Commons.Color.urgent : root.fill
 
           Behavior on height {
             NumberAnimation { duration: 220; easing.type: Easing.OutCubic }

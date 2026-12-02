@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 
 // One reading inside a tile: a ring with its mark, the value underneath.
 // The unit the wide Performance tile is built from.
@@ -13,7 +14,7 @@ Item {
   property bool alert: false
   property real ringSize: Style.space(46)
 
-  readonly property color accent: alert ? Color.urgent : Color.accent
+  readonly property color accent: alert ? Commons.Color.urgent : Commons.Color.accent
 
   implicitWidth: ringSize
   implicitHeight: column.implicitHeight
@@ -34,7 +35,7 @@ Item {
         anchors.centerIn: parent
         textFormat: Text.PlainText
         text: root.glyph
-        color: Color.popups.text
+        color: Commons.Color.popups.text
         font.family: Style.font.family
         font.pixelSize: parent.height * 0.5
       }
@@ -45,7 +46,7 @@ Item {
       width: parent.width
       horizontalAlignment: Text.AlignHCenter
       text: root.value
-      color: root.alert ? Color.urgent : Color.popups.text
+      color: root.alert ? Commons.Color.urgent : Commons.Color.popups.text
       font.family: Style.font.family
       font.pixelSize: Style.font.subtitle
       font.bold: true
@@ -58,7 +59,7 @@ Item {
       horizontalAlignment: Text.AlignHCenter
       visible: root.caption !== ""
       text: root.caption
-      color: Qt.darker(Color.popups.text, 1.45)
+      color: Qt.darker(Commons.Color.popups.text, 1.45)
       font.family: Style.font.family
       font.pixelSize: Style.font.caption
       elide: Text.ElideRight

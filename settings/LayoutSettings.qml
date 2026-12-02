@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 
 // Where the widgets sit and how big they are.
 Column {
@@ -10,7 +11,7 @@ Column {
   signal positionPicked(string position)
   signal settingChanged(string key, int value)
 
-  readonly property color foreground: Color.popups.text
+  readonly property color foreground: Commons.Color.popups.text
 
   spacing: Style.spacing.md
 

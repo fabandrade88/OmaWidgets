@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 // A labelled text field for a setting that is a folder, a place or a list of
@@ -20,7 +21,7 @@ Column {
   signal committed(string text)
   signal dismissed()
 
-  readonly property color foreground: Color.popups.text
+  readonly property color foreground: Commons.Color.popups.text
   readonly property color dim: Qt.darker(foreground, 1.45)
   readonly property bool valid: accepts(field.text)
 
@@ -48,7 +49,7 @@ Column {
     id: field
     width: parent.width
     placeholderText: root.placeholderText
-    foreground: root.valid ? root.foreground : Color.urgent
+    foreground: root.valid ? root.foreground : Commons.Color.urgent
     // Settings never need more than this, and a pasted novel is not a path.
     maximumLength: 200
     onAccepted: root.commit()
@@ -64,7 +65,7 @@ Column {
     width: parent.width
     visible: text !== ""
     text: root.valid ? root.description : root.problem
-    color: root.valid ? root.dim : Color.urgent
+    color: root.valid ? root.dim : Commons.Color.urgent
     font.family: Style.font.family
     font.pixelSize: Style.font.caption
     wrapMode: Text.WordWrap

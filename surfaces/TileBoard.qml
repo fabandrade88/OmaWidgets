@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import "../model/Cells.js" as Cells
 import "../model/Grid.js" as Grid
 import "../model/Layout.js" as Layout
@@ -180,8 +181,8 @@ Item {
     width: target ? target.width : 0
     height: target ? target.height : 0
     radius: Style.cornerRadius
-    color: Util.alpha(Color.accent, 0.12)
-    border.color: Util.alpha(Color.accent, 0.6)
+    color: Util.alpha(Commons.Color.accent, 0.12)
+    border.color: Util.alpha(Commons.Color.accent, 0.6)
     border.width: Math.max(1, Style.space(2))
   }
 

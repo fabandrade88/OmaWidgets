@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import "../model/WorldClock.js" as WorldClock
 
 // A clock face: twelve marks and three hands, drawn from rectangles rather than
@@ -10,8 +11,8 @@ Item {
 
   property var date: new Date()
   property bool seconds: false
-  property color foreground: Color.popups.text
-  property color accent: Color.accent
+  property color foreground: Commons.Color.popups.text
+  property color accent: Commons.Color.accent
 
   readonly property var angles: WorldClock.hands(date)
   readonly property real radius: Math.min(width, height) / 2

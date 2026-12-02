@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "../ui"
 import "../model/Pomodoro.js" as Pomodoro
@@ -28,8 +29,8 @@ Item {
 
   // A break is a different activity, so it is a different colour. Focus borrows
   // the theme's accent like every other ring in the plugin.
-  readonly property color accent: focusing ? Color.accent : TodoColors.done
-  readonly property color foreground: Color.popups.text
+  readonly property color accent: focusing ? Commons.Color.accent : TodoColors.done
+  readonly property color foreground: Commons.Color.popups.text
   readonly property color dim: Qt.darker(foreground, 1.45)
 
   readonly property var phases: [
@@ -88,7 +89,7 @@ Item {
           radius: Style.cornerRadius
           color: isActive ? Style.selectedAccentFill : (hot ? Style.hoverFill : Style.normalFill)
           borderSpec: Border.controlSpec(isActive ? "selected" : (hot ? "hover" : "normal"),
-            root.foreground, root.accent, Color.urgent)
+            root.foreground, root.accent, Commons.Color.urgent)
 
           Column {
             id: inside

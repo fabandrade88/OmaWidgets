@@ -38,6 +38,15 @@ else
   echo "FAIL manifest — a field is over the marketplace's limits (description 500, name 120, …)"; status=1
 fi
 
+# Qt 6.12 has a Color type of its own that shadows the theme's: Omarchy 4.5+
+# reads the theme only as Commons.Color, and the marketplace flags a bare one
+# (qt612-unqualified-color).
+if grep -rnP '(?<![.\w$])Color\.\w' --include='*.qml' cards settings surfaces tiles ui widgets 2>/dev/null; then
+  echo "FAIL manifest — the theme's Color used unqualified; write Commons.Color"; status=1
+else
+  echo "ok   manifest — the theme's Color is always qualified (Qt 6.12)"
+fi
+
 step "model"
 for test in tests/*.test.js; do
   node "$test" || status=1

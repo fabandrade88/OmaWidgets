@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import "../ui"
 
 // One labelled reading with its own meter: "CPU   32%  45°" over a fill bar.
@@ -13,9 +14,9 @@ Item {
   property bool alert: false
   property bool showMeter: true
 
-  readonly property color foreground: Color.popups.text
+  readonly property color foreground: Commons.Color.popups.text
   readonly property color dim: Qt.darker(foreground, 1.45)
-  readonly property color fill: alert ? Color.urgent : Color.accent
+  readonly property color fill: alert ? Commons.Color.urgent : Commons.Color.accent
 
   width: parent ? parent.width : implicitWidth
   implicitHeight: labelRow.implicitHeight + (showMeter ? meter.implicitHeight + Style.spacing.xs : 0)
@@ -56,7 +57,7 @@ Item {
       id: valueText
       textFormat: Text.PlainText
       text: root.value
-      color: root.alert ? Color.urgent : root.foreground
+      color: root.alert ? Commons.Color.urgent : root.foreground
       font.family: Style.font.family
       font.pixelSize: Style.font.body
       font.bold: true

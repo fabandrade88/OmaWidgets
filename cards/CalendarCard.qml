@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import "../model/Calendar.js" as Calendar
 
 // What is coming up, from the .ics files on disk: the next event large, with a
@@ -53,7 +54,7 @@ Card {
         Calendar.countdown(root.next, root.now),
         root.next.location
       ].filter(function (part) { return part !== "" }).join(" · ") : ""
-      color: Color.accent
+      color: Commons.Color.accent
       font.family: root.fontFamily
       font.pixelSize: Style.font.caption
       font.bold: true

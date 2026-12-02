@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
 import qs.Commons
+import qs.Commons as Commons
 
 // A full-circle progress ring with a mark in the middle, the way iOS and macOS
 // draw a battery widget.
@@ -12,8 +13,8 @@ Item {
   id: root
 
   property real value: -1
-  property color fill: Color.accent
-  property color track: Util.alpha(Color.popups.text, 0.16)
+  property color fill: Commons.Color.accent
+  property color track: Util.alpha(Commons.Color.popups.text, 0.16)
   property real thickness: Math.max(2.5, width * 0.09)
   property bool charging: false
 
@@ -92,7 +93,7 @@ Item {
     Rectangle {
       anchors.fill: parent
       radius: width / 2
-      color: Color.popups.background
+      color: Commons.Color.popups.background
     }
 
     Text {

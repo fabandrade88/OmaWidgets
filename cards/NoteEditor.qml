@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 
 // The notes card's editor: a scrolling plain-text field that asks for the
 // keyboard until it has it, and says when it is done with — Escape, or focus
@@ -10,7 +11,7 @@ Rectangle {
   property bool editing: false
   property int maxLines: 8
   property real lineHeight: 16
-  property color foreground: Color.popups.text
+  property color foreground: Commons.Color.popups.text
   property string fontFamily: Style.font.family
   property int focusTries: 0
 
@@ -28,8 +29,8 @@ Rectangle {
   height: root.maxLines * root.lineHeight + 2 * Style.spacing.sm
   visible: root.editing
   radius: Style.cornerRadius
-  color: Util.alpha(Color.popups.text, 0.05)
-  border.color: Util.alpha(Color.accent, 0.6)
+  color: Util.alpha(Commons.Color.popups.text, 0.05)
+  border.color: Util.alpha(Commons.Color.accent, 0.6)
   border.width: Math.max(1, Style.space(1))
 
   Flickable {
@@ -47,7 +48,7 @@ Rectangle {
       textFormat: TextEdit.PlainText
       wrapMode: TextEdit.Wrap
       color: root.foreground
-      selectionColor: Util.alpha(Color.accent, 0.4)
+      selectionColor: Util.alpha(Commons.Color.accent, 0.4)
       font.family: root.fontFamily
       font.pixelSize: Style.font.bodySmall
       // Filled when editing starts, and pushed back to the service as it

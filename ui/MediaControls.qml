@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 // Previous, play/pause, next. Shared by the media card and the media tile so
@@ -30,7 +31,7 @@ Row {
 
   component TransportButton: PanelActionButton {
     property bool available: true
-    foreground: Color.popups.text
+    foreground: Commons.Color.popups.text
     enabled: available
     opacity: available ? 1 : 0.35
     fontSize: root.compact ? Style.font.body : Style.font.icon
