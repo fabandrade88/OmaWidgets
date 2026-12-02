@@ -128,9 +128,12 @@ BorderSurface {
 
   CloseButton {
     id: closeButton
+    // Inside the card's padding, level with its title, rather than in the
+    // corner where the rounding crowds them.
     anchors.top: parent.top
+    anchors.topMargin: root.contentTopInset
     anchors.right: parent.right
-    anchors.margins: Style.spacing.xs
+    anchors.rightMargin: root.contentRightInset
     z: 20
     shown: root.closable && root.hovered
     onActivated: root.closeRequested()
@@ -138,8 +141,9 @@ BorderSurface {
 
   OptionsButton {
     anchors.top: parent.top
+    anchors.topMargin: root.contentTopInset
     anchors.right: closeButton.visible ? closeButton.left : parent.right
-    anchors.margins: Style.spacing.xs
+    anchors.rightMargin: closeButton.visible ? Style.spacing.sm : root.contentRightInset
     z: 20
     visible: root.optionsId !== "" && (opacity > 0)
     shown: root.optionsId !== "" && root.hovered

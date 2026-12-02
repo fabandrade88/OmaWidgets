@@ -27,6 +27,20 @@ Item {
     saveLater.restart()
   }
 
+  // The folder, as the user would write it, for the card's tooltip.
+  readonly property string shownDir: {
+    var home = Quickshell.env("HOME") || ""
+    return home !== "" && stateDir.indexOf(home + "/") === 0 ? "~" + stateDir.substring(home.length) : stateDir
+  }
+
+  // Opens the folder in the file manager, so the note can be copied, backed up
+  // or opened in an editor. An argument, never a command line, and only an
+  // absolute path, so it cannot be read as one of xdg-open's options.
+  function openFolder() {
+    if (stateDir.charAt(0) !== "/") return
+    Quickshell.execDetached(["xdg-open", stateDir])
+  }
+
   function append(line) {
     setText(Notes.append(text, line))
     saveNow()

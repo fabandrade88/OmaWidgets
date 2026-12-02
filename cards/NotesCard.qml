@@ -40,7 +40,8 @@ Card {
     width: parent.width
     visible: !root.editing
     // Whatever is in the file is shown as text and only as text.
-    text: root.body !== "" ? root.body : "Nothing written yet. Press the pencil to start."
+    text: root.body !== "" ? root.body
+      : "Nothing written yet. Press the pencil to start. Saved as notes.txt, in the folder the other button opens."
     color: root.body !== "" ? root.foreground : root.dim
     font.family: root.fontFamily
     font.pixelSize: Style.font.bodySmall
@@ -107,9 +108,11 @@ Card {
   Row {
     anchors.horizontalCenter: parent.horizontalCenter
     spacing: Style.spacing.sm
-    visible: !!root.notes && !root.notes.oversized
+    visible: !!root.notes
 
     PanelActionButton {
+      // A file too large to edit can still be opened from its folder.
+      visible: !root.notes.oversized
       iconText: root.editing ? "󰄬" : "󰏫"
       tooltipText: root.editing ? "Done" : "Edit the note"
       foreground: root.foreground
@@ -121,6 +124,15 @@ Card {
         }
         root.editing = !root.editing
       }
+    }
+
+    PanelActionButton {
+      visible: !root.editing
+      iconText: "󰉋"
+      tooltipText: "Open the folder: " + (root.notes ? root.notes.shownDir : "")
+      foreground: root.foreground
+      bordered: true
+      onClicked: if (root.notes) root.notes.openFolder()
     }
   }
 }
