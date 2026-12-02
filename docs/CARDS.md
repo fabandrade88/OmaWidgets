@@ -390,14 +390,24 @@ time, with the ring running round the hour) or 4 × 5 large with all four.
 ### Weather
 
 The temperature now, what it feels like, wind and humidity, and the days
-ahead with their lows, highs and chance of rain — for one place you name.
+ahead with their lows, highs and chance of rain.
+
+Where is up to `weatherLocation`, which takes one of three things:
+
+- **Nothing** (the default): the city of your time zone, from the system's own
+  tzdata — `Europe/Lisbon` is Lisbon. Nothing is asked of anyone to find it,
+  and the place is never guessed from your IP address. A zone with no city,
+  such as `UTC`, asks you to type one.
+- **A city name**, such as `Porto`, or `Porto, PT` to keep to one country. It
+  is looked up once with Open-Meteo's geocoding and the first match is used;
+  the card's title shows which one, with its country. It is looked up again
+  only when you change it.
+- **A latitude and longitude**, such as `52.52,13.41`, used as they are.
 
 The forecast comes from [Open-Meteo](https://open-meteo.com), which needs no
-key and no account. Nothing is asked until `weatherLocation` holds a latitude
-and longitude, such as `52.52,13.41`; the place is never guessed from your IP
-address. What leaves the machine is those two numbers, rounded to two decimals
-(about a kilometre), and the units. `weatherPlace` is only the card's title and
-is never sent.
+key and no account. What it is sent is the latitude and longitude, rounded to
+two decimals (about a kilometre), and the units. `weatherPlace` replaces the
+title with a name of your own and is never sent.
 
 The request goes through `scripts/omawidgets-fetch` like every other fetch:
 curl stops the answer at 32 KB and eight seconds, and every field of it is
@@ -408,7 +418,7 @@ again. `weatherUnits` is `metric` or `imperial`.
 
 On the grid it is 4 × 4 with three days, 2 × 2 small (the temperature, with the
 ring showing where it sits between today's low and high) or 4 × 6 large with
-the week. `weather` prints the temperature and WMO code over IPC.
+the week. `weather` prints the temperature, WMO code and place over IPC.
 
 ### Photos
 

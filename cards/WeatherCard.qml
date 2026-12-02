@@ -2,7 +2,7 @@ import QtQuick
 import qs.Commons
 import "../model/Weather.js" as Weather
 
-// Now, and the days ahead, for the one place the user named.
+// Now, and the days ahead, for one place: typed, named, or the time zone's.
 Card {
   id: root
 
@@ -14,17 +14,18 @@ Card {
   readonly property var days: weather ? weather.days.slice(0, maxDays) : []
   readonly property string units: config.weatherUnits || "metric"
 
-  title: config.weatherPlace ? config.weatherPlace : "Weather"
+  title: weather && weather.placeName !== "" ? weather.placeName : "Weather"
   glyph: now ? Weather.glyph(now.code, now.day) : "󰖕"
-  meta: !weather || !weather.configured ? "no location set"
+  meta: !weather ? "no location set"
+    : !weather.configured ? (weather.error !== "" ? weather.error : weather.locating ? "finding the place…" : "no location set")
     : now ? Weather.describe(now.code) : (weather.error !== "" ? weather.error : "asking Open-Meteo…")
 
   Text {
     textFormat: Text.PlainText
     width: parent.width
-    visible: !root.weather || !root.weather.configured
-    text: "Press the gear, or right-click, to set where: a latitude and longitude, such as 52.52, 13.41. "
-      + "Only those numbers, rounded to about a kilometre, are sent to Open-Meteo."
+    visible: !root.weather || (!root.weather.configured && !root.weather.locating)
+    text: "Press the gear, or right-click, to say where: a city, such as Lisbon, "
+      + "or a latitude and longitude, such as 52.52, 13.41."
     color: root.dim
     font.family: root.fontFamily
     font.pixelSize: Style.font.caption

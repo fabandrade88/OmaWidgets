@@ -64,7 +64,7 @@ and nothing is polled that a signal can report.
 | **Calendar** | Optional: what is coming up, from the `.ics` files on your disk, with a countdown to the next event |
 | **Notes** | Optional: a sticky note on the desktop, edited in place and kept as a plain text file |
 | **Clock** | Optional: an analog face, the date and week, and up to four other time zones |
-| **Weather** | Optional: now and the week ahead from Open-Meteo, for a place you name — no key, no IP lookup |
+| **Weather** | Optional: now and the week ahead from Open-Meteo, for your time zone's city, a city you name, or coordinates — no key, no IP lookup |
 | **Photos** | Optional: a picture from a folder of yours, changing every few minutes |
 | **Shortcuts** | Optional: buttons for a terminal, a screenshot, the lock and more, from a fixed list of Omarchy commands |
 | **Disks & network** | Optional: how full each disk is, and download and upload with a short history |

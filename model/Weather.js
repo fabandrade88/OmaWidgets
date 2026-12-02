@@ -1,9 +1,11 @@
+.import "Place.js" as Place
+
 // The weather card: where to ask, what Open-Meteo answered, and how to say it.
 //
 // Open-Meteo needs no key and no account. What leaves the machine is the
 // latitude and longitude the user typed, rounded to two decimals (about a
-// kilometre), and the units. Nothing is asked until a location is set, and the
-// location is never guessed from the IP address.
+// kilometre), and the units. With no location typed, the place comes from the
+// system's time zone (Place.js); it is never guessed from the IP address.
 
 var HOST = "https://api.open-meteo.com/v1/forecast"
 var MAX_BODY = 32 * 1024
@@ -19,16 +21,28 @@ function location(text) {
   return { lat: lat, lon: lon }
 }
 
-// The stored form of a location: "52.52,13.41", or "" for none or a bad one.
+// The stored form of a location: "52.52,13.41", a city name, or "" for
+// automatic (and for anything that is neither).
 function cleanLocation(text) {
   var at = location(text)
-  return at ? at.lat + "," + at.lon : ""
+  return at ? at.lat + "," + at.lon : Place.cleanName(text)
 }
 
-// The one URL this card ever fetches. Every part is a number or a constant.
+// What a stored location asks for: "auto", "coords" or "name".
+function mode(text) {
+  var t = cleanLocation(text)
+  return t === "" ? "auto" : location(t) ? "coords" : "name"
+}
+
+// The forecast URL for typed coordinates; see urlAt for the others.
 function url(text, units) {
-  var at = location(text)
-  if (!at) return ""
+  return urlAt(location(text), units)
+}
+
+// The one forecast URL this card ever fetches. Every part is a number or a
+// constant.
+function urlAt(at, units) {
+  if (!at || typeof at.lat !== "number" || typeof at.lon !== "number") return ""
   var imperial = units === "imperial"
   return HOST + "?latitude=" + at.lat + "&longitude=" + at.lon
     + "&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,relative_humidity_2m"
@@ -128,7 +142,8 @@ function dayName(date, index) {
 
 if (typeof module !== "undefined") {
   module.exports = {
-    MAX_BODY: MAX_BODY, UNITS: UNITS, location: location, cleanLocation: cleanLocation, url: url,
+    MAX_BODY: MAX_BODY, UNITS: UNITS, location: location, cleanLocation: cleanLocation, mode: mode,
+    url: url, urlAt: urlAt,
     parse: parse, describe: describe, glyph: glyph, degrees: degrees, wind: wind, dayName: dayName
   }
 }

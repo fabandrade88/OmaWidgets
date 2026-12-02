@@ -99,11 +99,15 @@ plugin does without the reading.
 **It talks to the network in three places, and you can turn each off.** The
 update check reads this repository's published `manifest.json`, at most once a
 day; album art is fetched when the player publishes a remote URL; and the
-weather card, if you switch it on and give it a place, asks Open-Meteo every
-thirty minutes while it is on screen. `updateCheck: false` stops the daily
+weather card, if you switch it on, asks Open-Meteo every thirty minutes while
+it is on screen. `updateCheck: false` stops the daily
 check; `albumArt: false` stops art entirely, local files included; the weather
-card is off by default, sends nothing without `weatherLocation`, and sends
-only that latitude and longitude, rounded to about a kilometre, and the units.
+card is off by default and sends only a latitude and longitude, rounded to
+about a kilometre, and the units. With `weatherLocation` empty, that place is
+the city tzdata names for your time zone, read on this machine; typed
+coordinates are sent as they are; a city name is sent once, to Open-Meteo's
+geocoding service, to find its coordinates, and looked up again only when you
+change it. The place is never guessed from your IP address.
 Open-Meteo, like any server, also sees your IP address and curl's default
 `User-Agent`, and is asked to give times in the zone it places you in. Neither setting disables an explicit request:
 the popup's **Check now** button and the `checkForUpdate` IPC verb both ask
@@ -266,7 +270,9 @@ one to four absolute folders, refuses `..` and newlines, and reads `.ics` files
 under a count, size, depth and time ceiling. `scripts/omawidgets-zones` takes
 up to eight time zone names, looks each up only if it is shaped like an IANA
 name and is a file under `/usr/share/zoneinfo`, passes it to `date` only as
-`TZ=`, and never echoes it back. `scripts/omawidgets-photos` takes one absolute
+`TZ=`, and never echoes it back; with `--here` alone it instead prints the
+system's own zone and its coordinates from `zone1970.tab`, both checked for
+shape, under a two-second timeout. `scripts/omawidgets-photos` takes one absolute
 folder, refuses `..` and newlines, follows no symlink below it while listing,
 and lists at most 2000 pictures three levels deep, skipping any name with a
 control character; each picture shown is then copied by `omawidgets-fetch

@@ -54,7 +54,7 @@ Column {
     if (id === Settings.CARD_CLOCK)
       return c.clockZones.length === 0 ? "local time" : c.clockZones.join(", ")
     if (id === Settings.CARD_WEATHER)
-      return c.weatherLocation === "" ? "no location set" : (c.weatherPlace || c.weatherLocation)
+      return c.weatherPlace || (c.weatherLocation === "" ? "from your time zone" : c.weatherLocation)
     if (id === Settings.CARD_PHOTOS)
       return (c.photosPath || "~/Pictures") + " · every " + c.photosMinutes + "m"
     if (id === Settings.CARD_SHORTCUTS)

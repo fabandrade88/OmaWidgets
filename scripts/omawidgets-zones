@@ -15,6 +15,12 @@
 # slashes; no dots, so no `..`) and is a file under /usr/share/zoneinfo; then
 # it reaches `date` as TZ=:<that file>, never as part of a command line.
 #
+# `omawidgets-zones --here` instead prints where this machine's own time zone
+# is: "<coordinates>\t<zone>" from tzdata's zone1970.tab, coordinates in ISO
+# 6709 as the table writes them, or nothing for a zone the table has no place
+# for (UTC, say). The weather card uses it when no location is typed: a city
+# found without asking anyone.
+#
 # Output: "<index>\t<offset>" per zone, in the order given, where the index is
 # the zone's position counting from 0 and the offset is date's +HHMM, or
 # "invalid". The name itself is never echoed back.
@@ -26,12 +32,28 @@ LC_ALL=C
 export LC_ALL
 
 zoneinfo=/usr/share/zoneinfo
+shape='^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+){0,2}$'
+
+if [[ $# -eq 1 && $1 == --here ]]; then
+  # The zone the system is set to is the target of /etc/localtime, with
+  # tzdata's own folder (and its posix/ or right/ variants) taken off.
+  zone=$(timeout 2 readlink -f -- /etc/localtime 2>/dev/null) || exit 0
+  zone=${zone#"$zoneinfo"/}
+  zone=${zone#posix/}
+  zone=${zone#right/}
+  [[ ${#zone} -le 48 && $zone =~ $shape ]] || exit 0
+  timeout 2 awk -F '\t' -v zone="$zone" \
+    '!/^#/ && $3 == zone && $2 ~ /^[+-][0-9]+[+-][0-9]+$/ { print $2 "\t" $3; exit }' \
+    "$zoneinfo/zone1970.tab" 2>/dev/null
+  exit 0
+fi
+
 (( $# <= 8 )) || exit 2
 
 index=0
 for zone in "$@"; do
   offset=invalid
-  if [[ ${#zone} -le 48 && $zone =~ ^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+){0,2}$ && -f $zoneinfo/$zone ]]; then
+  if [[ ${#zone} -le 48 && $zone =~ $shape && -f $zoneinfo/$zone ]]; then
     offset=$(TZ=":$zoneinfo/$zone" date +%z) || offset=invalid
     [[ $offset =~ ^[+-][0-9]{4}$ ]] || offset=invalid
   fi

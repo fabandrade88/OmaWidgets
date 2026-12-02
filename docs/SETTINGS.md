@@ -72,7 +72,7 @@ omarchy-shell omawidgets note                   # the whole note
 omarchy-shell omawidgets disks                  # one line a disk: mount, used and total bytes
 omarchy-shell omawidgets network                # bytes a second, down and up
 omarchy-shell omawidgets worldClock             # each other place and its offset in minutes
-omarchy-shell omawidgets weather                # temperature and WMO code, or why there is none
+omarchy-shell omawidgets weather                # temperature, WMO code and place, or why there is none
 omarchy-shell omawidgets photo                  # the picture the frame shows
 omarchy-shell omawidgets nextPhoto              # and the next one
 omarchy-shell omawidgets shortcuts              # the shortcut ids shown
@@ -113,8 +113,8 @@ typo costs you one setting rather than the widget.
 | `calendarDays` | `7` | 1–31 days ahead |
 | `clockZones` | `[]` | Up to four IANA zones such as `Asia/Tokyo`, shown beside the local time |
 | `clockSeconds` | `false` | Show seconds on the clock, redrawing it every second |
-| `weatherLocation` | `""` | `latitude,longitude` for the weather card, such as `52.52,13.41`. Rounded to two decimals and sent to Open-Meteo; empty sends nothing |
-| `weatherPlace` | `""` | The weather card's title. Never sent anywhere |
+| `weatherLocation` | `""` | Where the weather card asks about: empty for your time zone's city, found on this machine; a city name such as `Porto` or `Porto, PT`, looked up once with Open-Meteo; or `latitude,longitude` such as `52.52,13.41`. What reaches Open-Meteo's forecast is two numbers rounded to two decimals |
+| `weatherPlace` | `""` | The weather card's title, instead of the city found. Never sent anywhere |
 | `weatherUnits` | `"metric"` | `metric` (°C, km/h) or `imperial` (°F, mph) |
 | `photosPath` | `""` | The folder the photo frame shows: an absolute path or one starting `~/`. Empty is `~/Pictures` |
 | `photosMinutes` | `5` | 1–1440 minutes each picture stays |

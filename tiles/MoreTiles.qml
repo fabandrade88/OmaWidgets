@@ -101,7 +101,7 @@ Loader {
       readonly property var today: weather && weather.days.length > 0 ? weather.days[0] : null
       glyph: now ? Weather.glyph(now.code, now.day) : "󰖕"
       value: now ? Weather.degrees(now.temperature) : "\u2014"
-      caption: now ? Weather.describe(now.code) : (weather && weather.configured ? "\u2026" : "no location")
+      caption: now ? Weather.describe(now.code) : (weather && (weather.configured || weather.locating) ? "\u2026" : "no location")
       fraction: now && today && today.high > today.low
         ? Math.max(0, Math.min(1, (now.temperature - today.low) / (today.high - today.low))) : -1
     }

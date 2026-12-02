@@ -110,11 +110,11 @@ Item {
       }).join("\n")
     }
 
-    // The weather card's reading: temperature, WMO code, and the error if any.
+    // The weather card's reading: temperature, WMO code and place, or the error.
     function weather(): string {
       var w = root.service.widgets.weather
-      if (!w.configured) return "no location"
-      return w.current ? w.current.temperature + "\t" + w.current.code : (w.error || "waiting")
+      if (!w.configured) return w.error || (w.locating ? "locating" : "no location")
+      return w.current ? w.current.temperature + "\t" + w.current.code + "\t" + w.placeName : (w.error || "waiting")
     }
 
     // The photo frame: the picture shown, and a step to the next.

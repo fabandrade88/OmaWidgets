@@ -45,7 +45,8 @@ t.ok(!CardOptions.pathOk("/tmp/$(id)"), "a command is refused")
 
 t.ok(CardOptions.locationOk("52.52, 13.41"), "a latitude and longitude")
 t.ok(CardOptions.locationOk(""), "no location is allowed")
-t.ok(!CardOptions.locationOk("Berlin"), "a name is not a location")
+t.ok(CardOptions.locationOk("Berlin"), "a city name is a location")
+t.ok(!CardOptions.locationOk("Berlin&x=1"), "but not one that could shape a query")
 t.ok(!CardOptions.locationOk("95, 13"), "out of range is refused")
 
 process.exit(t.report("options"))

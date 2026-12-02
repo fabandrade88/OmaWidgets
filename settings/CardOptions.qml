@@ -83,11 +83,12 @@ Loader {
       function commit() { where.commit(); place.commit() }
       TextRow {
         id: where
-        label: "Latitude, longitude"
-        placeholderText: "52.52, 13.41"
-        description: "Right-click a spot on any map to copy it. Only these numbers, "
-          + "rounded to about a kilometre, are sent to Open-Meteo."
-        problem: "Two numbers, such as 52.52, 13.41."
+        label: "City, or latitude and longitude"
+        placeholderText: "Automatic, from your time zone"
+        description: "Empty uses your time zone's city, found on this machine. A city "
+          + "such as Porto, PT is looked up once with Open-Meteo; coordinates are sent "
+          + "rounded to about a kilometre."
+        problem: "A city name, such as Porto or Porto, PT; or two numbers, such as 52.52, 13.41."
         value: root.config.weatherLocation || ""
         accepts: CardOptions.locationOk
         onCommitted: function (text) { root.optionChanged("weatherLocation", text) }
@@ -97,7 +98,7 @@ Loader {
         id: place
         label: "Name shown on the card"
         placeholderText: "Berlin"
-        description: "Only a label: it never leaves this machine."
+        description: "Only a label, instead of the city found: it never leaves this machine."
         value: root.config.weatherPlace || ""
         onCommitted: function (text) { root.optionChanged("weatherPlace", text) }
         onDismissed: root.dismissed()
