@@ -279,8 +279,12 @@ editor, editing stops. A note longer than 20,000 characters, or over 64 KB, is
 shown and never written over, since saving would cut it short. `appendNote`
 and `newNote` wait while a note is being typed into, and `newNote` refuses once
 a hundred notes are listed. A note deleted while it is being saved is sent to
-the Trash once that save lands, so it cannot come back; a save that fails is
-kept on the card, said so, and tried again, never retried in a loop. Saved
+the Trash once that save lands, so it cannot come back, and deletes go to the
+Trash one after another. A save that fails keeps its words, whichever note is
+open by then: the note shows them, says it could not save, and tries again
+when it is left or typed in, never in a loop. A new note whose name another
+file already has is never read from that file; it takes a name not tried yet,
+ten at most. Saved
 notes are mode 0600, and a save replaces the file, so a hard link to a note
 does not follow its edits. Saving writes the note as the card holds it, with
 the same cleaning as reading: carriage returns, control and invisible

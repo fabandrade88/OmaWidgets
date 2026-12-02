@@ -31,10 +31,31 @@ Item {
 
   function relist() { if (usable && !lister.running) lister.running = true }
 
-  // To the desktop's Trash rather than gone, so a slip can be undone.
+  // To the desktop's Trash rather than gone, so a slip can be undone. One at
+  // a time, in order: a Process started again while running runs only once.
+  // Until a note has gone, the listing leaves it out, so it cannot come back.
+  property var trashQueue: []
+  property var leaving: ({})
   function trash(path) {
     if (path.charAt(0) !== "/") return
-    trasher.command = ["gio", "trash", "--", path]
+    var next = Object.assign({}, leaving)
+    next[path.substring(path.lastIndexOf("/") + 1)] = true
+    leaving = next
+    trashQueue = trashQueue.concat([path])
+    pumpTrash()
+  }
+  // A note deleted while its save is still being written: kept out of the
+  // listing until that save lands and the file follows it to the Trash.
+  function hide(name, on) {
+    var next = Object.assign({}, leaving)
+    if (on) next[name] = true
+    else delete next[name]
+    leaving = next
+  }
+  function pumpTrash() {
+    if (trasher.running || trashQueue.length === 0) return
+    trasher.command = ["gio", "trash", "--", trashQueue[0]]
+    trashQueue = trashQueue.slice(1)
     trasher.running = true
   }
 
@@ -64,7 +85,7 @@ Item {
           migrator.running = true
           return
         }
-        root.listed(found)
+        root.listed(found.filter(function (e) { return !root.leaving[e.name] }))
       }
     }
   }
@@ -75,7 +96,15 @@ Item {
     onExited: root.relist()
   }
 
-  Process { id: trasher; onExited: root.relist() }
+  Process {
+    id: trasher
+    onExited: {
+      var path = trasher.command[3]
+      root.hide(path.substring(path.lastIndexOf("/") + 1), false)
+      if (root.trashQueue.length > 0) Qt.callLater(root.pumpTrash)
+      else root.relist()
+    }
+  }
 
   Component.onCompleted: if (usable) mkdirProcess.running = true
 }
