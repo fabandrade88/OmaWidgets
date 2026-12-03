@@ -40,13 +40,16 @@ fi
 
 # Qt 6.12 has a Color type of its own that shadows the theme's: Omarchy 4.5+
 # reads the theme only as Commons.Color, and the marketplace flags a bare one
-# (qt612-unqualified-color).
-if grep -rnP --exclude-dir=.git --exclude-dir=tests --exclude-dir=qs --include='*.qml' \
-    '(?<![.\w$])Color\.\w|\btarget\s*:\s*Color\b' . 2>/dev/null; then
-  echo "FAIL manifest — the theme's Color used unqualified; write Commons.Color"; status=1
-else
-  echo "ok   manifest — the theme's Color is always qualified (Qt 6.12)"
-fi
+# (qt612-unqualified-color). A grep that could not run (exit 2) is a failure,
+# never a pass: an earlier guard named a missing folder and passed blind.
+rc=0
+grep -rnP --exclude-dir=.git --exclude-dir=tests --exclude-dir=qs --include='*.qml' \
+  '(?<![.\w$])Color\.\w|\btarget\s*:\s*Color\b' . || rc=$?
+case $rc in
+  0) echo "FAIL manifest — the theme's Color used unqualified; write Commons.Color"; status=1 ;;
+  1) echo "ok   manifest — the theme's Color is always qualified (Qt 6.12)" ;;
+  *) echo "FAIL manifest — the Color guard could not run (grep exit $rc)"; status=1 ;;
+esac
 
 step "model"
 for test in tests/*.test.js; do
