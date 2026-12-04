@@ -3,7 +3,8 @@
 # The notes card's folder: listing it, and saving one note into it.
 #
 # Usage: omawidgets-notes <folder>
-#        omawidgets-notes --save <folder> <name> <new|replace>   (text on stdin)
+#        omawidgets-notes --save <folder> <name> new            (text on stdin)
+#        omawidgets-notes --save <folder> <name> replace <md5|none>
 #
 # The folder must be absolute and free of newlines and `..`; a name must be
 # plain letters, digits, spaces, dots, dashes and underscores ending in .md.
@@ -20,10 +21,17 @@
 # one: a note cannot be made to write through a symlink. A name that is a link,
 # or anything but a regular file, is refused. With `new` the note must not
 # exist yet (a hard link, which fails rather than replacing), so a new note can
-# never overwrite one already there.
+# never overwrite one already there. With `replace` the note is replaced only
+# while it still holds what the card last read or wrote, the MD5 given (`none`
+# when it knows nothing): a note changed elsewhere since, by another editor or
+# a sync, is left alone and the card keeps its words apart. The check is made
+# right before the rename, after the text has been read; an editor writing in
+# that instant can still lose to it, as no other program takes a lock. A note
+# gone meanwhile is created again, as a new one would be.
 #
 # Exit codes: 0 done, 2 bad arguments, 3 a new note's name is taken, 4 the
-# name is not a plain file, 5 could not write, 6 more than 64 KB.
+# name is not a plain file, 5 could not write, 6 more than 64 KB, 7 the note
+# changed since the card read it.
 set -uo pipefail
 
 PATH=/usr/bin:/bin
@@ -36,9 +44,9 @@ folder_ok() { [[ $1 == /* && $1 != *$'\n'* && $1 != *..* ]]; }
 name_ok() { [[ $1 =~ $name_shape && $1 != *..* ]]; }
 
 if [[ ${1-} == --save ]]; then
-  (( $# == 4 )) || exit 2
-  folder=$2 name=$3 mode=$4
-  folder_ok "$folder" && name_ok "$name" && [[ $mode == new || $mode == replace ]] || exit 2
+  folder=${2-} name=${3-} mode=${4-} expect=${5-}
+  [[ $mode == new && $# == 4 ]] || [[ $mode == replace && $# == 5 && $expect =~ ^([0-9a-f]{32}|none)$ ]] || exit 2
+  folder_ok "$folder" && name_ok "$name" || exit 2
   [[ -d $folder ]] || exit 5
   target=$folder/$name
   [[ ! -L $target && ( ! -e $target || -f $target ) ]] || exit 4
@@ -46,11 +54,18 @@ if [[ ${1-} == --save ]]; then
   trap 'rm -f -- "$tmp"' EXIT
   head -c 65537 >"$tmp" || exit 5
   (( $(stat -c %s -- "$tmp") <= 65536 )) || exit 6
-  if [[ $mode == new ]]; then
+  if [[ $mode == new || ( ! -e $target && ! -L $target ) ]]; then
     # Taken only if the name is really there now; a folder without hard links
     # (vfat, some FUSE mounts) or a full disk is a failure to write instead.
-    ln -T -- "$tmp" "$target" 2>/dev/null || { [[ -e $target || -L $target ]] && exit 3; exit 5; }
+    # A replaced note that came back meanwhile has changed.
+    taken=3; [[ $mode == replace ]] && taken=7
+    ln -T -- "$tmp" "$target" 2>/dev/null || { [[ -e $target || -L $target ]] && exit "$taken"; exit 5; }
   else
+    # md5sum opens the file itself, under the timeout, so even a FIFO swapped
+    # in after the check above cannot hold the save open.
+    [[ ! -L $target && -f $target ]] || exit 4
+    now=$(timeout 2 md5sum -- "$target" 2>/dev/null) || exit 5
+    [[ ${now%% *} == "$expect" ]] || exit 7
     mv -fT -- "$tmp" "$target" || exit 5
     trap - EXIT
   fi

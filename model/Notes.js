@@ -63,6 +63,18 @@ function newName(date, taken) {
   return name
 }
 
+// Where a note's words go when its file changed elsewhere since it was read:
+// "<name>-conflict.md" beside it, made unique against `taken`, so both
+// versions stay to be merged by hand.
+function conflictName(name, taken) {
+  var stem = isName(name) ? name.slice(0, -3).replace(/-conflict(-\d+)?$/, "") : "note"
+  var base = stem.slice(0, 60) + "-conflict"
+  var list = Array.isArray(taken) ? taken : []
+  var out = base + ".md"
+  for (var i = 2; list.indexOf(out) !== -1 && i < 1000; i++) out = base + "-" + i + ".md"
+  return isName(out) ? out : newName(new Date(), list)
+}
+
 // The helper's listing as the notes to show: one "<name>\t<seconds>\t<first
 // line>" per line, kept only with a valid name, each name once, most recently
 // changed first, and bounded. Each entry is { name, modified, title }.
@@ -77,6 +89,17 @@ function parseListing(text) {
     out.push({ name: name, modified: stamp, title: title(parts.slice(2).join(" ")).slice(0, 80) })
   })
   return out.sort(function (a, b) { return b.modified - a.modified }).slice(0, MAX_NOTES)
+}
+
+// A listing with the notes that have no file yet put first, each name once:
+// a new note still open, or one whose save failed, is not dropped from view.
+function withUnwritten(found, unwritten, now) {
+  var out = Array.isArray(found) ? found.slice() : []
+  var have = out.map(function (e) { return e.name })
+  ;(Array.isArray(unwritten) ? unwritten : []).forEach(function (n) {
+    if (isName(n) && have.indexOf(n) === -1) { have.push(n); out.unshift({ name: n, modified: now, title: "" }) }
+  })
+  return out
 }
 
 // When a note was last changed, briefly: "14:30" today, "Yesterday", "2 Dec".
@@ -99,6 +122,6 @@ if (typeof module !== "undefined") {
   module.exports = {
     MAX_CHARS: MAX_CHARS, MAX_FILE: MAX_FILE, clean: clean, lines: lines,
     firstLine: firstLine, append: append, MAX_NOTES: MAX_NOTES, isName: isName,
-    newName: newName, parseListing: parseListing, title: title, when: when
+    newName: newName, conflictName: conflictName, parseListing: parseListing, withUnwritten: withUnwritten, title: title, when: when
   }
 }

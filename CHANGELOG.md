@@ -8,6 +8,14 @@ numbers are the ones in `manifest.json`.
 
 ### Fixed
 
+- **Notes changed elsewhere are no longer overwritten.** When a note was
+  edited in another editor or arrived from a sync while the card had unsaved
+  words in it, the card's save replaced it. A save now replaces a note only
+  while the file still holds what the card read or last wrote (checked by
+  MD5 just before the rename); otherwise both are kept, your words in
+  `<name>-conflict.md`, which the card opens and labels. Raised by the
+  marketplace review of 1.11.0.
+
 - **Theme colours under Qt 6.12.** Qt 6.12, shipped with Omarchy 4.5 and
   later, has a `Color` type of its own that can shadow the theme's. Every card,
   tile and setting now reads the theme as `Commons.Color`, as Omarchy's own

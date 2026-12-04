@@ -19,6 +19,8 @@ Item {
   property int generation: 0
   // A save is under way, so any listing now could be stale.
   property bool holding: false
+  // Notes with no file yet that stay listed anyway (a new one open, or kept).
+  property var unwritten: []
   readonly property bool usable: folder.charAt(0) === "/"
   // The folder, as the user would write it, for the card's tooltip.
   readonly property string shownDir: {
@@ -85,7 +87,8 @@ Item {
           migrator.running = true
           return
         }
-        root.listed(found.filter(function (e) { return !root.leaving[e.name] }))
+        root.listed(Notes.withUnwritten(found.filter(function (e) { return !root.leaving[e.name] }),
+          root.unwritten, Date.now()))
       }
     }
   }

@@ -18,7 +18,22 @@ t.eq(Notes.newName(d, ["note-20261202-090507.md", "note-20261202-090507-2.md"]),
   "note-20261202-090507-3.md", "and again")
 t.ok(Notes.isName(Notes.newName(new Date(NaN), [])), "a bad date still gives a good name")
 
+t.eq(Notes.conflictName("Shopping list.md", []), "Shopping list-conflict.md", "a copy beside the note")
+t.eq(Notes.conflictName("a.md", ["a-conflict.md"]), "a-conflict-2.md", "made unique")
+t.eq(Notes.conflictName("a-conflict.md", ["a-conflict.md"]), "a-conflict-2.md", "a copy of a copy is not a-conflict-conflict")
+t.eq(Notes.conflictName("a-conflict-2.md", ["a-conflict.md"]), "a-conflict-2.md", "and keeps its stem")
+t.ok(Notes.isName(Notes.conflictName("x".repeat(80) + ".md", [])), "a long name still gives a good one")
+t.ok(Notes.conflictName("x".repeat(80) + ".md", []).length <= 72, "cut to fit")
+t.ok(Notes.isName(Notes.conflictName("../evil.md", [])), "a bad name gives a good one")
+t.ok(Notes.isName(Notes.conflictName("a.md", null)), "no list is an empty one")
+
 function names(list) { return list.map(function (e) { return e.name }) }
+var listed = [{ name: "b.md", modified: 5, title: "b" }]
+t.deep(names(Notes.withUnwritten(listed, ["new.md", "b.md"], 9)), ["new.md", "b.md"], "unwritten first, each once")
+t.eq(Notes.withUnwritten(listed, ["new.md"], 9)[0].modified, 9, "as of now")
+t.deep(names(Notes.withUnwritten(listed, ["../x.md", "", null], 9)), ["b.md"], "only good names")
+t.deep(names(Notes.withUnwritten(null, null, 9)), [], "nothing is nothing")
+t.eq(listed.length, 1, "the listing is not changed in place")
 var listing = Notes.parseListing("old.md\t1000\tfirst\nnew.md\t2000\t# Shopping\nbad name?.md\t3000\tx\n.x.md\t1\t\n\n")
 t.deep(names(listing), ["new.md", "old.md"], "most recent first, bad names left out")
 t.eq(listing[0].title, "Shopping", "titled by the first line, without #")

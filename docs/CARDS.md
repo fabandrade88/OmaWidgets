@@ -352,6 +352,12 @@ a note is at most 20,000 characters. A longer one, or a file over 64 KB, is
 shown but not editable on the card, and never written over. Opening a note and
 going back writes nothing: only what you type is saved.
 
+A note you edit somewhere else (another editor, Syncthing, Nextcloud) shows
+the new version on the card as long as you have nothing unsaved in it. If it
+changes while you are typing, the card does not write over it: your words go
+to a copy beside it, `<name>-conflict.md`, which the card opens and labels
+"<name> changed elsewhere; yours is here". Both versions stay, to merge by hand.
+
 `omarchy-shell omawidgets appendNote "Call the dentist"` adds a line to the note
 shown without opening anything, `newNote "text"` starts one, `note` prints the
 note shown and `notes` lists their files. On the grid it is 4 × 4, 2 × 2 small

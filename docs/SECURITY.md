@@ -290,6 +290,20 @@ does not follow its edits. Saving writes the note as the card holds it, with
 the same cleaning as reading: carriage returns, control and invisible
 characters are dropped.
 
+**A note changed elsewhere is never overwritten.** Notes are files another
+editor or a sync tool may write too, so the card replaces a note only while
+it still holds what the card last read or wrote there: the save hands the
+helper that version's MD5, and the helper compares it with the file right
+before the rename. If the note changed in between, nothing is written; the
+words typed here go to a new note beside it, `<name>-conflict.md`, and the
+card opens that copy and says which note changed, so both versions are there
+to merge by hand. A note the card holds no version of is treated the same
+way, and so is one with bytes that are not UTF-8, since writing it back would
+change them. The check and the rename are not one step: an editor writing in
+that instant can still lose to the card, because no other program takes a
+lock. A note deleted elsewhere while it is edited is written again, never
+over a file that appeared under its name meanwhile.
+
 **A card's options are written by the bar widget, not by the card.** Calendar,
 Clock, Weather, Photos and Shortcuts can show their options on the card itself.
 The desktop never writes settings: a card asks the bar widget, the plugin's
@@ -326,7 +340,8 @@ bytes. It is also the notes card's only way to write: `--save` takes at most
 64 KB on stdin, writes a new file in the folder and renames it into place,
 which never follows a link, refuses a name that is a link or not a plain file,
 and creates a new note with a hard link, which fails rather than replace a file
-already there. The calendar and
+already there. It replaces a note only when the file's MD5, computed under a
+two-second timeout, still matches the one the card gives it. The calendar and
 photo helpers check their folders under a timeout too, so a network mount that stopped answering cannot hang them. `scripts/omawidgets-dev-sync` is a
 development convenience that copies a checkout into the plugin directory;
 nothing runs it during `omarchy plugin add`, `enable`, `update` or `remove`.

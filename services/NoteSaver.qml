@@ -12,6 +12,10 @@ import Quickshell.Io
 // Saves wait in a queue, one entry per note, so saving one note while another
 // is still being written loses neither, and a burst of saves to the same note
 // writes only its latest text.
+//
+// A note is replaced only while its file still holds what was last read or
+// written here (`bases`, an MD5 per note): one changed elsewhere meanwhile is
+// left alone, and `conflicted` hands its words back to be kept apart.
 Item {
   id: root
 
@@ -24,6 +28,8 @@ Item {
   // Notes whose last save failed, by name: { text, isNew }. Their words stay
   // here, shown when the note is opened, until a save of them lands.
   property var unsaved: ({})
+  // What each note's file held when last read or written here, as an MD5.
+  property var bases: ({})
 
   signal saved(string name)
   // A new note's name was taken on disk; nothing was written. `tried` holds
@@ -33,6 +39,16 @@ Item {
   // The save of a note deleted meanwhile has ended; `wrote` if a file is
   // there to send to the Trash.
   signal cancelled(string name, bool wrote)
+  // The note's file changed elsewhere since it was read; nothing was written.
+  signal conflicted(string name, string text)
+
+  // Records the file a note holds (its text as read or written), or forgets it.
+  function know(name, text) {
+    var next = Object.assign({}, bases)
+    if (text === null) delete next[name]
+    else next[name] = Qt.md5(text)
+    bases = next
+  }
 
   function save(name, text, isNew, tried) {
     keep(name, null)
@@ -108,7 +124,8 @@ Item {
     var job = queue[0]
     queue = queue.slice(1)
     process.job = job
-    process.command = ["bash", "--", scriptPath, "--save", folder, job.name, job.isNew ? "new" : "replace"]
+    process.command = ["bash", "--", scriptPath, "--save", folder, job.name]
+      .concat(job.isNew ? ["new"] : ["replace", bases[job.name] || "none"])
     process.stdinEnabled = true
     process.running = true
   }
@@ -125,12 +142,13 @@ Item {
       var job = process.job
       process.job = null
       if (job.cancelled) root.cancelled(job.name, code === 0 || !job.isNew)
-      else if (code === 0) { root.keep(job.name, null); root.saved(job.name) }
+      else if (code === 0) { root.keep(job.name, null); root.know(job.name, job.text); root.saved(job.name) }
       else {
         // Newer words for the same note, queued meanwhile, go with this outcome.
         var later = root.take(job.name)
         var text = later ? later.text : job.text
         if (code === 3) root.taken(job.name, text, job.tried.concat([job.name]))
+        else if (code === 7) { root.know(job.name, null); root.conflicted(job.name, text) }
         else root.fail(job.name, text, job.isNew, code)
       }
       Qt.callLater(root.pump)

@@ -57,15 +57,32 @@ printf 'hello\n' | bash "$script" --save "$s" new.md new
 check "saves a new note" "$?:$(cat "$s/new.md")" "0:hello"
 printf 'again\n' | bash "$script" --save "$s" new.md new
 check "a new note never replaces one" "$?:$(cat "$s/new.md")" "3:hello"
-printf 'edited\n' | bash "$script" --save "$s" new.md replace
-check "replaces an existing note" "$?:$(cat "$s/new.md")" "0:edited"
+md5() { md5sum -- "$1" | cut -d' ' -f1; }
+printf 'edited\n' | bash "$script" --save "$s" new.md replace "$(md5 "$s/new.md")"
+check "replaces a note still as it was read" "$?:$(cat "$s/new.md")" "0:edited"
+seen=$(md5 "$s/new.md")
+printf 'from a sync\n' >"$s/new.md"
+printf 'typed here\n' | bash "$script" --save "$s" new.md replace "$seen"
+check "never replaces a note changed elsewhere" "$?:$(cat "$s/new.md")" "7:from a sync"
+printf 'typed here\n' | bash "$script" --save "$s" new.md replace none
+check "nor one it knows nothing of" "$?:$(cat "$s/new.md")" "7:from a sync"
+printf 'typed here\n' | bash "$script" --save "$s" new.md replace "$(md5 "$s/new.md")"
+check "and replaces it once it has read it" "$?:$(cat "$s/new.md")" "0:typed here"
+printf 'again\n' | bash "$script" --save "$s" gone.md replace "$seen"
+check "a note deleted elsewhere is written again" "$?:$(cat "$s/gone.md")" "0:again"
+printf 'x' | bash "$script" --save "$s" new.md replace
+check "replace needs what the note held" "$?:$(cat "$s/new.md")" "2:typed here"
+printf 'x' | bash "$script" --save "$s" new.md replace "$(md5 "$s/new.md")X"
+check "and a real MD5" "$?:$(cat "$s/new.md")" "2:typed here"
+printf 'x' | bash "$script" --save "$s" fresh.md new "$seen"
+check "a new note takes no MD5" "$?:$(test -e "$s/fresh.md" && echo there || echo absent)" "2:absent"
 check "private" "$(stat -c %a "$s/new.md")" "600"
 printf 'keep\n' >"$work/outside/target.txt"
 ln -s "$work/outside/target.txt" "$s/link.md"
-printf 'evil\n' | bash "$script" --save "$s" link.md replace
+printf 'evil\n' | bash "$script" --save "$s" link.md replace "$(md5 "$work/outside/target.txt")"
 check "never writes through a link" "$?:$(cat "$work/outside/target.txt")" "4:keep"
 mkfifo "$s/pipe.md"
-printf 'x' | timeout 5 bash "$script" --save "$s" pipe.md replace
+printf 'x' | timeout 5 bash "$script" --save "$s" pipe.md replace none
 check "refuses a FIFO" "$?" "4"
 head -c 70000 /dev/zero | bash "$script" --save "$s" big.md new
 check "refuses more than 64 KB" "$?:$(test -e "$s/big.md" && echo there || echo absent)" "6:absent"
@@ -78,6 +95,11 @@ if command -v gcc >/dev/null; then
   gcc -shared -fPIC -o "$work/nolink.so" "$work/nolink.c"
   printf 'x' | LD_PRELOAD="$work/nolink.so" bash "$script" --save "$s" nolink.md new
   check "a folder without hard links is a failure, not a taken name" "$?" "5"
+  # Another program creates the note in the instant before it is written again.
+  printf '#include <errno.h>\n#include <stdio.h>\nstatic void put(const char *p) { FILE *f = fopen(p, "wx"); if (f) { fputs("theirs", f); fclose(f); } }\nint link(const char *a, const char *b) { put(b); errno = EEXIST; return -1; }\nint linkat(int a, const char *b, int c, const char *d, int e) { put(d); errno = EEXIST; return -1; }\n' >"$work/race.c"
+  gcc -shared -fPIC -o "$work/race.so" "$work/race.c"
+  printf 'mine' | LD_PRELOAD="$work/race.so" bash "$script" --save "$s" back.md replace "$seen"
+  check "a deleted note back meanwhile has changed" "$?:$(cat "$s/back.md")" "7:theirs"
 fi
 check "leaves no temporary files" "$(find "$s" -name '.saving.*' | wc -l)" "0"
 
