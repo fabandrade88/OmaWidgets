@@ -42,6 +42,7 @@ import "file://$repo/services"
 ShellRoot {
   NotesService { id: svc }
   property int step: -1
+  function extf(file, format) { Quickshell.execDetached(["sh", "-c", 'printf "\$1" > "\$2"', "sh", format, "$notes/" + file]) }
   function ext(file, text) { Quickshell.execDetached(["sh", "-c", 'printf "%s" "\$1" > "\$2"', "sh", text, "$notes/" + file]) }
   function say(key, value) { console.log("RESULT " + key + "=" + JSON.stringify(value)) }
   Timer { interval: 700; repeat: true; running: true
@@ -64,13 +65,13 @@ file() { if [[ -e $notes/$1 ]]; then cat -- "$notes/$1"; else echo "(absent)"; f
 setup="printf 'line one\n' > a.md"
 run editing '
 svc.show("a.md")
-svc.editing = true; svc.setText(svc.text + " typed1", "a.md")
+svc.editors++; svc.setText(svc.text + " typed1", "a.md")
 svc.saveNow()
 ext("a.md", "EXTERNAL\n")
 svc.setText("line one\n typed1 typed2", "a.md")
 svc.saveNow()
 say("current", svc.current); say("conflictOf", svc.conflictOf)
-svc.editing = false
+svc.editors--
 svc.show("a.md")
 say("shown", svc.text)
 '
@@ -79,6 +80,43 @@ check "editing: the words go to a copy" "$(file a-conflict.md)" $'line one\n typ
 check "editing: the card opens the copy" "$(result current)" '"a-conflict.md"'
 check "editing: and says whose it is" "$(result conflictOf)" '"a.md"'
 check "editing: the note then shows the outside version" "$(result shown)" '"EXTERNAL\n"'
+
+# Two cards: one stops editing while the other still is.
+setup="printf 'line one\n' > t.md"
+run twocards '
+svc.show("t.md")
+svc.editors++; svc.editors++
+svc.editors--
+ext("t.md", "EXTERNAL\n")
+svc.setText("line one\nB typed", "t.md"); svc.saveNow()
+'
+check "two cards: the outside change stays" "$(file t.md)" "EXTERNAL"
+check "two cards: the words go to a copy" "$(file t-conflict.md)" $'line one\nB typed'
+
+# The note turns into something the card cannot edit while words are typed:
+# not UTF-8, over 64 KB, over 20,000 characters. The words are kept apart.
+setup="printf 'one\n' > u.md; printf 'two\n' > v.md; printf 'six\n' > w.md; printf 'x\n' > z.md"
+run turned '
+svc.show("u.md")
+svc.editors++
+extf("u.md", "caf\\351\\n")
+svc.setText("one\nWORDS U", "u.md"); svc.saveNow()
+svc.editors--; svc.show("v.md")
+svc.editors++
+ext("v.md", "y".repeat(70000))
+svc.setText("two\nWORDS V", "v.md"); svc.saveNow()
+svc.editors--; svc.show("w.md")
+svc.editors++
+ext("w.md", "z".repeat(20001))
+svc.setText("six\nWORDS W", "w.md"); svc.saveNow()
+svc.editors--; svc.show("z.md")
+'
+check "turned not UTF-8: the note is left as it is" "$(od -An -tx1 "$notes/u.md" | tr -d ' \n')" "636166e90a"
+check "turned not UTF-8: the words are kept" "$(file u-conflict.md)" $'one\nWORDS U'
+check "turned over 64 KB: left as it is" "$(wc -c <"$notes/v.md")" "70000"
+check "turned over 64 KB: the words are kept" "$(file v-conflict.md)" $'two\nWORDS V'
+check "turned too long: left as it is" "$(wc -c <"$notes/w.md")" "20001"
+check "turned too long: the words are kept" "$(file w-conflict.md)" $'six\nWORDS W'
 
 # Unsaved words when the outside change lands.
 setup="printf 'base\n' > b.md"

@@ -28,14 +28,16 @@
 # a sync, is left alone and the card keeps its words apart. The new file is
 # swapped in atomically (renameat2 RENAME_EXCHANGE, `mv --exchange`) and what
 # it displaced is checked again: if that is not the version the card read, it
-# is swapped back, so no version that was ever in place is lost to a race. On
-# a filesystem without the exchange the check before a plain rename is all
-# there is. A note gone meanwhile is created again, as a new one would be.
+# is swapped back; should that fail, it is kept as "<name>-recovered-*.md".
+# Where there is no exchange (some FUSE mounts) the note is checked again
+# right before a plain rename, which narrows the window but cannot close it.
+# A note gone meanwhile is created again, never over one that reappeared.
 #
-# Reading prints the MD5 of the bytes read on a line of its own, then those
-# bytes: at most 64 KB, from a plain file and not a link, under a timeout, so
-# the card never loads more than it can edit, and knows exactly which version
-# it holds.
+# Reading prints the MD5 of the bytes read on a line of its own (followed by
+# " raw" when they are not UTF-8), then those bytes: at most 64 KB, from a
+# plain file, under a timeout, checked after the read to still be the same
+# file and not a link, so the card never loads more than it can edit and knows
+# exactly which version it holds. The copy is made in $XDG_RUNTIME_DIR.
 #
 # Exit codes: 0 done, 2 bad arguments, 3 a new note's name is taken, 4 the
 # name is not a plain file, 5 could not read or write, 6 more than 64 KB, 7 the
@@ -58,13 +60,22 @@ if [[ ${1-} == --read ]]; then
   target=$folder/$name
   [[ -e $target || -L $target ]] || exit 8
   [[ ! -L $target && -f $target ]] || exit 4
-  tmp=$(mktemp "$folder/.saving.XXXXXXXX") || exit 5
+  was=$(stat -c %d:%i -- "$target") || exit 5
+  # The copy goes to the private runtime folder when there is one, so a read
+  # never writes into the notes folder, which may be read-only or synced.
+  spool=${XDG_RUNTIME_DIR-}
+  [[ $spool == /* && -d $spool && ! -L $spool && -O $spool ]] || spool=$folder
+  tmp=$(mktemp "$spool/.omawidgets-note.XXXXXXXX") || exit 5
   trap 'rm -f -- "$tmp"' EXIT
   # head opens the note itself, under the timeout: a FIFO swapped in cannot hang it.
   timeout 2 head -c 65537 -- "$target" >"$tmp" 2>/dev/null || exit 5
+  # What was read is that note only if its name still holds the same file.
+  [[ ! -L $target && $(stat -c %d:%i -- "$target" 2>/dev/null) == "$was" ]] || exit 5
   (( $(stat -c %s -- "$tmp") <= 65536 )) || exit 6
   sum=$(md5sum <"$tmp") || exit 5
-  printf '%s\n' "${sum%% *}"
+  # " raw" marks bytes that are not UTF-8: the card shows them and never saves.
+  raw=; iconv -f UTF-8 -t UTF-8 <"$tmp" >/dev/null 2>&1 || raw=" raw"
+  printf '%s%s\n' "${sum%% *}" "$raw"
   cat -- "$tmp" || exit 5
   exit 0
 fi
@@ -98,13 +109,26 @@ if [[ ${1-} == --save ]]; then
       if [[ ${was%% *} != "$expect" ]]; then
         # Changed in between: theirs goes back. Should even that fail, it is
         # kept beside the notes rather than deleted.
-        mv --exchange -T -- "$tmp" "$target" 2>/dev/null \
-          || { trap - EXIT; mv -T -- "$tmp" "$folder/.kept.${tmp##*.saving.}"; exit 5; }
+        mv --exchange -T -- "$tmp" "$target" 2>/dev/null || {
+          trap - EXIT
+          stem=${name%.md}
+          mv -T -- "$tmp" "$folder/${stem:0:60}-recovered-${tmp##*.saving.}.md"
+          exit 5
+        }
         exit 7
       fi
     else
-      mv -fT -- "$tmp" "$target" || exit 5
-      trap - EXIT
+      # No exchange here (or the note went in between): checked once more,
+      # as close to the rename as a plain rename allows, or written anew.
+      if [[ ! -e $target && ! -L $target ]]; then
+        ln -T -- "$tmp" "$target" 2>/dev/null || { [[ -e $target || -L $target ]] && exit 7; exit 5; }
+      else
+        [[ ! -L $target && -f $target ]] || exit 4
+        now=$(timeout 2 md5sum -- "$target" 2>/dev/null) || exit 5
+        [[ ${now%% *} == "$expect" ]] || exit 7
+        mv -fT -- "$tmp" "$target" || exit 5
+        trap - EXIT
+      fi
     fi
   fi
   exit 0
@@ -115,8 +139,9 @@ folder=$1
 folder_ok "$folder" || exit 2
 [[ -d $folder ]] || exit 0
 
-# What a save cut short by the shell exiting left behind.
-timeout 2 find "$folder/" -mindepth 1 -maxdepth 1 -type f -name '.saving.*' -mmin +10 -delete 2>/dev/null
+# What a save cut short by the shell exiting left behind. By ctime, which a
+# rename sets: a note just swapped out to be put back is never stale.
+timeout 2 find "$folder/" -mindepth 1 -maxdepth 1 -type f -name '.saving.*' -cmin +10 -delete 2>/dev/null
 
 # "$folder/" so a notes folder that is itself a link is followed, as a folder
 # the user chose; nothing inside it is.

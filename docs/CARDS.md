@@ -357,9 +357,10 @@ the new version on the card as long as you have nothing unsaved in it. If it
 changes while you are typing, the card does not write over it: your words go
 to a copy beside it, `<name>-conflict.md`, which the card opens and labels
 "<name> changed elsewhere; yours is here". Both versions stay, to merge by hand.
-The same holds while the editor is open with everything saved: it keeps the
-text it began with, and a change made elsewhere meanwhile is never written
-over. A note that is not UTF-8 text is shown but not editable.
+The same holds while the editor is open with everything saved, on any card:
+it keeps the text it began with, and a change made elsewhere meanwhile is
+never written over, even one that makes the note too large or not text. A
+note that is not UTF-8 text is shown but not editable.
 
 `omarchy-shell omawidgets appendNote "Call the dentist"` adds a line to the note
 shown without opening anything, `newNote "text"` starts one, `note` prints the

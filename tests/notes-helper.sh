@@ -110,6 +110,17 @@ head -c 70000 /dev/zero >"$s/huge.md"
 check "reads nothing over 64 KB" "$(bash "$script" --read "$s" huge.md | wc -c)" "0"
 bash "$script" --read "$s" huge.md >/dev/null; check "and says so" "$?" "6"
 bash "$script" --read "$s" none.md; check "a missing note" "$?" "8"
+printf 'caf\xe9\n' >"$s/latin.md"
+check "bytes that are not UTF-8 are marked raw" "$(bash "$script" --read "$s" latin.md | head -n1)" "$(md5 "$s/latin.md") raw"
+check "UTF-8 is not" "$(bash "$script" --read "$s" read.md | head -n1 | wc -c)" "33"
+mkdir -p "$work/rt" && chmod 700 "$work/rt"
+before=$(ls -A "$s" | sort)
+XDG_RUNTIME_DIR="$work/rt" bash "$script" --read "$s" read.md >/dev/null
+check "a read writes nothing in the notes folder" "$(ls -A "$s" | sort)" "$before"
+check "nor leaves its copy behind" "$(ls -A "$work/rt" | wc -l)" "0"
+chmod 500 "$s"
+check "a read-only notes folder can still be read" "$(XDG_RUNTIME_DIR="$work/rt" bash "$script" --read "$s" read.md | head -n1)" "$(md5 "$s/read.md")"
+chmod 700 "$s"
 bash "$script" --read "$s" link.md; check "never reads through a link" "$?" "4"
 timeout 5 bash "$script" --read "$s" pipe.md; check "nor a FIFO" "$?" "4"
 bash "$script" --read "$s" ../x.md; check "nor a path" "$?" "2"
@@ -129,7 +140,26 @@ if command -v gcc >/dev/null; then
   gcc -shared -fPIC -o "$work/noswap.so" "$work/noswap.c"
   printf 'mine' | LD_PRELOAD="$work/noswap.so" bash "$script" --save "$s" swap.md replace "$(md5 "$s/swap.md")"
   check "without an exchange it still replaces" "$?:$(cat "$s/swap.md")" "0:mine"
+  # The note is deleted and made again in the instant of the swap: the swap
+  # fails, and the note that came back is not written over.
+  printf '#define _GNU_SOURCE\n#include <stdio.h>\n#include <errno.h>\n#include <unistd.h>\n#include <dlfcn.h>\nint renameat2(int a, const char *b, int c, const char *d, unsigned f) {\n  int (*real)(int, const char *, int, const char *, unsigned) = dlsym(RTLD_NEXT, "renameat2");\n  unlink(d); int r = real(a, b, c, d, f); int e = errno;\n  FILE *o = fopen(d, "w"); if (o) { fputs("theirs, recreated", o); fclose(o); }\n  errno = e; return r;\n}\n' >"$work/gone.c"
+  gcc -shared -fPIC -o "$work/gone.so" "$work/gone.c" -ldl
+  printf 'base\n' >"$s/gone2.md"
+  printf 'mine' | LD_PRELOAD="$work/gone.so" bash "$script" --save "$s" gone2.md replace "$(md5 "$s/gone2.md")"
+  check "a note made again during the swap is not written over" "$?:$(cat "$s/gone2.md")" "7:theirs, recreated"
+  # The file being read is replaced while it is read: nothing is believed.
+  printf '#define _GNU_SOURCE\n#include <stdio.h>\n#include <string.h>\n#include <fcntl.h>\n#include <stdarg.h>\n#include <dlfcn.h>\nstatic void swap(const char *p) { size_t n = strlen(p); if (n > 7 && !strcmp(p + n - 7, "/sw2.md")) { char t[4096]; snprintf(t, sizeof t, "%%s.new", p); FILE *o = fopen(t, "w"); if (o) { fputs("other", o); fclose(o); rename(t, p); } } }\n#define HOOK(name) int name(const char *p, int f, ...) { va_list a; va_start(a, f); int m = va_arg(a, int); va_end(a); int (*real)(const char *, int, ...) = dlsym(RTLD_NEXT, #name); int r = real(p, f, m); swap(p); return r; }\nHOOK(open)\nHOOK(open64)\n' >"$work/swapread.c"
+  gcc -shared -fPIC -o "$work/swapread.so" "$work/swapread.c" -ldl
+  printf 'first\n' >"$s/sw2.md"
+  LD_PRELOAD="$work/swapread.so" bash "$script" --read "$s" sw2.md >/dev/null
+  check "a note replaced while it is read is not believed" "$?" "5"
 fi
+# A save's copy just swapped out keeps its old mtime; the cleanup goes by ctime.
+printf 'theirs\n' >"$s/.saving.oldmtime" && touch -d '2 hours ago' "$s/.saving.oldmtime"
+mv "$s/.saving.oldmtime" "$s/.saving.renamed"
+bash "$script" "$s" >/dev/null
+check "the cleanup spares a copy just swapped out" "$(test -e "$s/.saving.renamed" && echo kept)" "kept"
+rm -f "$s/.saving.renamed"
 check "leaves no temporary files" "$(find "$s" -name '.saving.*' | wc -l)" "0"
 
 # A notes folder that is itself a link is followed.

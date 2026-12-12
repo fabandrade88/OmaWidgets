@@ -293,26 +293,32 @@ characters are dropped.
 **A note changed elsewhere is never overwritten.** Notes are files another
 editor or a sync tool may write too, so the card replaces a note only while
 it still holds what the card last read or wrote there: the MD5 of the exact
-bytes the helper read, or of the text the card wrote. While a note is open in
-the card's editor, that stays the version the editor began from, whatever is
-read meanwhile; once editing ends the note is read again. The save hands the
-helper that MD5; the helper checks the file, swaps the new one in atomically
-(`renameat2` with `RENAME_EXCHANGE`) and checks what it displaced again, and
-if that is not the version given, swaps it back. If the note changed at any
-point, nothing of it is lost: the words typed here go to a new note beside it,
-`<name>-conflict.md`, and the card opens that copy and says which note
-changed, so both versions are there to merge by hand. A note the card holds
-no version of is treated the same way. On a filesystem without the exchange
-(some FUSE mounts) the check before a plain rename is all there is, and an
-editor writing in that instant can still lose to the card. A note deleted
-elsewhere while it is edited is written again, never over a file that
-appeared under its name meanwhile. A note whose bytes are not UTF-8 is shown
-and never written, since saving it would change them.
+bytes the helper read, or of the text the card wrote. While the note has
+unsaved words, or is open in any card's editor (each card counts on its own,
+so one closing does not end another's), no read is believed at all: not its
+text, its version, its size nor its encoding. Once nothing holds it, it is
+read again. The save hands the helper that MD5; the helper checks the file,
+swaps the new one in atomically (`renameat2` with `RENAME_EXCHANGE`) and
+checks what it displaced, and if that is not the version given, swaps it
+back. If the note changed at any point, including into something the card
+could not edit (not UTF-8, over 64 KB, over 20,000 characters), the words
+typed here go to a new note beside it, `<name>-conflict.md`, and the card
+opens that copy and says which note changed, so both versions are there to
+merge by hand. A note the card holds no version of is treated the same way.
+Where the exchange is not supported (some FUSE mounts), the note is checked
+again right before a plain rename: that narrows the window to the rename
+itself but cannot close it. A note deleted elsewhere while it is edited is
+written again, never over a file that appeared under its name meanwhile.
+Should putting a displaced version back fail, it is kept beside the note as
+`<name>-recovered-*.md`. A note whose bytes are not UTF-8 is shown and never
+written, since saving it would change them.
 
 **A note is read with a bound.** The card never loads a note whole to find
-out it is too big: the helper reads at most 64 KB of it, from a plain file and
-not a link, under a two-second timeout, and a larger note is not loaded at
-all. A file watcher only says when to read again; it never reads.
+out it is too big: the helper reads at most 64 KB of it, from a plain file
+and not a link, under a two-second timeout, and checks afterwards that the
+name still holds that same file; a larger note is not loaded at all. The copy
+it reads into is made in `$XDG_RUNTIME_DIR`, so reading never writes into the
+notes folder. A file watcher only says when to read again; it never reads.
 
 **A card's options are written by the bar widget, not by the card.** Calendar,
 Clock, Weather, Photos and Shortcuts can show their options on the card itself.
@@ -352,7 +358,8 @@ which never follows a link, refuses a name that is a link or not a plain file,
 and creates a new note with a hard link, which fails rather than replace a file
 already there. It replaces a note only when the file's MD5, computed under a
 two-second timeout, still matches the one the card gives it, before and after
-an atomic swap. `--read` gives the card a note's MD5 and at most 64 KB of it. The calendar and
+an atomic swap. `--read` gives the card a note's MD5, whether it is UTF-8,
+and at most 64 KB of it. The calendar and
 photo helpers check their folders under a timeout too, so a network mount that stopped answering cannot hang them. `scripts/omawidgets-dev-sync` is a
 development convenience that copies a checkout into the plugin directory;
 nothing runs it during `omarchy plugin add`, `enable`, `update` or `remove`.

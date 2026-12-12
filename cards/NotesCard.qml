@@ -47,12 +47,12 @@ Card {
 
   onEditingChanged: {
     root.composingChanged(editing)
-    if (notes) notes.editing = editing
+    if (notes) notes.editors += editing ? 1 : -1 // one count per card: another card's end is not ours
     if (!editing && notes) notes.saveNow()
   }
   Component.onDestruction: if (editing) {
     root.composingChanged(false)
-    if (notes) notes.editing = false
+    if (notes) notes.editors--
   }
 
   title: "Notes"

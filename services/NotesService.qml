@@ -28,7 +28,8 @@ Item {
   property bool tooLong: false // longer than the card edits: shown, never written over (it would cut it)
   property bool foreign: false // bytes that are not UTF-8: saving would change them, so shown only
   readonly property bool oversized: current !== "" && (noteFile.oversized || tooLong || foreign)
-  property bool editing: false // the card is typing into it; `appendNote` waits
+  property int editors: 0 // cards typing into it now; `appendNote` waits, and reads are held
+  readonly property bool editing: editors > 0
   property int writes: 0 // bumped by every save that lands (NotesFolder.generation)
   readonly property string shownDir: folder.shownDir
   property var copies: ({}) // { copy: original }: notes changed elsewhere while edited here
@@ -141,7 +142,6 @@ Item {
   function relist() { folder.relist() }
   function openFolder() { folder.open() }
   onActiveChanged: if (active) relist()
-  onEditingChanged: if (!editing) noteFile.read() // catch up with changes made meanwhile
 
   Timer { id: saveLater; interval: 800; onTriggered: root.saveNow() }
   Timer { interval: 30000; repeat: true; running: root.active; onTriggered: root.relist() }
@@ -183,13 +183,13 @@ Item {
     id: noteFile
     folder: root.notesDir
     name: root.current
-    // Words typed here are newer than the file until saved: a read cannot undo them.
-    onTextLoaded: function (body, sum) {
+    hold: root.dirty || root.editing // words typed, or an editor's text, outrank any read
+    onTextLoaded: function (body, sum, raw) {
       if (root.current === "" || root.holdRead || saver.pending(root.current) !== null) return
-      root.tooLong = body.length > Notes.MAX_CHARS; root.foreign = body.indexOf("\uFFFD") !== -1
-      // Only a note untouched and not open in the editor takes the file as what a save may
-      // replace: the editor keeps the text it began with, so its saves must meet that version.
-      if (!root.dirty && !root.editing) { root.text = Notes.clean(body); saver.know(root.current, sum) }
+      root.tooLong = body.length > Notes.MAX_CHARS
+      root.foreign = raw
+      root.text = Notes.clean(body)
+      saver.know(root.current, sum) // the version a save of this text may replace
       root.loaded = true
     }
     // Only a new note starts empty; one that cannot be read is not shown blank.
