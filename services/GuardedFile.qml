@@ -22,9 +22,6 @@ Item {
 
   readonly property bool oversized: _oversized
   readonly property bool ready: _ready
-  // The file began with a UTF-8 byte order mark, which text() leaves out: a
-  // caller comparing what it read with the bytes on disk puts it back.
-  readonly property bool bom: _bom
 
   // Binary callers get the bytes that were measured rather than a string: the
   // size check has already run on them, and text() would mangle them anyway.
@@ -36,7 +33,6 @@ Item {
 
   property bool _oversized: false
   property bool _ready: false
-  property bool _bom: false
 
   function reload() {
     view.reload()
@@ -55,8 +51,6 @@ Item {
     }
     _oversized = false
     recheck.stop()
-    var head = new Uint8Array(bytes, 0, Math.min(3, bytes.byteLength))
-    _bom = head.length === 3 && head[0] === 0xEF && head[1] === 0xBB && head[2] === 0xBF
     if (binary) bytesLoaded(new Uint8Array(bytes))
     else textLoaded(view.text())
   }

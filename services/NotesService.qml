@@ -7,7 +7,6 @@ import "../model/Notes.js" as Notes
 // note once it has words, and only what was typed is ever written.
 Item {
   id: root
-
   property bool active: false // the card is on screen: look for notes added outside
 
   readonly property string stateHome: Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")
@@ -27,7 +26,8 @@ Item {
   property bool loaded: false
   property bool dirty: false // typed and not yet saved; nothing else is written
   property bool tooLong: false // longer than the card edits: shown, never written over (it would cut it)
-  readonly property bool oversized: current !== "" && (noteFile.oversized || tooLong)
+  property bool foreign: false // bytes that are not UTF-8: saving would change them, so shown only
+  readonly property bool oversized: current !== "" && (noteFile.oversized || tooLong || foreign)
   property bool editing: false // the card is typing into it; `appendNote` waits
   property int writes: 0 // bumped by every save that lands (NotesFolder.generation)
   readonly property string shownDir: folder.shownDir
@@ -83,7 +83,7 @@ Item {
     fresh = !!kept && kept.isNew
     dirty = !!kept
     saveFailed = !!kept
-    tooLong = false
+    tooLong = false; foreign = false
     current = name
   }
   property bool holdRead: false; property bool saveFailed: false // a save's text shown; kept after failing
@@ -95,7 +95,7 @@ Item {
     var to = apart ? Notes.conflictName(from, taken) : Notes.newName(new Date(), taken)
     entries = apart ? [{ name: to, modified: Date.now(), title: "" }].concat(entries).slice(0, Notes.MAX_NOTES)
       : entries.map(function (e) { return e.name === from ? { name: to, modified: e.modified, title: e.title } : e })
-    if (apart) copies = Object.assign({}, copies, { [to]: from })
+    if (apart || copies[from]) copies = Object.assign({}, copies, { [to]: apart ? from : copies[from] })
     if (current === from) {
       if (apart) { saveLater.stop(); body = text; dirty = false; saveFailed = false } // with words typed since
       holdRead = true
@@ -141,6 +141,7 @@ Item {
   function relist() { folder.relist() }
   function openFolder() { folder.open() }
   onActiveChanged: if (active) relist()
+  onEditingChanged: if (!editing) noteFile.read() // catch up with changes made meanwhile
 
   Timer { id: saveLater; interval: 800; onTriggered: root.saveNow() }
   Timer { interval: 30000; repeat: true; running: root.active; onTriggered: root.relist() }
@@ -178,17 +179,17 @@ Item {
       if (root.names.indexOf(root.current) === -1) root.show(found.length > 0 ? found[0].name : "")
     }
   }
-
-  GuardedFile {
+  NoteReader {
     id: noteFile
-    path: root.currentPath
-    maxBytes: Notes.MAX_FILE
+    folder: root.notesDir
+    name: root.current
     // Words typed here are newer than the file until saved: a read cannot undo them.
-    onTextLoaded: function (body) {
+    onTextLoaded: function (body, sum) {
       if (root.current === "" || root.holdRead || saver.pending(root.current) !== null) return
-      root.tooLong = body.length > Notes.MAX_CHARS
-      // Only an untouched note takes the file as what a save may replace; else a save finds the change.
-      if (!root.dirty) { root.text = Notes.clean(body); saver.know(root.current, (noteFile.bom ? "\uFEFF" : "") + body) }
+      root.tooLong = body.length > Notes.MAX_CHARS; root.foreign = body.indexOf("\uFFFD") !== -1
+      // Only a note untouched and not open in the editor takes the file as what a save may
+      // replace: the editor keeps the text it began with, so its saves must meet that version.
+      if (!root.dirty && !root.editing) { root.text = Notes.clean(body); saver.know(root.current, sum) }
       root.loaded = true
     }
     // Only a new note starts empty; one that cannot be read is not shown blank.

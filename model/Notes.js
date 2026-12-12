@@ -72,7 +72,7 @@ function conflictName(name, taken) {
   var list = Array.isArray(taken) ? taken : []
   var out = base + ".md"
   for (var i = 2; list.indexOf(out) !== -1 && i < 1000; i++) out = base + "-" + i + ".md"
-  return isName(out) ? out : newName(new Date(), list)
+  return isName(out) && list.indexOf(out) === -1 ? out : newName(new Date(), list)
 }
 
 // The helper's listing as the notes to show: one "<name>\t<seconds>\t<first

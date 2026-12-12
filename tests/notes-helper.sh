@@ -101,6 +101,35 @@ if command -v gcc >/dev/null; then
   printf 'mine' | LD_PRELOAD="$work/race.so" bash "$script" --save "$s" back.md replace "$seen"
   check "a deleted note back meanwhile has changed" "$?:$(cat "$s/back.md")" "7:theirs"
 fi
+
+# Reading: the MD5 of exactly the bytes given, then the bytes, bounded.
+printf 'caf\xc3\xa9\r\n\xef\xbb\xbf\x00x' >"$s/read.md"
+check "reads the note after its MD5" "$?:$(bash "$script" --read "$s" read.md | head -n1)" "0:$(md5 "$s/read.md")"
+check "and every byte of it, untouched" "$(bash "$script" --read "$s" read.md | tail -c +34 | md5sum | cut -d' ' -f1)" "$(md5 "$s/read.md")"
+head -c 70000 /dev/zero >"$s/huge.md"
+check "reads nothing over 64 KB" "$(bash "$script" --read "$s" huge.md | wc -c)" "0"
+bash "$script" --read "$s" huge.md >/dev/null; check "and says so" "$?" "6"
+bash "$script" --read "$s" none.md; check "a missing note" "$?" "8"
+bash "$script" --read "$s" link.md; check "never reads through a link" "$?" "4"
+timeout 5 bash "$script" --read "$s" pipe.md; check "nor a FIFO" "$?" "4"
+bash "$script" --read "$s" ../x.md; check "nor a path" "$?" "2"
+bash "$script" --read "$s"; check "needs a name" "$?" "2"
+rm -f "$s/huge.md"
+
+if command -v gcc >/dev/null; then
+  # The note changes in the instant between the check and the swap: the swap
+  # happens, the check after it sees theirs, and theirs is put back.
+  printf '#define _GNU_SOURCE\n#include <stdio.h>\n#include <dlfcn.h>\nstatic int done;\nint renameat2(int a, const char *b, int c, const char *d, unsigned f) {\n  int (*real)(int, const char *, int, const char *, unsigned) = dlsym(RTLD_NEXT, "renameat2");\n  if (!done++) { FILE *o = fopen(d, "w"); if (o) { fputs("theirs, mid-save", o); fclose(o); } }\n  return real(a, b, c, d, f);\n}\n' >"$work/midswap.c"
+  gcc -shared -fPIC -o "$work/midswap.so" "$work/midswap.c" -ldl
+  printf 'base\n' >"$s/swap.md"
+  printf 'mine' | LD_PRELOAD="$work/midswap.so" bash "$script" --save "$s" swap.md replace "$(md5 "$s/swap.md")"
+  check "a change during the swap is swapped back" "$?:$(cat "$s/swap.md")" "7:theirs, mid-save"
+  # A filesystem with no exchange: the plain rename after the check.
+  printf '#include <errno.h>\nint renameat2(int a, const char *b, int c, const char *d, unsigned f) { errno = EINVAL; return -1; }\n' >"$work/noswap.c"
+  gcc -shared -fPIC -o "$work/noswap.so" "$work/noswap.c"
+  printf 'mine' | LD_PRELOAD="$work/noswap.so" bash "$script" --save "$s" swap.md replace "$(md5 "$s/swap.md")"
+  check "without an exchange it still replaces" "$?:$(cat "$s/swap.md")" "0:mine"
+fi
 check "leaves no temporary files" "$(find "$s" -name '.saving.*' | wc -l)" "0"
 
 # A notes folder that is itself a link is followed.

@@ -26,6 +26,9 @@ t.ok(Notes.isName(Notes.conflictName("x".repeat(80) + ".md", [])), "a long name 
 t.ok(Notes.conflictName("x".repeat(80) + ".md", []).length <= 72, "cut to fit")
 t.ok(Notes.isName(Notes.conflictName("../evil.md", [])), "a bad name gives a good one")
 t.ok(Notes.isName(Notes.conflictName("a.md", null)), "no list is an empty one")
+var full = ["a-conflict.md"]
+for (var k = 2; k < 1000; k++) full.push("a-conflict-" + k + ".md")
+t.ok(full.indexOf(Notes.conflictName("a.md", full)) === -1, "never a name already taken")
 
 function names(list) { return list.map(function (e) { return e.name }) }
 var listed = [{ name: "b.md", modified: 5, title: "b" }]

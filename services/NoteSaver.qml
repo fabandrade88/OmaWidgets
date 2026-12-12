@@ -42,11 +42,11 @@ Item {
   // The note's file changed elsewhere since it was read; nothing was written.
   signal conflicted(string name, string text)
 
-  // Records the file a note holds (its text as read or written), or forgets it.
-  function know(name, text) {
+  // Records the version a note's file holds (the MD5 of its bytes), or forgets it.
+  function know(name, sum) {
     var next = Object.assign({}, bases)
-    if (text === null) delete next[name]
-    else next[name] = Qt.md5(text)
+    if (sum === null) delete next[name]
+    else next[name] = sum
     bases = next
   }
 
@@ -142,7 +142,7 @@ Item {
       var job = process.job
       process.job = null
       if (job.cancelled) root.cancelled(job.name, code === 0 || !job.isNew)
-      else if (code === 0) { root.keep(job.name, null); root.know(job.name, job.text); root.saved(job.name) }
+      else if (code === 0) { root.keep(job.name, null); root.know(job.name, Qt.md5(job.text)); root.saved(job.name) }
       else {
         // Newer words for the same note, queued meanwhile, go with this outcome.
         var later = root.take(job.name)

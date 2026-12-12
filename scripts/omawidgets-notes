@@ -5,6 +5,7 @@
 # Usage: omawidgets-notes <folder>
 #        omawidgets-notes --save <folder> <name> new            (text on stdin)
 #        omawidgets-notes --save <folder> <name> replace <md5|none>
+#        omawidgets-notes --read <folder> <name>
 #
 # The folder must be absolute and free of newlines and `..`; a name must be
 # plain letters, digits, spaces, dots, dashes and underscores ending in .md.
@@ -24,14 +25,21 @@
 # never overwrite one already there. With `replace` the note is replaced only
 # while it still holds what the card last read or wrote, the MD5 given (`none`
 # when it knows nothing): a note changed elsewhere since, by another editor or
-# a sync, is left alone and the card keeps its words apart. The check is made
-# right before the rename, after the text has been read; an editor writing in
-# that instant can still lose to it, as no other program takes a lock. A note
-# gone meanwhile is created again, as a new one would be.
+# a sync, is left alone and the card keeps its words apart. The new file is
+# swapped in atomically (renameat2 RENAME_EXCHANGE, `mv --exchange`) and what
+# it displaced is checked again: if that is not the version the card read, it
+# is swapped back, so no version that was ever in place is lost to a race. On
+# a filesystem without the exchange the check before a plain rename is all
+# there is. A note gone meanwhile is created again, as a new one would be.
+#
+# Reading prints the MD5 of the bytes read on a line of its own, then those
+# bytes: at most 64 KB, from a plain file and not a link, under a timeout, so
+# the card never loads more than it can edit, and knows exactly which version
+# it holds.
 #
 # Exit codes: 0 done, 2 bad arguments, 3 a new note's name is taken, 4 the
-# name is not a plain file, 5 could not write, 6 more than 64 KB, 7 the note
-# changed since the card read it.
+# name is not a plain file, 5 could not read or write, 6 more than 64 KB, 7 the
+# note changed since the card read it, 8 no such note.
 set -uo pipefail
 
 PATH=/usr/bin:/bin
@@ -42,6 +50,24 @@ export LC_ALL
 name_shape='^[A-Za-z0-9][A-Za-z0-9 ._-]{0,80}\.md$'
 folder_ok() { [[ $1 == /* && $1 != *$'\n'* && $1 != *..* ]]; }
 name_ok() { [[ $1 =~ $name_shape && $1 != *..* ]]; }
+
+if [[ ${1-} == --read ]]; then
+  (( $# == 3 )) || exit 2
+  folder=$2 name=$3
+  folder_ok "$folder" && name_ok "$name" || exit 2
+  target=$folder/$name
+  [[ -e $target || -L $target ]] || exit 8
+  [[ ! -L $target && -f $target ]] || exit 4
+  tmp=$(mktemp "$folder/.saving.XXXXXXXX") || exit 5
+  trap 'rm -f -- "$tmp"' EXIT
+  # head opens the note itself, under the timeout: a FIFO swapped in cannot hang it.
+  timeout 2 head -c 65537 -- "$target" >"$tmp" 2>/dev/null || exit 5
+  (( $(stat -c %s -- "$tmp") <= 65536 )) || exit 6
+  sum=$(md5sum <"$tmp") || exit 5
+  printf '%s\n' "${sum%% *}"
+  cat -- "$tmp" || exit 5
+  exit 0
+fi
 
 if [[ ${1-} == --save ]]; then
   folder=${2-} name=${3-} mode=${4-} expect=${5-}
@@ -66,8 +92,20 @@ if [[ ${1-} == --save ]]; then
     [[ ! -L $target && -f $target ]] || exit 4
     now=$(timeout 2 md5sum -- "$target" 2>/dev/null) || exit 5
     [[ ${now%% *} == "$expect" ]] || exit 7
-    mv -fT -- "$tmp" "$target" || exit 5
-    trap - EXIT
+    if mv --exchange -T -- "$tmp" "$target" 2>/dev/null; then
+      # $tmp now holds what was in place at the instant of the swap.
+      was=$(timeout 2 md5sum -- "$tmp" 2>/dev/null) || was=
+      if [[ ${was%% *} != "$expect" ]]; then
+        # Changed in between: theirs goes back. Should even that fail, it is
+        # kept beside the notes rather than deleted.
+        mv --exchange -T -- "$tmp" "$target" 2>/dev/null \
+          || { trap - EXIT; mv -T -- "$tmp" "$folder/.kept.${tmp##*.saving.}"; exit 5; }
+        exit 7
+      fi
+    else
+      mv -fT -- "$tmp" "$target" || exit 5
+      trap - EXIT
+    fi
   fi
   exit 0
 fi
