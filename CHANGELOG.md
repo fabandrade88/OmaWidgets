@@ -13,8 +13,17 @@ numbers are the ones in `manifest.json`.
   words in it, the card's save replaced it. A save now replaces a note only
   while the file still holds what the card read or last wrote (checked by
   MD5 just before the rename); otherwise both are kept, your words in
-  `<name>-conflict.md`, which the card opens and labels. Raised by the
+  `<name>-conflict.md`, which the card opens and labels. That holds while the
+  editor is open too, and the new file is swapped in atomically and checked
+  again, so a change landing in the same instant is put back. Raised by the
   marketplace review of 1.11.0.
+- **Omarchy 4.6.** The desktop cards and the tile grid failed to load on
+  Omarchy 4.6, which removed `ScreenMoveRemap` from the shell. The plugin now
+  carries its own copy, so it works on 4.5 and 4.6 alike.
+- **Notes are read with a bound.** A note is no longer loaded whole before
+  its size is known: it is read through the notes helper, 64 KB at most. A
+  note that is not UTF-8 text is shown but not editable, so saving can never
+  change its bytes.
 
 - **Theme colours under Qt 6.12.** Qt 6.12, shipped with Omarchy 4.5 and
   later, has a `Color` type of its own that can shadow the theme's. Every card,

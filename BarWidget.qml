@@ -118,7 +118,7 @@ Panel {
     function onOptionRequested(key, value) { if (CardOptions.allowed(key)) root.writeOne(key, value) }
   }
 
-  implicitWidth: button.implicitWidth
+  implicitWidth: root.vertical ? root.barSize : button.implicitWidth // a side bar: as wide as the bar
   implicitHeight: button.implicitHeight
 
   BarIconButton {

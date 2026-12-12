@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
-import qs.Ui
 import "../model/Layout.js" as Layout
 
 // The tile grid on one screen's desktop.
@@ -72,7 +71,7 @@ PanelWindow {
     Region { item: tileBoard.slotItems[Layout.CARD_SHORTCUTS] || null }
   }
 
-  ScreenMoveRemap {
+  RemapGuard {
     id: remapGuard
     window: surface
   }

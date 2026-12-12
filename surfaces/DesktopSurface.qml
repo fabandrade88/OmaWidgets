@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
-import qs.Ui
 import "../model/Layout.js" as Layout
 import "../model/Settings.js" as Settings
 
@@ -128,7 +127,7 @@ Item {
       implicitWidth: stack.implicitWidth
       implicitHeight: stack.implicitHeight
 
-      ScreenMoveRemap {
+      RemapGuard {
         id: remapGuard
         window: surface
       }
