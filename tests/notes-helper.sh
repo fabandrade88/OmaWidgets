@@ -131,14 +131,15 @@ bash "$script" --read "$s" ../x.md; check "nor a path" "$?" "2"
 bash "$script" --read "$s"; check "needs a name" "$?" "2"
 rm -f "$s/huge.md"
 
+# The swap needs coreutils 9.5 (Omarchy has it; the CI's Ubuntu takes the rename).
+exchange=0; mv --help 2>/dev/null | grep -q -- --exchange && exchange=1
 if command -v gcc >/dev/null; then
   # The note changes in the instant between the check and the swap: the swap
   # happens, the check after it sees theirs, and theirs is put back.
   printf '#define _GNU_SOURCE\n#include <stdio.h>\n#include <dlfcn.h>\nstatic int done;\nint renameat2(int a, const char *b, int c, const char *d, unsigned f) {\n  int (*real)(int, const char *, int, const char *, unsigned) = dlsym(RTLD_NEXT, "renameat2");\n  if (!done++) { FILE *o = fopen(d, "w"); if (o) { fputs("theirs, mid-save", o); fclose(o); } }\n  return real(a, b, c, d, f);\n}\n' >"$work/midswap.c"
-  gcc -shared -fPIC -o "$work/midswap.so" "$work/midswap.c" -ldl
-  printf 'base\n' >"$s/swap.md"
-  printf 'mine' | LD_PRELOAD="$work/midswap.so" bash "$script" --save "$s" swap.md replace "$(md5 "$s/swap.md")"
-  check "a change during the swap is swapped back" "$?:$(cat "$s/swap.md")" "7:theirs, mid-save"
+  gcc -shared -fPIC -o "$work/midswap.so" "$work/midswap.c" -ldl; printf 'base\n' >"$s/swap.md"
+  printf 'mine' | LD_PRELOAD="$work/midswap.so" bash "$script" --save "$s" swap.md replace "$(md5 "$s/swap.md")"; rc=$?
+  ((exchange)) && check "a change during the swap is swapped back" "$rc:$(cat "$s/swap.md")" "7:theirs, mid-save"
   # A filesystem with no exchange: the plain rename after the check.
   printf '#include <errno.h>\nint renameat2(int a, const char *b, int c, const char *d, unsigned f) { errno = EINVAL; return -1; }\n' >"$work/noswap.c"
   gcc -shared -fPIC -o "$work/noswap.so" "$work/noswap.c"
@@ -147,10 +148,9 @@ if command -v gcc >/dev/null; then
   # The note is deleted and made again in the instant of the swap: the swap
   # fails, and the note that came back is not written over.
   printf '#define _GNU_SOURCE\n#include <stdio.h>\n#include <errno.h>\n#include <unistd.h>\n#include <dlfcn.h>\nint renameat2(int a, const char *b, int c, const char *d, unsigned f) {\n  int (*real)(int, const char *, int, const char *, unsigned) = dlsym(RTLD_NEXT, "renameat2");\n  unlink(d); int r = real(a, b, c, d, f); int e = errno;\n  FILE *o = fopen(d, "w"); if (o) { fputs("theirs, recreated", o); fclose(o); }\n  errno = e; return r;\n}\n' >"$work/gone.c"
-  gcc -shared -fPIC -o "$work/gone.so" "$work/gone.c" -ldl
-  printf 'base\n' >"$s/gone2.md"
-  printf 'mine' | LD_PRELOAD="$work/gone.so" bash "$script" --save "$s" gone2.md replace "$(md5 "$s/gone2.md")"
-  check "a note made again during the swap is not written over" "$?:$(cat "$s/gone2.md")" "7:theirs, recreated"
+  gcc -shared -fPIC -o "$work/gone.so" "$work/gone.c" -ldl; printf 'base\n' >"$s/gone2.md"
+  printf 'mine' | LD_PRELOAD="$work/gone.so" bash "$script" --save "$s" gone2.md replace "$(md5 "$s/gone2.md")"; rc=$?
+  ((exchange)) && check "a note made again during the swap is not written over" "$rc:$(cat "$s/gone2.md")" "7:theirs, recreated"
   # The file being read is replaced while it is read: nothing is believed.
   printf '#define _GNU_SOURCE\n#include <stdio.h>\n#include <string.h>\n#include <fcntl.h>\n#include <stdarg.h>\n#include <dlfcn.h>\nstatic void swap(const char *p) { size_t n = strlen(p); if (n > 7 && !strcmp(p + n - 7, "/sw2.md")) { char t[4096]; snprintf(t, sizeof t, "%%s.new", p); FILE *o = fopen(t, "w"); if (o) { fputs("other", o); fclose(o); rename(t, p); } } }\n#define HOOK(name) int name(const char *p, int f, ...) { va_list a; va_start(a, f); int m = va_arg(a, int); va_end(a); int (*real)(const char *, int, ...) = dlsym(RTLD_NEXT, #name); int r = real(p, f, m); swap(p); return r; }\nHOOK(open)\nHOOK(open64)\n' >"$work/swapread.c"
   gcc -shared -fPIC -o "$work/swapread.so" "$work/swapread.c" -ldl
@@ -193,7 +193,7 @@ check "refuses two folders" "$?" "2"
 check "a missing folder is no output" "$(timeout 5 bash "$script" "$work/nope"; echo "rc=$?")" "rc=0"
 
 if ((fail == 0)); then
-  echo "ok   notes-helper — $cases cases, FIFOs, links and ceilings included"
+  echo "ok   notes-helper — $cases cases, FIFOs, links and ceilings included$( ((exchange)) || echo "; no mv --exchange here, so the two races during the swap were skipped")"
 else
   echo "FAIL notes-helper"
 fi

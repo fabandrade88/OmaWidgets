@@ -310,8 +310,8 @@ again right before a plain rename: that narrows the window to the rename
 itself but cannot close it. A note deleted elsewhere while it is edited is
 written again, never over a file that appeared under its name meanwhile.
 Should putting a displaced version back fail, it goes back under its name if
-that is free, else beside the note as `<name>-recovered-*.md`, when the
-filesystem allows even that. A note whose bytes are not UTF-8 (checked by
+that is free, else beside the note as `<name>-recovered-*.md`, else to a
+hidden `.displaced.*` file in the notes folder that the cleanup never removes. A note whose bytes are not UTF-8 (checked by
 decoding them strictly, and again by the card) is shown and never written,
 since saving it would change them.
 

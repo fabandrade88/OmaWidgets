@@ -63,7 +63,7 @@ Card {
   title: "Notes"
   glyph: "󰎚"
   meta: opened && notes && notes.saveFailed ? "could not save, kept here"
-    : opened && notes && notes.foreign ? "not plain UTF-8, shown only"
+    : opened && notes && notes.foreign ? "not plain text, shown only"
     : opened && notes && notes.oversized ? "file too large to edit"
     : opened && notes && notes.conflictOf !== "" ? notes.conflictOf + " changed elsewhere; yours is here"
     : opened ? (Notes.title(body) || "untitled")

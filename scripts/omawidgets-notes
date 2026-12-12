@@ -28,7 +28,9 @@
 # a sync, is left alone and the card keeps its words apart. The new file is
 # swapped in atomically (renameat2 RENAME_EXCHANGE, `mv --exchange`) and what
 # it displaced is checked again: if that is not the version the card read, it
-# is swapped back; should that fail, it is kept as "<name>-recovered-*.md".
+# is swapped back; should that fail, it goes back under its name if that is
+# free, else to "<name>-recovered-*.md", else to a hidden ".displaced.*" that
+# the cleanup never removes.
 # Where there is no exchange (some FUSE mounts) the note is checked again
 # right before a plain rename, which narrows the window but cannot close it.
 # A note gone meanwhile is created again, never over one that reappeared.

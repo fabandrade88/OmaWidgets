@@ -360,7 +360,8 @@ to a copy beside it, `<name>-conflict.md`, which the card opens and labels
 The same holds while the editor is open with everything saved, on any card:
 it keeps the text it began with, and a change made elsewhere meanwhile is
 never written over, even one that makes the note too large or not text. A
-note that is not UTF-8 text is shown but not editable. Saving writes the
+note that is not UTF-8 text, or that holds the replacement character U+FFFD,
+is shown but not editable. Saving writes the
 whole note as the card shows it, so invisible characters (zero-width joiners,
 direction marks, soft hyphens, control characters) are dropped from all of
 it, not only from what you typed.
