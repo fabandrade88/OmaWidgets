@@ -132,7 +132,7 @@ bash "$script" --read "$s"; check "needs a name" "$?" "2"
 rm -f "$s/huge.md"
 
 # The swap needs coreutils 9.5 (Omarchy has it; the CI's Ubuntu takes the rename).
-exchange=0; mv --help 2>/dev/null | grep -q -- --exchange && exchange=1
+exchange=0; [[ $(mv --help 2>/dev/null) == *--exchange* ]] && exchange=1
 if command -v gcc >/dev/null; then
   # The note changes in the instant between the check and the swap: the swap
   # happens, the check after it sees theirs, and theirs is put back.
