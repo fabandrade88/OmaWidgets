@@ -67,14 +67,20 @@ if [[ ${1-} == --read ]]; then
   [[ $spool == /* && -d $spool && ! -L $spool && -O $spool ]] || spool=$folder
   tmp=$(mktemp "$spool/.omawidgets-note.XXXXXXXX") || exit 5
   trap 'rm -f -- "$tmp"' EXIT
-  # head opens the note itself, under the timeout: a FIFO swapped in cannot hang it.
-  timeout 2 head -c 65537 -- "$target" >"$tmp" 2>/dev/null || exit 5
-  # What was read is that note only if its name still holds the same file.
+  # Opened once, under the timeout (a FIFO swapped in cannot hang it), and
+  # what was opened must be the file checked above, whatever the name points
+  # at by now; then the name must still hold that file, and not a link.
+  # shellcheck disable=SC2016
+  timeout 2 bash -c 'exec 3<"$1" || exit 5
+    [[ $(stat -L -c %d:%i /dev/fd/3) == "$2" ]] || exit 5
+    head -c 65537 <&3' _ "$target" "$was" >"$tmp" 2>/dev/null || exit 5
   [[ ! -L $target && $(stat -c %d:%i -- "$target" 2>/dev/null) == "$was" ]] || exit 5
   (( $(stat -c %s -- "$tmp") <= 65536 )) || exit 6
   sum=$(md5sum <"$tmp") || exit 5
   # " raw" marks bytes that are not UTF-8: the card shows them and never saves.
-  raw=; iconv -f UTF-8 -t UTF-8 <"$tmp" >/dev/null 2>&1 || raw=" raw"
+  # To UTF-16, which refuses what UTF-8 to UTF-8 lets by (above U+10FFFF,
+  # five- and six-byte forms).
+  raw=; iconv -f UTF-8 -t UTF-16LE <"$tmp" >/dev/null 2>&1 || raw=" raw"
   printf '%s%s\n' "${sum%% *}" "$raw"
   cat -- "$tmp" || exit 5
   exit 0
@@ -110,9 +116,15 @@ if [[ ${1-} == --save ]]; then
         # Changed in between: theirs goes back. Should even that fail, it is
         # kept beside the notes rather than deleted.
         mv --exchange -T -- "$tmp" "$target" 2>/dev/null || {
+          # Could not be put back: back under its name if that is free, else
+          # beside it, visibly; never left to the cleanup if it can be helped.
           trap - EXIT
+          if [[ ! -e $target && ! -L $target ]] && ln -T -- "$tmp" "$target" 2>/dev/null; then
+            rm -f -- "$tmp"; exit 7
+          fi
           stem=${name%.md}
-          mv -T -- "$tmp" "$folder/${stem:0:60}-recovered-${tmp##*.saving.}.md"
+          mv -T -- "$tmp" "$folder/${stem:0:60}-recovered-${tmp##*.saving.}.md" 2>/dev/null \
+            || mv -T -- "$tmp" "$folder/.displaced.${tmp##*.saving.}" 2>/dev/null
           exit 5
         }
         exit 7
@@ -141,7 +153,7 @@ folder_ok "$folder" || exit 2
 
 # What a save cut short by the shell exiting left behind. By ctime, which a
 # rename sets: a note just swapped out to be put back is never stale.
-timeout 2 find "$folder/" -mindepth 1 -maxdepth 1 -type f -name '.saving.*' -cmin +10 -delete 2>/dev/null
+timeout 2 find "$folder/" -mindepth 1 -maxdepth 1 -type f \( -name '.saving.*' -o -name '.omawidgets-note.*' \) -cmin +10 -delete 2>/dev/null
 
 # "$folder/" so a notes folder that is itself a link is followed, as a folder
 # the user chose; nothing inside it is.

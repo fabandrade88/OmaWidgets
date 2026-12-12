@@ -309,16 +309,19 @@ Where the exchange is not supported (some FUSE mounts), the note is checked
 again right before a plain rename: that narrows the window to the rename
 itself but cannot close it. A note deleted elsewhere while it is edited is
 written again, never over a file that appeared under its name meanwhile.
-Should putting a displaced version back fail, it is kept beside the note as
-`<name>-recovered-*.md`. A note whose bytes are not UTF-8 is shown and never
-written, since saving it would change them.
+Should putting a displaced version back fail, it goes back under its name if
+that is free, else beside the note as `<name>-recovered-*.md`, when the
+filesystem allows even that. A note whose bytes are not UTF-8 (checked by
+decoding them strictly, and again by the card) is shown and never written,
+since saving it would change them.
 
 **A note is read with a bound.** The card never loads a note whole to find
 out it is too big: the helper reads at most 64 KB of it, from a plain file
-and not a link, under a two-second timeout, and checks afterwards that the
-name still holds that same file; a larger note is not loaded at all. The copy
-it reads into is made in `$XDG_RUNTIME_DIR`, so reading never writes into the
-notes folder. A file watcher only says when to read again; it never reads.
+and not a link, under a two-second timeout. It checks that the file it opened
+is the one it checked (by device and inode, on the open descriptor) and that
+the name still holds it afterwards; a larger note is not loaded at all. The
+copy it reads into is made in `$XDG_RUNTIME_DIR`, which a desktop session
+always has, so reading does not write into the notes folder. A file watcher only says when to read again; it never reads.
 
 **A card's options are written by the bar widget, not by the card.** Calendar,
 Clock, Weather, Photos and Shortcuts can show their options on the card itself.

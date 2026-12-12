@@ -36,6 +36,9 @@ Card {
   // and if another one is opened under it the editing stops.
   property string editingName: ""
 
+  property var counted: null // the notes service this card counts itself editing in
+  function uncount() { if (counted) counted.editors = Math.max(0, counted.editors - 1); counted = null }
+
   function startEditing() {
     editingName = notes.current
     noteEditor.begin(root.body)
@@ -47,12 +50,14 @@ Card {
 
   onEditingChanged: {
     root.composingChanged(editing)
-    if (notes) notes.editors += editing ? 1 : -1 // one count per card: another card's end is not ours
+    // One count per card, taken back from the service it was given to.
+    if (editing) { counted = notes; if (counted) counted.editors++ }
+    else uncount()
     if (!editing && notes) notes.saveNow()
   }
   Component.onDestruction: if (editing) {
     root.composingChanged(false)
-    if (notes) notes.editors--
+    uncount()
   }
 
   title: "Notes"

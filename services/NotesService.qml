@@ -187,7 +187,7 @@ Item {
     onTextLoaded: function (body, sum, raw) {
       if (root.current === "" || root.holdRead || saver.pending(root.current) !== null) return
       root.tooLong = body.length > Notes.MAX_CHARS
-      root.foreign = raw
+      root.foreign = raw || body.indexOf("\uFFFD") !== -1 // and, to be sure, anything decoded as �
       root.text = Notes.clean(body)
       saver.know(root.current, sum) // the version a save of this text may replace
       root.loaded = true

@@ -113,14 +113,18 @@ bash "$script" --read "$s" none.md; check "a missing note" "$?" "8"
 printf 'caf\xe9\n' >"$s/latin.md"
 check "bytes that are not UTF-8 are marked raw" "$(bash "$script" --read "$s" latin.md | head -n1)" "$(md5 "$s/latin.md") raw"
 check "UTF-8 is not" "$(bash "$script" --read "$s" read.md | head -n1 | wc -c)" "33"
+for bad in '\xf4\x90\x80\x80' '\xf8\x88\x80\x80\x80' '\xfc\x84\x80\x80\x80\x80'; do
+  printf "a${bad}\n" >"$s/hi.md"
+  check "beyond Unicode is raw too: $bad" "$(bash "$script" --read "$s" hi.md | head -n1)" "$(md5 "$s/hi.md") raw"
+done
+printf 'nul\0 \xef\xbf\xbd \xef\xbf\xbe\n' >"$s/hi.md"
+check "NUL, U+FFFD and U+FFFE are UTF-8" "$(bash "$script" --read "$s" hi.md | head -n1)" "$(md5 "$s/hi.md")"; rm -f "$s/hi.md"
 mkdir -p "$work/rt" && chmod 700 "$work/rt"
 before=$(ls -A "$s" | sort)
 XDG_RUNTIME_DIR="$work/rt" bash "$script" --read "$s" read.md >/dev/null
 check "a read writes nothing in the notes folder" "$(ls -A "$s" | sort)" "$before"
 check "nor leaves its copy behind" "$(ls -A "$work/rt" | wc -l)" "0"
-chmod 500 "$s"
-check "a read-only notes folder can still be read" "$(XDG_RUNTIME_DIR="$work/rt" bash "$script" --read "$s" read.md | head -n1)" "$(md5 "$s/read.md")"
-chmod 700 "$s"
+chmod 500 "$s"; check "a read-only notes folder can still be read" "$(XDG_RUNTIME_DIR="$work/rt" bash "$script" --read "$s" read.md | head -n1)" "$(md5 "$s/read.md")"; chmod 700 "$s"
 bash "$script" --read "$s" link.md; check "never reads through a link" "$?" "4"
 timeout 5 bash "$script" --read "$s" pipe.md; check "nor a FIFO" "$?" "4"
 bash "$script" --read "$s" ../x.md; check "nor a path" "$?" "2"
@@ -153,6 +157,13 @@ if command -v gcc >/dev/null; then
   printf 'first\n' >"$s/sw2.md"
   LD_PRELOAD="$work/swapread.so" bash "$script" --read "$s" sw2.md >/dev/null
   check "a note replaced while it is read is not believed" "$?" "5"
+  # A link swapped in while the note is opened, and the note put back after:
+  # the name looks unchanged, but what was opened is not the note.
+  printf 'SECRET\n' >"$work/outside/secret.txt"
+  printf '#define _GNU_SOURCE\n#include <stdio.h>\n#include <string.h>\n#include <stdlib.h>\n#include <unistd.h>\n#include <fcntl.h>\n#include <stdarg.h>\n#include <dlfcn.h>\nstatic int hit(const char *p) { size_t n = strlen(p); return n > 7 && !strcmp(p + n - 7, "/lnk.md"); }\n#define HOOK(name) int name(const char *p, int f, ...) { va_list a; va_start(a, f); int m = va_arg(a, int); va_end(a); int (*real)(const char *, int, ...) = dlsym(RTLD_NEXT, #name); if (!hit(p)) return real(p, f, m); char t[4096]; snprintf(t, sizeof t, "%%s.away", p); rename(p, t); symlink(getenv("SECRET"), p); int r = real(p, f, m); unlink(p); rename(t, p); return r; }\nHOOK(open)\nHOOK(open64)\n' >"$work/linkswap.c"
+  gcc -shared -fPIC -o "$work/linkswap.so" "$work/linkswap.c" -ldl
+  printf 'the note\n' >"$s/lnk.md"; out=$(SECRET="$work/outside/secret.txt" LD_PRELOAD="$work/linkswap.so" bash "$script" --read "$s" lnk.md)
+  check "a link swapped in and back is not read" "$?:$(grep -c SECRET <<<"$out")" "5:0"
 fi
 # A save's copy just swapped out keeps its old mtime; the cleanup goes by ctime.
 printf 'theirs\n' >"$s/.saving.oldmtime" && touch -d '2 hours ago' "$s/.saving.oldmtime"
