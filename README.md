@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/desktop.png" alt="Six OmaWidgets cards on the Omarchy desktop" width="820">
+  <img src="docs/desktop.png" alt="OmaWidgets cards on the Omarchy desktop: notes, weather, to-do, performance, photos, calendar, battery and more" width="820">
 </p>
 
 ## Install
@@ -80,9 +80,9 @@ and nothing is polled that a signal can report.
 
 <table>
   <tr>
-    <td align="center"><img src="docs/cards.png" alt="The six cards" width="300"><br><em>The cards</em></td>
+    <td align="center"><img src="docs/cards.png" alt="The cards in a grid, with two compact tiles" width="380"><br><em>The cards</em></td>
     <td align="center"><img src="docs/tiles.png" alt="Compact tiles" width="185"><br><em>Compact tiles</em></td>
-    <td align="center"><img src="docs/todo.png" alt="The to-do card and its tile" width="300"><br><em>To-do and Pomodoro</em></td>
+    <td align="center"><img src="docs/todo.png" alt="The to-do card with its Pomodoro clock, above two tiles" width="160"><br><em>To-do and Pomodoro</em></td>
   </tr>
 </table>
 
