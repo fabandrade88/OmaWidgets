@@ -54,8 +54,8 @@ place() {
 }
 # Keeps a version that cannot go back beside the note, visibly if it can.
 keep() {
-  local stem=${name%.md} i to; to=$folder/${stem:0:60}-recovered-$sfx.md
-  for i in 1 2 3; do
+  local stem=${name%.md} to; to=$folder/${stem:0:60}-recovered-$sfx.md
+  for _ in 1 2 3; do
     mv -nT -- "$1" "$to" 2>/dev/null; [[ -e $1 ]] || return 0
     to=$(mktemp -u --suffix=.md "$folder/${stem:0:60}-recovered-XXXXXXXX")
   done
@@ -179,7 +179,7 @@ timeout 2 find "$folder/" -mindepth 1 -maxdepth 1 -type f \( -name '.saving.*' -
 # beside it unless it is byte for byte what is there; twenty at a time.
 while IFS= read -r -d '' f; do
   rest=${f##*/.displaced.}; sfx=${rest%%.*}; name=${rest#*.}; target=$folder/$name
-  [[ $sfx =~ ^[A-Za-z0-9]{8}$ ]] && name_ok "$name" && [[ -f $f && ! -L $f ]] || continue
+  [[ $sfx =~ ^[A-Za-z0-9]{8}$ && -f $f && ! -L $f ]] || continue; name_ok "$name" || continue
   place "$f" && continue
   a=$(timeout 2 md5sum -- "$f" 2>/dev/null) && [[ -f $target && ! -L $target ]] \
     && b=$(timeout 2 md5sum -- "$target" 2>/dev/null) && [[ ${a%% *} == "${b%% *}" ]] && { rm -f -- "$f"; continue; }
