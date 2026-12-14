@@ -305,14 +305,34 @@ could not edit (not UTF-8, over 64 KB, over 20,000 characters), the words
 typed here go to a new note beside it, `<name>-conflict.md`, and the card
 opens that copy and says which note changed, so both versions are there to
 merge by hand. A note the card holds no version of is treated the same way.
-Where the exchange is not supported (some FUSE mounts), the note is checked
-again right before a plain rename: that narrows the window to the rename
-itself but cannot close it. A note deleted elsewhere while it is edited is
-written again, never over a file that appeared under its name meanwhile.
-Should putting a displaced version back fail, it goes back under its name if
-that is free, else beside the note as `<name>-recovered-*.md`, else to a
-hidden `.displaced.*` file in the notes folder that the cleanup never removes,
-when the filesystem allows even that rename. A note whose bytes are not UTF-8 (checked by
+Where the exchange is not supported (some FUSE mounts, exfat), nothing is
+replaced by a plain rename. The note is first renamed aside to a hidden
+`.displaced.<suffix>.<name>`, which takes whatever is under its name at that
+instant, and is checked there; only then is the new file put in place, by a
+hard link or, without those, a rename with `RENAME_NOREPLACE`, used only on
+filesystems whose kernel driver has it (exfat, FAT, ext2/3/4, btrfs, xfs,
+tmpfs, f2fs), since elsewhere `mv -n` would check and then rename. A folder
+offering none of these (some FUSE mounts) cannot have a note replaced safely,
+so the save fails before anything is moved and the words stay in the card,
+unsaved. For that instant the note's name is empty, which a sync tool watching
+the folder may notice and then see filled again. If the note changed, or
+anything appeared under its name meanwhile (another editor saving, a script
+appending), the version moved aside goes back under its name, or is kept
+beside it as `<name>-recovered-*.md` unless it is byte for byte what is there
+now; the words typed here go to the conflict copy as above. A trap does the
+same if the helper is stopped by a signal in between; killed outright, it
+leaves the note hidden, and the first listing of the folder once a minute has
+passed puts it back the same way, at most twenty at a time, and never while
+a save holds the folder's lock (FAT keeps a file's age across a rename, so
+age alone could not tell). A note deleted elsewhere while it is edited
+is written again, never over a file that appeared under its name meanwhile.
+Should putting a version back fail after an exchange, it goes back under its
+name if that is free, else beside the note as `<name>-recovered-*.md`, else
+to the hidden copy above, when the filesystem allows even that rename. What
+neither path can see is a program that opened the note before the check and
+writes into that same file after it, in place: those bytes are lost with the
+old version. Writers that replace the file, or write before the check, are
+covered. A note whose bytes are not UTF-8 (checked by
 decoding them strictly, and again by the card) is shown and never written,
 since saving it would change them.
 
@@ -357,13 +377,17 @@ plain names (read NUL-separated, so a name holding a newline cannot forge a
 line), checks each again to be a plain file and not a link, and reads only the
 first 2 KB of each, under a one-second timeout, for a first line it cuts to 200
 bytes. It is also the notes card's only way to write: `--save` takes at most
-64 KB on stdin, writes a new file in the folder and renames it into place,
-which never follows a link, refuses a name that is a link or not a plain file,
-and creates a new note with a hard link, which fails rather than replace a file
-already there. It replaces a note only when the file's MD5, computed under a
-two-second timeout, still matches the one the card gives it, before and after
-an atomic swap. `--read` gives the card a note's MD5, whether it is UTF-8,
+64 KB on stdin, writes a new file in the folder and puts it under the note's
+name without following a link, refuses a name that is a link or not a plain
+file, and creates a new note only where nothing is (a hard link, or a
+`RENAME_NOREPLACE` rename). It replaces a note only when the file's MD5,
+computed under a two-second timeout, still matches the one the card gives it,
+before and after the swap or the move aside described above. The listing
+writes in two cases only, both skipped while a save holds a lock on the
+folder: it deletes the helper's own temporary files once ten minutes old, and
+puts back notes a killed save left hidden, the same way (dropping one that is
+byte for byte what is there). `--read` gives the card a note's MD5, whether it is UTF-8,
 and at most 64 KB of it. The calendar and
-photo helpers check their folders under a timeout too, so a network mount that stopped answering cannot hang them. `scripts/omawidgets-dev-sync` is a
+photo helpers check their folders under a timeout, so a network mount that stopped answering cannot hang them. `scripts/omawidgets-dev-sync` is a
 development convenience that copies a checkout into the plugin directory;
 nothing runs it during `omarchy plugin add`, `enable`, `update` or `remove`.

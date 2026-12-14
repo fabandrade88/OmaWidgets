@@ -1,59 +1,66 @@
 #!/usr/bin/env bash
 #
-# The notes card's folder: listing it, and saving one note into it.
-#
+# The notes card's folder: listing it, and reading and saving one note.
 # Usage: omawidgets-notes <folder>
 #        omawidgets-notes --save <folder> <name> new            (text on stdin)
 #        omawidgets-notes --save <folder> <name> replace <md5|none>
 #        omawidgets-notes --read <folder> <name>
 #
-# The folder must be absolute and free of newlines and `..`; a name must be
-# plain letters, digits, spaces, dots, dashes and underscores ending in .md.
+# The folder: absolute, no newlines or `..`; a name: letters, digits, spaces,
+# dots, dashes and underscores ending in .md.
 #
-# Listing prints one line per note, "<name>\t<modified, seconds>\t<first
-# line>", most recently changed first, at most a hundred. Names are read from
-# find NUL-separated, so a name holding a newline cannot forge a line, and
-# each is checked again to be a regular file and not a link right before the
-# first 2 KB of it are read, under a one-second timeout, for a first line with
-# something on it, cut to 200 bytes, tabs turned into spaces.
+# Listing prints "<name>\t<modified, seconds>\t<first line>" per note, newest
+# first, at most a hundred; names come from find NUL-separated (a newline in
+# one cannot forge a line), each checked to be a plain file, not a link, right
+# before its first 2 KB are read under a timeout. It also puts back notes a
+# killed save left hidden (below), once a minute old, twenty at a time.
 #
-# Saving writes stdin, at most 64 KB, to a new file in the folder and then puts
-# it in place by rename, which replaces a directory entry and never follows
-# one: a note cannot be made to write through a symlink. A name that is a link,
-# or anything but a regular file, is refused. With `new` the note must not
-# exist yet (a hard link, which fails rather than replacing), so a new note can
-# never overwrite one already there. With `replace` the note is replaced only
-# while it still holds what the card last read or wrote, the MD5 given (`none`
-# when it knows nothing): a note changed elsewhere since, by another editor or
-# a sync, is left alone and the card keeps its words apart. The new file is
-# swapped in atomically (renameat2 RENAME_EXCHANGE, `mv --exchange`) and what
-# it displaced is checked again: if that is not the version the card read, it
-# is swapped back; should that fail, it goes back under its name if that is
-# free, else to "<name>-recovered-*.md", else to a hidden ".displaced.*" that
-# the cleanup never removes, when the filesystem allows even that rename.
-# Where there is no exchange (some FUSE mounts) the note is checked again
-# right before a plain rename, which narrows the window but cannot close it.
-# A note gone meanwhile is created again, never over one that reappeared.
+# Saving writes stdin, at most 64 KB, to a new file in the folder and puts it
+# under the note's name, never over a file unchecked; a link, or anything not
+# a plain file, is refused. `new` places it without replacing (a hard link,
+# else a RENAME_NOREPLACE rename). `replace` goes ahead only while the note
+# holds the MD5 the card last read or wrote (`none`: it knows nothing), else
+# the card keeps its words apart. The file is swapped in (RENAME_EXCHANGE) and
+# what it displaced checked again, and swapped back if changed. Without an
+# exchange (some FUSE mounts, exfat) the note is renamed aside to a hidden
+# ".displaced.<suffix>.<name>", checked there, then the new file placed; for
+# that instant the name is empty. With no way to place at all, it fails. A
+# version that cannot go back is kept as "<name>-recovered-*.md".
 #
-# Reading prints the MD5 of the bytes read on a line of its own (followed by
-# " raw" when they are not UTF-8), then those bytes: at most 64 KB, from a
-# plain file, under a timeout, checked after the read to still be the same
-# file and not a link, so the card never loads more than it can edit and knows
-# exactly which version it holds. The copy is made in $XDG_RUNTIME_DIR.
+# Reading prints the MD5 of what it read (" raw" if not UTF-8), then at most
+# 64 KB from a plain file, under a timeout, checked to be the same file after.
 #
 # Exit codes: 0 done, 2 bad arguments, 3 a new note's name is taken, 4 the
 # name is not a plain file, 5 could not read or write, 6 more than 64 KB, 7 the
 # note changed since the card read it, 8 no such note.
 set -uo pipefail
 
-PATH=/usr/bin:/bin
-export PATH
-LC_ALL=C
-export LC_ALL
+export PATH=/usr/bin:/bin LC_ALL=C
 
 name_shape='^[A-Za-z0-9][A-Za-z0-9 ._-]{0,80}\.md$'
 folder_ok() { [[ $1 == /* && $1 != *$'\n'* && $1 != *..* ]]; }
 name_ok() { [[ $1 =~ $name_shape && $1 != *..* ]]; }
+# Puts a file under $target, never over anything there: a hard link, else a
+# rename that refuses to replace, confirmed by device and inode, only on the
+# filesystems whose kernel driver has RENAME_NOREPLACE (elsewhere `mv -n` would
+# check and then rename, which is not the same).
+noreplace() { [[ $(stat -f -c %T -- "$folder" 2>/dev/null) =~ ^(exfat|msdos|vfat|ext2/ext3|btrfs|xfs|tmpfs|f2fs)$ ]]; }
+place() {
+  ln -T -- "$1" "$target" 2>/dev/null && { rm -f -- "$1"; return 0; }
+  noreplace && [[ ! -e $target && ! -L $target ]] || return 1
+  local id; id=$(stat -c %d:%i -- "$1" 2>/dev/null) || return 1
+  mv -nT -- "$1" "$target" 2>/dev/null
+  [[ ! -e $1 && $(stat -c %d:%i -- "$target" 2>/dev/null) == "$id" ]]
+}
+# Keeps a version that cannot go back beside the note, visibly if it can.
+keep() {
+  local stem=${name%.md} i to; to=$folder/${stem:0:60}-recovered-$sfx.md
+  for i in 1 2 3; do
+    mv -nT -- "$1" "$to" 2>/dev/null; [[ -e $1 ]] || return 0
+    to=$(mktemp -u --suffix=.md "$folder/${stem:0:60}-recovered-XXXXXXXX")
+  done
+  [[ $1 == */.displaced.* ]] || mv -nT -- "$1" "$folder/.displaced.$sfx.$name" 2>/dev/null
+}
 
 if [[ ${1-} == --read ]]; then
   (( $# == 3 )) || exit 2
@@ -95,8 +102,11 @@ if [[ ${1-} == --save ]]; then
   [[ -d $folder ]] || exit 5
   target=$folder/$name
   [[ ! -L $target && ( ! -e $target || -f $target ) ]] || exit 4
+  # One save, or the listing's tidying, at a time (where there are locks; 2 s).
+  exec 9<"$folder/" && flock -w 2 -x 9 2>/dev/null
   tmp=$(mktemp "$folder/.saving.XXXXXXXX") || exit 5
   trap 'rm -f -- "$tmp"' EXIT
+  sfx=${tmp##*.saving.}
   head -c 65537 >"$tmp" || exit 5
   (( $(stat -c %s -- "$tmp") <= 65536 )) || exit 6
   if [[ $mode == new || ( ! -e $target && ! -L $target ) ]]; then
@@ -104,7 +114,7 @@ if [[ ${1-} == --save ]]; then
     # (vfat, some FUSE mounts) or a full disk is a failure to write instead.
     # A replaced note that came back meanwhile has changed.
     taken=3; [[ $mode == replace ]] && taken=7
-    ln -T -- "$tmp" "$target" 2>/dev/null || { [[ -e $target || -L $target ]] && exit "$taken"; exit 5; }
+    place "$tmp" || { [[ -e $target || -L $target ]] && exit "$taken"; exit 5; }
   else
     # md5sum opens the file itself, under the timeout, so even a FIFO swapped
     # in after the check above cannot hold the save open.
@@ -121,27 +131,35 @@ if [[ ${1-} == --save ]]; then
           # Could not be put back: back under its name if that is free, else
           # beside it, visibly; never left to the cleanup if it can be helped.
           trap - EXIT
-          if [[ ! -e $target && ! -L $target ]] && ln -T -- "$tmp" "$target" 2>/dev/null; then
-            rm -f -- "$tmp"; exit 7
-          fi
-          stem=${name%.md}
-          mv -T -- "$tmp" "$folder/${stem:0:60}-recovered-${tmp##*.saving.}.md" 2>/dev/null \
-            || mv -T -- "$tmp" "$folder/.displaced.${tmp##*.saving.}" 2>/dev/null
-          exit 5
+          place "$tmp" && exit 7
+          keep "$tmp"; exit 5
         }
         exit 7
       fi
     else
-      # No exchange here (or the note went in between): checked once more,
-      # as close to the rename as a plain rename allows, or written anew.
+      # No exchange here (or the note went in between): theirs is renamed
+      # aside, which takes whatever is under its name at that instant, and
+      # checked there. From then on the trap puts it back, or beside it, on
+      # every way out, a signal included.
       if [[ ! -e $target && ! -L $target ]]; then
-        ln -T -- "$tmp" "$target" 2>/dev/null || { [[ -e $target || -L $target ]] && exit 7; exit 5; }
+        place "$tmp" || { [[ -e $target || -L $target ]] && exit 7; exit 5; }
       else
         [[ ! -L $target && -f $target ]] || exit 4
-        now=$(timeout 2 md5sum -- "$target" 2>/dev/null) || exit 5
-        [[ ${now%% *} == "$expect" ]] || exit 7
-        mv -fT -- "$tmp" "$target" || exit 5
-        trap - EXIT
+        # A filesystem with no way to put a file in place without replacing
+        # one cannot replace a note safely: the save fails, the words stay.
+        { ln -T -- "$tmp" "$tmp.l" 2>/dev/null && rm -f -- "$tmp.l"; } || noreplace || exit 5
+        aside=$folder/.displaced.$sfx.$name
+        trap 'rm -f -- "$tmp"; [[ -e $aside ]] && { place "$aside" || keep "$aside"; }' EXIT
+        mv -nT -- "$target" "$aside" 2>/dev/null
+        [[ -e $aside ]] || { [[ -e $target || -L $target ]] && exit 5; exit 7; }
+        was=; [[ -f $aside && ! -L $aside ]] && was=$(timeout 2 md5sum -- "$aside" 2>/dev/null)
+        [[ ${was%% *} == "$expect" ]] && place "$tmp" && { rm -f -- "$aside"; exit 0; }
+        # Not ours to replace after all. Another file under the name that is
+        # byte for byte theirs makes the copy redundant; nothing else does.
+        [[ -f $target && ! -L $target ]] && now=$(timeout 2 md5sum -- "$target" 2>/dev/null) \
+          && [[ -n $was && ${now%% *} == "${was%% *}" ]] && rm -f -- "$aside"
+        [[ ${was%% *} != "$expect" || -e $target || -L $target ]] && exit 7
+        exit 5
       fi
     fi
   fi
@@ -153,9 +171,21 @@ folder=$1
 folder_ok "$folder" || exit 2
 [[ -d $folder ]] || exit 0
 
-# What a save cut short by the shell exiting left behind. By ctime, which a
-# rename sets: a note just swapped out to be put back is never stale.
+# Tidying, skipped while a save holds the folder: what a save cut short left,
+# by ctime, which a rename sets (except on FAT, hence the lock).
+exec 9<"$folder/" 2>/dev/null; busy=0; flock -n -E 75 9 2>/dev/null || busy=$?; ((busy == 75)) || {
 timeout 2 find "$folder/" -mindepth 1 -maxdepth 1 -type f \( -name '.saving.*' -o -name '.omawidgets-note.*' \) -cmin +10 -delete 2>/dev/null
+# A note left aside by a save killed mid-way goes back under its name, or
+# beside it unless it is byte for byte what is there; twenty at a time.
+while IFS= read -r -d '' f; do
+  rest=${f##*/.displaced.}; sfx=${rest%%.*}; name=${rest#*.}; target=$folder/$name
+  [[ $sfx =~ ^[A-Za-z0-9]{8}$ ]] && name_ok "$name" && [[ -f $f && ! -L $f ]] || continue
+  place "$f" && continue
+  a=$(timeout 2 md5sum -- "$f" 2>/dev/null) && [[ -f $target && ! -L $target ]] \
+    && b=$(timeout 2 md5sum -- "$target" 2>/dev/null) && [[ ${a%% *} == "${b%% *}" ]] && { rm -f -- "$f"; continue; }
+  keep "$f"
+done < <(timeout 2 find "$folder/" -mindepth 1 -maxdepth 1 -type f -name '.displaced.*.*.md' -cmin +1 -print0 2>/dev/null | head -z -n 20)
+}; exec 9<&-
 
 # "$folder/" so a notes folder that is itself a link is followed, as a folder
 # the user chose; nothing inside it is.

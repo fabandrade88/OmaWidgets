@@ -8,29 +8,21 @@ cd "$(dirname "$0")/.."
 script=scripts/omawidgets-notes
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-fail=0
-cases=0
+fail=0 cases=0
 check() {
   cases=$((cases + 1))
-  if [[ $2 != "$3" ]]; then
-    printf '     %s: expected %q, got %q\n' "$1" "$3" "$2"
-    fail=1
-  fi
+  [[ $2 == "$3" ]] || { printf '     %s: expected %q, got %q\n' "$1" "$3" "$2"; fail=1; }
 }
 
 n="$work/notes"
 mkdir -p "$n/sub" "$work/outside"
-printf '\n\n# Shopping\nmilk\n' >"$n/a.md"
-touch -d '2026-01-01' "$n/a.md"
+printf '\n\n# Shopping\nmilk\n' >"$n/a.md"; touch -d '2026-01-01' "$n/a.md"
 printf 'newer\n' >"$n/b.md"
 printf 'one\ttwo\r\n' >"$n/tabs.md"
-printf 'secret\n' >"$work/outside/secret.md"
-ln -s "$work/outside/secret.md" "$n/link.md"
+printf 'secret\n' >"$work/outside/secret.md"; ln -s "$work/outside/secret.md" "$n/link.md"
 mkfifo "$n/fifo.md"
-printf 'hidden\n' >"$n/.hidden.md"
-printf 'odd\n' >"$n/odd name?.md"
-printf 'text\n' >"$n/plain.txt"
-printf 'deep\n' >"$n/sub/deep.md"
+printf 'hidden\n' >"$n/.hidden.md"; printf 'odd\n' >"$n/odd name?.md"
+printf 'text\n' >"$n/plain.txt"; printf 'deep\n' >"$n/sub/deep.md"
 head -c 3000000 /dev/zero | tr '\0' 'x' >"$n/huge.md"
 
 out=$(timeout 15 bash "$script" "$n")
@@ -44,15 +36,13 @@ check "seconds are a number" "$(grep -c -P '^[^\t]+\t\d+\t' <<<"$out")" "4"
 check "follows no symlink" "$(grep -c secret <<<"$out")" "0"
 
 # A name with a newline in it must not forge a line for a link beside it.
-printf 'secret\n' >"$work/outside/victim.txt"
-ln -s "$work/outside/victim.txt" "$n/zz.md"
+printf 'secret\n' >"$work/outside/victim.txt"; ln -s "$work/outside/victim.txt" "$n/zz.md"
 printf 'x\n' >"$n/a"$'\n'"1999999999"$'\t'"zz.md"
 out=$(timeout 15 bash "$script" "$n")
 check "a newline in a name forges nothing" "$(grep -c 'zz.md' <<<"$out")" "0"
 
 # Saving.
-s="$work/save"
-mkdir -p "$s"
+s="$work/save"; mkdir -p "$s"
 printf 'hello\n' | bash "$script" --save "$s" new.md new
 check "saves a new note" "$?:$(cat "$s/new.md")" "0:hello"
 printf 'again\n' | bash "$script" --save "$s" new.md new
@@ -77,8 +67,7 @@ check "and a real MD5" "$?:$(cat "$s/new.md")" "2:typed here"
 printf 'x' | bash "$script" --save "$s" fresh.md new "$seen"
 check "a new note takes no MD5" "$?:$(test -e "$s/fresh.md" && echo there || echo absent)" "2:absent"
 check "private" "$(stat -c %a "$s/new.md")" "600"
-printf 'keep\n' >"$work/outside/target.txt"
-ln -s "$work/outside/target.txt" "$s/link.md"
+printf 'keep\n' >"$work/outside/target.txt"; ln -s "$work/outside/target.txt" "$s/link.md"
 printf 'evil\n' | bash "$script" --save "$s" link.md replace "$(md5 "$work/outside/target.txt")"
 check "never writes through a link" "$?:$(cat "$work/outside/target.txt")" "4:keep"
 mkfifo "$s/pipe.md"
@@ -94,7 +83,8 @@ if command -v gcc >/dev/null; then
   printf '#include <errno.h>\nint link(const char *a, const char *b) { errno = EPERM; return -1; }\nint linkat(int a, const char *b, int c, const char *d, int e) { errno = EPERM; return -1; }\n' >"$work/nolink.c"
   gcc -shared -fPIC -o "$work/nolink.so" "$work/nolink.c"
   printf 'x' | LD_PRELOAD="$work/nolink.so" bash "$script" --save "$s" nolink.md new
-  check "a folder without hard links is a failure, not a taken name" "$?" "5"
+  check "a folder without hard links still saves, replacing nothing" "$?:$(cat "$s/nolink.md")" "0:x"
+  printf 'y' | LD_PRELOAD="$work/nolink.so" bash "$script" --save "$s" nolink.md new; check "nor there" "$?:$(cat "$s/nolink.md")" "3:x"
   # Another program creates the note in the instant before it is written again.
   printf '#include <errno.h>\n#include <stdio.h>\nstatic void put(const char *p) { FILE *f = fopen(p, "wx"); if (f) { fputs("theirs", f); fclose(f); } }\nint link(const char *a, const char *b) { put(b); errno = EEXIST; return -1; }\nint linkat(int a, const char *b, int c, const char *d, int e) { put(d); errno = EEXIST; return -1; }\n' >"$work/race.c"
   gcc -shared -fPIC -o "$work/race.so" "$work/race.c"
@@ -134,19 +124,23 @@ rm -f "$s/huge.md"
 # The swap needs coreutils 9.5 (Omarchy has it; the CI's Ubuntu takes the rename).
 exchange=0; [[ $(mv --help 2>/dev/null) == *--exchange* ]] && exchange=1
 if command -v gcc >/dev/null; then
-  # The note changes in the instant between the check and the swap: the swap
-  # happens, the check after it sees theirs, and theirs is put back.
+  # Changed between the check and the swap: the check after it sees theirs, put back.
   printf '#define _GNU_SOURCE\n#include <stdio.h>\n#include <dlfcn.h>\nstatic int done;\nint renameat2(int a, const char *b, int c, const char *d, unsigned f) {\n  int (*real)(int, const char *, int, const char *, unsigned) = dlsym(RTLD_NEXT, "renameat2");\n  if (!done++) { FILE *o = fopen(d, "w"); if (o) { fputs("theirs, mid-save", o); fclose(o); } }\n  return real(a, b, c, d, f);\n}\n' >"$work/midswap.c"
   gcc -shared -fPIC -o "$work/midswap.so" "$work/midswap.c" -ldl; printf 'base\n' >"$s/swap.md"
   printf 'mine' | LD_PRELOAD="$work/midswap.so" bash "$script" --save "$s" swap.md replace "$(md5 "$s/swap.md")"; rc=$?
   ((exchange)) && check "a change during the swap is swapped back" "$rc:$(cat "$s/swap.md")" "7:theirs, mid-save"
-  # A filesystem with no exchange: the plain rename after the check.
-  printf '#include <errno.h>\nint renameat2(int a, const char *b, int c, const char *d, unsigned f) { errno = EINVAL; return -1; }\n' >"$work/noswap.c"
-  gcc -shared -fPIC -o "$work/noswap.so" "$work/noswap.c"
-  printf 'mine' | LD_PRELOAD="$work/noswap.so" bash "$script" --save "$s" swap.md replace "$(md5 "$s/swap.md")"
-  check "without an exchange it still replaces" "$?:$(cat "$s/swap.md")" "0:mine"
-  # The note is deleted and made again in the instant of the swap: the swap
-  # fails, and the note that came back is not written over.
+  # No exchange: theirs, moved aside and checked, is kept if changed (c), back (b) or both.
+  printf '#define _GNU_SOURCE\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <errno.h>\n#include <fcntl.h>\n#include <dlfcn.h>\n#include <signal.h>\n#include <unistd.h>\n#include <sys/vfs.h>\n#include <sys/statvfs.h>\nint statfs(const char *p, struct statfs *b) { int (*real)(const char *, struct statfs *) = dlsym(RTLD_NEXT, "statfs"); int r = real(p, b); const char *m = getenv("ASIDE"); if (!r && m && strstr(m, "f")) b->f_type = 0x65735546; return r; }\nint statfs64(const char *p, struct statfs64 *b) { return statfs(p, (struct statfs *)b); }\nint statvfs(const char *p, struct statvfs *b) { int (*real)(const char *, struct statvfs *) = dlsym(RTLD_NEXT, "statvfs"); int r = real(p, b); const char *m = getenv("ASIDE"); if (!r && m && strstr(m, "f")) *(unsigned *)((char *)&b->f_namemax + sizeof b->f_namemax) = 0x65735546; return r; }\nint statvfs64(const char *p, struct statvfs64 *b) { return statvfs(p, (struct statvfs *)b); }\nstatic void put(const char *p, const char *t) { FILE *o = fopen(p, "w"); if (o) { fputs(t, o); fclose(o); } }\nint linkat(int a, const char *b, int c, const char *d, int f) { int (*real)(int, const char *, int, const char *, int) = dlsym(RTLD_NEXT, "linkat"); const char *m = getenv("ASIDE"); if (m && strstr(m, "n")) { errno = EPERM; return -1; } return real(a, b, c, d, f); }\nint renameat2(int a, const char *b, int c, const char *d, unsigned f) {\n  int (*real)(int, const char *, int, const char *, unsigned) = dlsym(RTLD_NEXT, "renameat2");\n  const char *m = getenv("ASIDE"); size_t n = strlen(b); int x = m && n > 6 && !strcmp(b + n - 6, "/as.md");\n  if (f & 2) { errno = EINVAL; return -1; }\n  if (x && strstr(m, "c")) put(b, "theirs, changed");\n  int r = real(a, b, c, d, f), e = errno;\n  if (x && strstr(m, "b")) put(b, "theirs, back");\n  if (x && strstr(m, "a")) { FILE *o = fopen(b, "a"); if (o) { fputs("appended", o); fclose(o); } }\n  if (x && strstr(m, "k")) kill(getppid(), SIGTERM);\n  errno = e; return r;\n}\nint renameat(int a, const char *b, int c, const char *d) { return renameat2(a, b, c, d, 0); }\nint rename(const char *b, const char *d) { return renameat2(AT_FDCWD, b, AT_FDCWD, d, 0); }\n' >"$work/aside.c"; gcc -shared -fPIC -o "$work/aside.so" "$work/aside.c" -ldl
+  aside() { printf 'base\n' >"$s/as.md"; rm -f "$s"/as-recovered-*.md; printf 'mine' | ASIDE=$1 LD_PRELOAD="$work/aside.so" bash "$script" --save "$s" as.md replace "$(md5 "$s/as.md")"; echo "$?:$(cat "$s/as.md"):$(cat "$s"/as-recovered-*.md 2>/dev/null):$(ls -A "$s" | grep -c '^[.]displaced')"; }
+  check "without an exchange it still replaces" "$(aside -)" "0:mine::0"
+  check "without one, a change before the move aside is kept" "$(aside c)" "7:theirs, changed::0"
+  check "without one, a note made again after it is kept" "$(aside b)" "7:theirs, back:base:0"
+  check "without one, both are kept when both happen" "$(aside cb)" "7:theirs, back:theirs, changed:0"
+  check "without one, a writer appending meanwhile loses nothing" "$(aside a)" "7:appended:base:0"
+  check "without one, a save stopped meanwhile puts the note back" "$(aside k)" "143:base::0"
+  check "without one or hard links (exfat), it still replaces" "$(aside n)" "0:mine::0"
+  check "with no way to place a file safely (FUSE), it fails, replacing nothing" "$(aside nf)" "5:base::0"
+  # Deleted and made again in the instant of the swap: that note is not written over.
   printf '#define _GNU_SOURCE\n#include <stdio.h>\n#include <errno.h>\n#include <unistd.h>\n#include <dlfcn.h>\nint renameat2(int a, const char *b, int c, const char *d, unsigned f) {\n  int (*real)(int, const char *, int, const char *, unsigned) = dlsym(RTLD_NEXT, "renameat2");\n  unlink(d); int r = real(a, b, c, d, f); int e = errno;\n  FILE *o = fopen(d, "w"); if (o) { fputs("theirs, recreated", o); fclose(o); }\n  errno = e; return r;\n}\n' >"$work/gone.c"
   gcc -shared -fPIC -o "$work/gone.so" "$work/gone.c" -ldl; printf 'base\n' >"$s/gone2.md"
   printf 'mine' | LD_PRELOAD="$work/gone.so" bash "$script" --save "$s" gone2.md replace "$(md5 "$s/gone2.md")"; rc=$?
@@ -172,6 +166,12 @@ bash "$script" "$s" >/dev/null
 check "the cleanup spares a copy just swapped out" "$(test -e "$s/.saving.renamed" && echo kept)" "kept"
 rm -f "$s/.saving.renamed"
 check "leaves no temporary files" "$(find "$s" -name '.saving.*' | wc -l)" "0"
+
+# The listing puts back what a killed save left hidden (the minute's wait taken out).
+o="$work/orphans"; mkdir -p "$o"; sed 's/ -cmin +1 / /' "$script" >"$work/h"; printf 'new\n' >"$o/diff.md"
+for f in AAAAaaaa.free:lost BBBBbbbb.same:same CCCCcccc.diff:old short.x:x; do printf '%s\n' "${f#*:}" >"$o/.displaced.${f%:*}.md"; done
+printf 'same\n' >"$o/same.md"; flock "$o" bash "$work/h" "$o" >/dev/null; held=$(ls -A "$o" | wc -l); bash "$work/h" "$o" >/dev/null
+check "a hidden note waits for a save, then goes back, beside, or away" "$held $(cd "$o" && grep -r . | LC_ALL=C sort | tr '\n' ' ')" "6 .displaced.short.x.md:x diff-recovered-CCCCcccc.md:old diff.md:new free.md:lost same.md:same "
 
 # A notes folder that is itself a link is followed.
 mkdir -p "$work/real"

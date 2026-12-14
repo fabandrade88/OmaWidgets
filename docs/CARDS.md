@@ -361,7 +361,10 @@ The same holds while the editor is open with everything saved, on any card:
 it keeps the text it began with, and a change made elsewhere meanwhile is
 never written over, even one that makes the note too large or not text. A
 note that is not UTF-8 text, or that holds the replacement character U+FFFD,
-is shown but not editable. Saving writes the
+is shown but not editable. On a network or cloud mount (FUSE) that offers no
+way to put a file in place without replacing another, an existing note cannot
+be saved safely: the card keeps your words, marked unsaved, rather than risk
+overwriting a change made elsewhere. Saving writes the
 whole note as the card shows it, so invisible characters (zero-width joiners,
 direction marks, soft hyphens, control characters) are dropped from all of
 it, not only from what you typed.

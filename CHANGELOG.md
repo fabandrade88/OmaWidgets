@@ -4,6 +4,28 @@ All notable changes to this plugin are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the version
 numbers are the ones in `manifest.json`.
 
+## [1.12.1] — 2026-12-14
+
+### Fixed
+
+- **Notes changed elsewhere are kept on filesystems without an atomic
+  exchange too.** Where `renameat2(RENAME_EXCHANGE)` is not available (some
+  FUSE mounts, exfat), a save checked the note and then renamed over it, so a
+  change landing between the two was lost. The note is now moved aside first,
+  checked there, and the new file put in place without replacing anything.
+  If the note changed, or anything appeared under its name meanwhile, the
+  older version is put back or kept beside it as `<name>-recovered-*.md`
+  (unless it is byte for byte what is there), and the words typed go to
+  `<name>-conflict.md`, as on every other filesystem. A save stopped in
+  between puts the note back; one killed outright leaves it hidden until the
+  next listing of the folder, a minute on, made while no save holds the
+  folder's lock.
+- **Notes save on folders without hard links (exfat).** New notes, conflict
+  copies and replacements there now use a rename that refuses to replace,
+  where before they failed. A folder with no exchange, no hard links and no
+  such rename (some FUSE mounts) no longer replaces a note at all: the save
+  fails and the words stay in the card.
+
 ## [1.12.0] — 2026-12-12
 
 ### Fixed
